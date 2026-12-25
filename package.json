@@ -25,11 +25,11 @@
         "@expo-google-fonts/noto-sans-jp": "0.4.4",
         "@iarna/toml": "^2.2.5",
         "@resvg/resvg-js": "^2.6.2",
-        "@tailwindcss/vite": "^4.1.17",
+        "@tailwindcss/vite": "^4.3.5",
         "astro": "^5.16.2",
         "fast-glob": "^3.3.3",
         "satori": "^0.18.3",
-        "tailwindcss": "^4.1.17",
+        "tailwindcss": "^4.3.5",
         "valibot": "^1.2.0"
     },
     "devDependencies": {

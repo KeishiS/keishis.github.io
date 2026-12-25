@@ -1,15 +1,15 @@
 ---
-import { useTranslations } from "@/i18n/utils";
+import { useTranslations, type Locale } from "@/i18n/utils";
 import { type Profile } from "@/lib/siteData";
 
 interface Props {
-    lang: string;
+    lang: Locale;
     profile: Profile;
 }
 
 const { lang, profile } = Astro.props;
 
-const t = useTranslations(lang as any);
+const t = useTranslations(lang);
 ---
 
 <section class="hero-shell">
@@ -21,11 +21,11 @@ const t = useTranslations(lang as any);
             </h1>
             <p class="hero-role">{t("hero.role")}</p>
 
-            <p class="hero-lead" set:html={profile.bio} />
+            <p class="hero-lead">{profile.bio}</p>
 
             <div class="hero-meta">
                 {
-                    profile?.focus && (
+                    profile.focus && (
                         <div class="meta-chip">
                             <span class="meta-label">
                                 {t("hero.focus_label")}
@@ -35,7 +35,7 @@ const t = useTranslations(lang as any);
                     )
                 }
                 {
-                    profile?.base && (
+                    profile.base && (
                         <div class="meta-chip">
                             <span class="meta-label">
                                 {t("hero.base_label")}
@@ -45,7 +45,7 @@ const t = useTranslations(lang as any);
                     )
                 }
                 {
-                    profile?.email && (
+                    profile.email && (
                         <div class="meta-chip">
                             <span class="meta-label">Email</span>
                             <span class="meta-value">{profile.email}</span>

@@ -1,261 +1,123 @@
 ---
+import { homePath, blogPath } from "@/lib/site";
 import SunIcon from "@/assets/icons/sun.svg";
 import MoonIcon from "@/assets/icons/moon.svg";
-import { useTranslations } from "@/i18n/utils";
-
-export interface HeaderConfig {
-    homeHref?: string;
-    blogHref?: string;
-    showLanguageSwitch?: boolean;
-    jaPath?: string;
-    enPath?: string;
-}
+import { locales, useTranslations, type Locale } from "@/i18n/utils";
 
 interface Props {
-    lang?: string;
+    lang: Locale;
     title: string;
-    config?: HeaderConfig;
+    alternatePath?: string;
 }
 
-const { lang = "ja", title, config } = Astro.props;
-const t = useTranslations(lang as any);
-
-const currentPath = Astro.url.pathname;
-let defaultJaPath = "/";
-let defaultEnPath = "/en";
-
-// ブログ記事ページの言語切り替えロジック
-if (currentPath.includes("/blog/")) {
-    if (currentPath.startsWith("/en/")) {
-        defaultJaPath = currentPath.replace("/en/", "/ja/");
-        defaultEnPath = currentPath;
-    } else if (currentPath.startsWith("/ja/")) {
-        defaultJaPath = currentPath;
-        defaultEnPath = currentPath.replace("/ja/", "/en/");
-    }
-}
-
-const header = {
-    homeHref: lang === "en" ? "/en" : "/",
-    blogHref: lang === "en" ? "/en/blog" : "/ja/blog",
-    showLanguageSwitch: true,
-    jaPath: defaultJaPath,
-    enPath: defaultEnPath,
-    ...config,
-};
+const { lang, title, alternatePath } = Astro.props;
+const t = useTranslations(lang);
+const links = [
+    { href: homePath(lang), label: t("nav.home") },
+    { href: "/publications/", label: t("nav.publications") },
+    { href: blogPath(lang), label: t("nav.blog") },
+    { href: "/portfolio/", label: t("nav.portfolio") },
+];
 ---
 
-<header
-    class="sticky top-0 z-50 w-full border-b border-border bg-surface/80 backdrop-blur-md transition-colors duration-300"
->
-    <div
-        class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8"
-    >
+<header class="sticky top-0 z-50 w-full border-b border-border bg-surface/80 backdrop-blur-md">
+    <div class="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between px-4 sm:px-6 md:gap-6 lg:px-8">
         <a
-            href={header.homeHref}
-            class="text-xl font-bold tracking-tight text-fg hover:text-accent transition-colors"
+            href={homePath(lang)}
+            class="text-xl font-bold tracking-tight text-fg hover:text-accent"
         >
             {title}
         </a>
 
-        <!-- Desktop Nav -->
-        <nav class="hidden md:flex gap-8" aria-label="Main navigation">
-            <a
-                href={header.homeHref}
-                class="text-sm font-medium text-fg-subtle hover:text-accent transition-colors"
-                >{t("nav.home")}</a
-            >
-            <a
-                href="/publications"
-                class="text-sm font-medium text-fg-subtle hover:text-accent transition-colors"
-                >{t("nav.publications")}</a
-            >
-            <a
-                href={header.blogHref}
-                class="text-sm font-medium text-fg-subtle hover:text-accent transition-colors"
-                >{t("nav.blog")}</a
-            >
-            <a
-                href="/portfolio"
-                class="text-sm font-medium text-fg-subtle hover:text-accent transition-colors"
-                >{t("nav.portfolio")}</a
-            >
+        <nav
+            id="main-nav"
+            class="order-last hidden w-full border-t border-border py-4 md:order-none md:flex md:w-auto md:flex-1 md:items-center md:border-none md:py-0"
+            aria-label={t("nav.menu")}
+        >
+            <div class="mx-auto md:flex md:gap-6 lg:gap-8">
+                {links.map(({ href, label }) => (
+                    <a
+                        href={href}
+                        class="block rounded-md px-3 py-2 font-medium text-fg-subtle transition-colors hover:text-accent md:p-0 md:text-sm"
+                    >
+                        {label}
+                    </a>
+                ))}
+            </div>
+            {alternatePath && (
+                <div class="flex gap-4 px-3 py-2 text-sm font-medium md:gap-2 md:p-0 md:text-xs">
+                    {locales.map((locale) =>
+                        locale === lang ? (
+                            <span aria-current="page" class="text-accent">
+                                {locale.toUpperCase()}
+                            </span>
+                        ) : (
+                            <a
+                                href={alternatePath}
+                                hreflang={locale}
+                                lang={locale}
+                                class="text-fg-subtle hover:text-accent"
+                            >
+                                {locale.toUpperCase()}
+                            </a>
+                        )
+                    )}
+                </div>
+            )}
         </nav>
 
         <div class="flex items-center gap-4">
-            <!-- 言語切り替えリンク -->
-            {
-                header.showLanguageSwitch && (
-                    <div
-                        class="hidden md:flex gap-2 text-xs font-medium"
-                        aria-label="Language selection"
-                    >
-                        <a
-                            href={header.jaPath}
-                            class={lang === "ja"
-                                ? "text-accent pointer-events-none"
-                                : "text-muted hover:text-fg-subtle"}
-                            aria-current={lang === "ja" ? "page" : undefined}
-                        >
-                            JA
-                        </a>
-                        <span class="text-muted" aria-hidden="true">/</span>
-                        <a
-                            href={header.enPath}
-                            class={lang === "en"
-                                ? "text-accent pointer-events-none"
-                                : "text-muted hover:text-fg-subtle"}
-                            aria-current={lang === "en" ? "page" : undefined}
-                        >
-                            EN
-                        </a>
-                    </div>
-                )
-            }
-
-            <!-- Theme Toggle Button -->
             <button
                 id="theme-toggle"
                 type="button"
-                class="text-muted hover:text-fg focus:outline-none rounded-lg p-1.5 hover:bg-surface-soft transition-colors"
-                aria-label="Toggle Dark Mode"
+                class="rounded-lg p-1.5 text-fg-subtle hover:bg-surface-soft hover:text-fg"
+                aria-label={t("nav.theme")}
             >
-                <!-- Sun Icon (show in dark mode) -->
-                <SunIcon
-                    id="theme-toggle-light-icon"
-                    class="hidden w-5 h-5"
-                    width="20"
-                    height="20"
-                />
-                <!-- Moon Icon (show in light mode) -->
-                <MoonIcon
-                    id="theme-toggle-dark-icon"
-                    class="hidden w-5 h-5"
-                    width="20"
-                    height="20"
-                />
+                <SunIcon class="hidden dark:block" width="20" height="20" />
+                <MoonIcon class="dark:hidden" width="20" height="20" />
             </button>
-
-            <!-- Mobile Menu Button -->
             <button
                 id="mobile-menu-btn"
                 type="button"
-                class="md:hidden p-2 text-fg-subtle hover:bg-surface-soft rounded-md"
-                aria-label="Menu"
-                aria-controls="mobile-menu"
+                class="rounded-md p-2 text-fg-subtle hover:bg-surface-soft md:hidden"
+                aria-label={t("nav.menu")}
+                aria-controls="main-nav"
                 aria-expanded="false"
             >
-                <svg
-                    class="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    aria-hidden="true"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
                         d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
                 </svg>
             </button>
         </div>
     </div>
-
-    <!-- Mobile Nav Menu -->
-    <div
-        id="mobile-menu"
-        class="hidden md:hidden border-t border-border bg-surface"
-    >
-        <div class="space-y-1 px-4 py-6">
-            <a
-                href={header.homeHref}
-                class="block py-2 text-base font-medium text-fg-subtle hover:text-accent hover:bg-surface-soft rounded-md px-3"
-                >{t("nav.home")}</a
-            >
-            <a
-                href="/publications"
-                class="block py-2 text-base font-medium text-fg-subtle hover:text-accent hover:bg-surface-soft rounded-md px-3"
-                >{t("nav.publications")}</a
-            >
-            <a
-                href={header.blogHref}
-                class="block py-2 text-base font-medium text-fg-subtle hover:text-accent hover:bg-surface-soft rounded-md px-3"
-                >{t("nav.blog")}</a
-            >
-            <a
-                href="/portfolio"
-                class="block py-2 text-base font-medium text-fg-subtle hover:text-accent hover:bg-surface-soft rounded-md px-3"
-                >{t("nav.portfolio")}</a
-            >
-            {
-                header.showLanguageSwitch && (
-                    <div class="pt-4 mt-4 border-t border-border">
-                        <div class="flex gap-4 px-3">
-                            <a
-                                href={header.jaPath}
-                                class={`text-sm font-medium ${lang === "ja" ? "text-accent" : "text-muted"}`}
-                                aria-current={lang === "ja" ? "page" : undefined}
-                            >
-                                JP
-                            </a>
-                            <a
-                                href={header.enPath}
-                                class={`text-sm font-medium ${lang === "en" ? "text-accent" : "text-muted"}`}
-                                aria-current={lang === "en" ? "page" : undefined}
-                            >
-                                EN
-                            </a>
-                        </div>
-                    </div>
-                )
-            }
-        </div>
-    </div>
 </header>
 
 <script>
-    // Mobile Menu Logic
-    const btn = document.getElementById("mobile-menu-btn");
-    const menu = document.getElementById("mobile-menu");
-
-    btn?.addEventListener("click", () => {
-        const isHidden = menu?.classList.toggle("hidden");
-        btn?.setAttribute("aria-expanded", isHidden ? "false" : "true");
-    });
-
-    // Theme Toggle Logic
-    const themeToggleBtn = document.getElementById("theme-toggle");
-    const themeToggleDarkIcon = document.getElementById(
-        "theme-toggle-dark-icon",
-    );
-    const themeToggleLightIcon = document.getElementById(
-        "theme-toggle-light-icon",
-    );
-
-    // アイコンの初期状態設定
-    if (
-        localStorage.getItem("theme") === "dark" ||
-        (!("theme" in localStorage) &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches)
-    ) {
-        themeToggleLightIcon?.classList.remove("hidden");
-    } else {
-        themeToggleDarkIcon?.classList.remove("hidden");
+    const menuButton = document.getElementById("mobile-menu-btn");
+    const nav = document.getElementById("main-nav");
+    if (menuButton && nav) {
+        menuButton.addEventListener("click", (event) => {
+            const hidden = nav.classList.toggle("hidden");
+            menuButton.setAttribute("aria-expanded", String(!hidden));
+            // キーボードで開いた場合、ボタンより前にあるメニューへ移動する。
+            if (!hidden && event.detail === 0) nav.querySelector("a")?.focus();
+        });
+        nav.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape" || !menuButton.offsetWidth) return;
+            nav.classList.add("hidden");
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.focus();
+        });
     }
 
-    themeToggleBtn?.addEventListener("click", function () {
-        // アイコン切り替え
-        themeToggleDarkIcon?.classList.toggle("hidden");
-        themeToggleLightIcon?.classList.toggle("hidden");
-
-        // テーマ切り替え
-        if (localStorage.getItem("theme") === "dark") {
-            document.documentElement.classList.remove("dark");
-            localStorage.setItem("theme", "light");
-        } else {
-            document.documentElement.classList.add("dark");
-            localStorage.setItem("theme", "dark");
+    document.getElementById("theme-toggle")?.addEventListener("click", () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try {
+            localStorage.setItem("theme", dark ? "dark" : "light");
+        } catch {
+            // 保存が禁止されている環境でも、このページでは切り替えを有効にする。
         }
     });
 </script>

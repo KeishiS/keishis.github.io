@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import {
+    cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { articleFromFile } from "../src/lib/content/articles.ts";
+import { privatePageHash } from "../src/lib/content/private.ts";
+
+const hash = "5f1ad945afbfa6e0af3c";
+const salt = "-test-salt";
+
+test("発行済みの限定公開 URL と同じ規則でハッシュを生成する", () => {
+    assert.equal(privatePageHash("sample", salt), hash);
+});
+
+test("未対応の言語と限定公開記事の階層の誤りを拒否する", () => {
+    assert.throws(() => articleFromFile("blog", "src/data/blog/fr/sample/index.adoc"));
+    assert.throws(() => articleFromFile("private", "src/data/private/ja/a/b/index.adoc"));
+});
+
+// 実際の原稿、.env、ビルド結果を使わずに本番と同じ設定で試す。
+function fixture(t) {
+    mkdirSync(".astro", { recursive: true });
+    const cwd = mkdtempSync(".astro/test-");
+    t.after(() => rmSync(cwd, { recursive: true, force: true }));
+    for (const name of ["src", "astro.config.mjs", "tsconfig.json", "info.json", "CHANGELOG.toml", "package.json"]) {
+        cpSync(name, path.join(cwd, name), {
+            recursive: true,
+            filter: (file) => file !== path.join("src", "data"),
+        });
+    }
+
+    function write(name, content) {
+        const file = path.join(cwd, "src/data", name);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, content);
+    }
+
+    function astro(command, includePrivate = false) {
+        return spawnSync(process.execPath, [path.resolve("node_modules/astro/astro.js"), command, "--silent"], {
+            cwd,
+            env: {
+                ...process.env,
+                ASTRO_TELEMETRY_DISABLED: "1",
+                INCLUDE_PRIVATE: String(includePrivate),
+                PRIVATE_PAGE_SALT: includePrivate ? salt : "",
+            },
+            encoding: "utf8",
+        });
+    }
+
+    return { cwd, write, astro };
+}
+
+const post = `= Test
+:description: Test page
+:published_at: 2024-02-29
+:revdate: 2024-03-01
+:author: Example
+:tags: Test
+
+image::assets/example.png[Example]
+`;
+
+test("実在しない公開日はスキーマ検証で拒否する", (t) => {
+    const { write, astro } = fixture(t);
+    write("blog/ja/sample/index.adoc", post.replace("2024-02-29", "2025-02-29"));
+    write("blog/ja/sample/assets/example.png", "example");
+    const { status, stderr } = astro("sync");
+    assert.notEqual(status, 0);
+    assert.match(stderr, /publishedAt/);
+});
+
+test("公開範囲、画像の補完、配信ファイル、再ビルド時の削除", (t) => {
+    const { cwd, write, astro } = fixture(t);
+    const dist = path.join(cwd, "dist");
+    const read = (file) => readFileSync(path.join(dist, file), "utf8");
+    const unlisted = `ja/private/${hash}`;
+    write("blog/ja/sample/index.adoc", post);
+    write("blog/en/sample/index.adoc", post);
+    for (let n = 1; n <= 6; n++) {
+        write(`blog/ja/post-${n}/index.adoc`, post.split("image::")[0].replace(":tags: Test", ":tags: Local"));
+    }
+    write("blog/ja/sample/assets/example.png", "fallback");
+    write("blog/ja/sample/assets/other.png", "ja");
+    write("blog/en/sample/assets/other.png", "en");
+    write("private/ja/sample/index.adoc", "= Unlisted\n:description: Sample\n\nExample.\n");
+    write("private/ja/sample/notes.txt", "unpublished");
+    write("private/ja/sample/assets/notes.txt", "unpublished");
+    write("private/ja/sample/assets/stale.pdf", "old");
+    write("private/ja/sample/assets/image.png", "private");
+    const typst = spawnSync("typst", ["--version"]).status === 0;
+    if (!typst) t.diagnostic("Typst がないため PDF の検査を省略します。");
+    if (typst) write("private/ja/sample/assets/index.typ", "Sample");
+
+    const full = astro("build", true);
+    assert.equal(full.status, 0, full.stderr);
+    assert.ok(!(full.stdout + full.stderr).includes(hash));
+    assert.match(read(unlisted + "/index.html"), /noindex, nofollow/);
+    assert.equal(read(unlisted + "/assets/image.png"), "private");
+    for (const file of ["index.adoc", "notes.txt", "assets/index.typ", "assets/notes.txt", "assets/stale.pdf"]) {
+        assert.ok(!existsSync(path.join(dist, unlisted, file)), file);
+    }
+    if (typst) {
+        assert.ok(read(unlisted + "/assets/index.pdf").startsWith("%PDF-"));
+        assert.ok(!existsSync(path.join(cwd, "src/data/private/ja/sample/assets/index.pdf")));
+    }
+    for (const file of ["sitemap-0.xml", "ja/blog/index.html", "ja/rss.xml"]) {
+        assert.doesNotMatch(read(file), /\/private\/|Unlisted/);
+    }
+    for (const file of ["ja/blog/post-1/index.html", "ja/blog/tag/Local/index.html", "ja/blog/2/index.html"]) {
+        assert.doesNotMatch(read(file), /hreflang="en"/);
+    }
+    assert.match(read("ja/blog/sample/index.html"), /hreflang="en"/);
+    assert.ok(read("en/blog/sample/index.html").includes("/en/blog/sample/assets/example.png"));
+    assert.equal(read("en/blog/sample/assets/example.png"), "fallback");
+    assert.equal(read("en/blog/sample/assets/other.png"), "en");
+
+    const publicOnly = astro("build");
+    assert.equal(publicOnly.status, 0, publicOnly.stderr);
+    assert.ok(!existsSync(path.join(dist, "ja/private")));
+});

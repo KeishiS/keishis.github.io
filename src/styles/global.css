@@ -279,6 +279,7 @@
     --spacing-section-x: 1.5rem;
     --spacing-section-x-alt: 2rem;
     --spacing-content-max: 1100px;
+    --spacing-card-list: 880px;
     --spacing-gap-xl: 3rem;
     --spacing-gap-lg: 1.5rem;
     --spacing-gap-md: 1rem;
@@ -364,11 +365,34 @@ body {
 }
 
 /* UI Primitives -------------------------------------------------- */
+.card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-gap-md);
+    max-width: var(--spacing-card-list);
+    margin-inline: auto;
+    width: 100%;
+}
+
 .card {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
+}
+
+details.card {
+    transition: border-color var(--duration-base) var(--ease-standard);
+}
+details.card:hover {
+    border-color: var(--color-border-strong);
+}
+details.card > summary {
+    cursor: pointer;
+    list-style: none;
+}
+details.card > summary::-webkit-details-marker {
+    display: none;
 }
 
 .btn {
@@ -441,7 +465,4 @@ body {
     font-weight: 600;
     font-size: 0.9rem;
     color: var(--color-accent);
-    /* background-color: var(--color-accent-soft); */
-    /* border: 1px solid color-mix(in srgb, var(--color-accent) 35%, #000 5%); */
-    /* border-radius: 9999px; */
 }

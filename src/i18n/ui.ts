@@ -1,12 +1,9 @@
-export const languages = {
-    ja: "日本語",
-    en: "English",
-};
-
 export const defaultLang = "ja";
 
 export const ui = {
     ja: {
+        "nav.menu": "メニュー",
+        "nav.theme": "テーマを切り替える",
         "nav.home": "ホーム",
         "nav.publications": "研究業績",
         "nav.blog": "ブログ",
@@ -22,32 +19,32 @@ export const ui = {
         "career.title": "経歴",
         "career.education": "学歴",
         "career.experience": "職歴",
-        "career.award": "受賞",
 
-        "site.subtitle": "Research CV",
         "publications.title": "研究業績",
         "publications.selected_title": "主要業績",
         "publications.eyebrow": "研究",
         "publications.view_all": "すべての業績を見る",
         "publications.show_abstract": "概要を表示",
         "publications.open_link": "外部リンク",
-        "publications.category.journal_papers": "Journal Papers",
+        "publications.category.journal_paper": "Journal Papers",
         "publications.category.refereed_international_conference":
-            "Refereed Internal Conferences",
+            "Refereed International Conferences",
         "publications.category.international_conference":
             "International Conferences",
         "publications.category.domestic_workshop": "国内ワークショップ",
 
         "blog.no_posts": "まだ記事はありません。",
         "blog.list_title": "ブログ記事一覧",
-        "blog.list_description": "個人的な記事",
+        "blog.list_description": "研究や開発に関する記事",
         "blog.back_to_home": "ホームに戻る",
         "blog.all_posts": "すべての記事",
         "blog.tag_title": "タグ: ",
         "blog.tag_description": "タグ #{tag} に関連する記事一覧",
-        "post.published_at": "初版投稿日時",
-        "post.updated_at": "最終編集日時",
+        "post.published_at": "公開日",
+        "post.updated_at": "更新日",
         "post.author": "著者",
+        "post.enlarge": "画像を拡大",
+        "post.close": "閉じる",
 
         "portfolio.no_entries": "ポートフォリオ情報はありません。",
         "portfolio.view_all": "すべてのポートフォリオを見る",
@@ -70,10 +67,12 @@ export const ui = {
 
         "404.title": "404 - ページが見つかりません",
         "404.description":
-            "申し訳ありませんが，お探しのページは見つかりませんでした．",
+            "お探しのページは見つかりませんでした。",
         "404.back": "ホームに戻る",
     },
     en: {
+        "nav.menu": "Menu",
+        "nav.theme": "Toggle theme",
         "nav.home": "Home",
         "nav.publications": "Publications",
         "nav.blog": "Blog",
@@ -89,16 +88,14 @@ export const ui = {
         "career.title": "Career",
         "career.education": "Education",
         "career.experience": "Experience",
-        "career.award": "Award",
 
-        "site.subtitle": "Research CV",
         "publications.title": "Publications",
         "publications.selected_title": "Selected Publications",
         "publications.eyebrow": "Research",
         "publications.view_all": "View all publications",
         "publications.show_abstract": "Show abstract",
         "publications.open_link": "Open external link",
-        "publications.category.journal_papers": "Journal Papers",
+        "publications.category.journal_paper": "Journal Papers",
         "publications.category.refereed_international_conference":
             "Refereed International Conferences",
         "publications.category.international_conference":
@@ -107,7 +104,7 @@ export const ui = {
 
         "blog.no_posts": "No posts found.",
         "blog.list_title": "Blog Posts",
-        "blog.list_description": "Personal Posts",
+        "blog.list_description": "Articles about research and development",
         "blog.back_to_home": "Back to Home",
         "blog.all_posts": "All Posts",
         "blog.tag_title": "Tag: ",
@@ -115,9 +112,11 @@ export const ui = {
         "post.published_at": "Published At",
         "post.updated_at": "Updated At",
         "post.author": "Author",
+        "post.enlarge": "Enlarge image",
+        "post.close": "Close",
 
         "portfolio.no_entries": "No portfolio entries found.",
-        "portfolio.view_all": "View all portfolio",
+        "portfolio.view_all": "View all projects",
         "portfolio.open_link": "Open",
         "portfolio.stack": "Tech Stack",
         "portfolio.stack.algorithm": "Algorithm",

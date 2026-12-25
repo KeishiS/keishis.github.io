@@ -85,19 +85,19 @@
 
 ### ページ構成
 
-```
-/                    トップページ（ヒーロー・主要業績・ポートフォリオ抜粋・経歴・Changelog）
-/publications        論文・発表一覧（フル）
-/portfolio           ポートフォリオ + 資格一覧
-/[lang]/blog/        ブログ記事一覧
-/[lang]/blog/[slug]  ブログ記事
-```
+| パス | 内容 |
+|---|---|
+| `/`、`/en/` | プロフィール、主要業績、経歴、ポートフォリオの抜粋、更新履歴 |
+| `/publications/` | 論文と発表の一覧 |
+| `/portfolio/` | ポートフォリオと資格の一覧 |
+| `/[lang]/blog/` | 公開記事の一覧 |
+| `/[lang]/blog/[slug]/` | 公開記事 |
+| `/[lang]/blog/tag/[tag]/` | タグ別の記事一覧 |
+| `/[lang]/private/[hash]/` | URL を知る人に共有する限定公開ページ |
 
-**設計方針（現状からの差分）**：
-- Publications の全件一覧はトップページから切り離し `/publications` へ独立。トップには主要論文・発表のみ抜粋表示し、一覧ページへ誘導。
-- `/publications` は言語切り替えを行わない単一ページ。国際会議・ジャーナルの情報は英語のみ、国内ワークショップの情報は日本語のみで表示する（掲載言語はコンテンツの性質に従う）。
-- Certifications はジャンルは異なるが `/portfolio` ページに統合。トップには表示しない。
-- Changelog はトップページに残すが、**折りたたみ（アコーディオン）形式**で表示。デフォルトは閉じた状態とし、見たい人だけが展開できる。ナビゲーションリンクは設けない。
+ホームでは主要な業績と制作物を抜粋し、それぞれの一覧に誘導します。更新履歴は初期状態で閉じておきます。業績とポートフォリオの一覧は日英共通です。国際会議や学術誌の業績は英語、国内の発表は日本語で掲載します。
+
+公開記事、タグ、一覧の各ページは、対応するページが別の言語にある場合に限って言語切り替えを表示します。URL の組み立ては `src/lib/site.ts`、記事の選択と並べ替えは `src/lib/blog.ts` が担当します。
 
 ### ナビゲーション
 
@@ -109,25 +109,31 @@ Home | Publications | Blog | Portfolio
 
 ---
 
-## 4. コンポーネント設計方針
+## 4. 実装の役割分担
 
-### 責務の分離
+### ページと部品
 
-```
-src/components/
-├── primitives/     状態・データなし。btn, card, chip, badge など
-├── patterns/       データを props で受け取り表示する。PubCard, PostCard など
-├── sections/       データをパターンに配分する。HeroSection, PublicationsSection など
-└── layouts/        ページ全体の骨格。BaseLayout など
-```
+ページは必要なデータを選び、表示用の部品へ渡します。日英で同じ構成を使うホームの組み立ては `Home.astro` にまとめています。言語には `src/i18n/utils.ts` の `Locale` 型を使います。
 
-- `primitives/` は外部データに依存しない
-- `patterns/` はデータ取得を行わない（props のみ）
-- `sections/` が唯一データロジックに触れる層
+| 場所 | 役割 |
+|---|---|
+| `src/layouts/` | 全ページ共通のヘッダー、フッター、メタデータと、記事に共通の本文表示 |
+| `src/components/sections/` | 経歴、主要業績などのまとまりと、見出しや説明の翻訳 |
+| `src/components/patterns/` | 渡されたデータに基づく記事カードや業績カードの表示 |
+| `src/components/primitives/` | 見出しやバッジなど、入力ファイルに依存しない小さな部品 |
 
-### Props の設計
-- `sections/` のコンポーネントは `lang` を受け取り、内部で i18n を解決する
-- `patterns/` のコンポーネントは言語非依存な型付きデータを受け取る
+### 入力データと成果物
+
+プロフィールと業績は `src/lib/siteData.ts` で `info.json` を検証してから表示用に変換します。更新履歴はホームでのみ読み込みます。
+
+記事の生成は次の順に進みます。
+
+1. `src/lib/content/articles.ts` が原稿を探し、言語、識別子、配信先を決めます。限定公開 URL の生成規則は `private.ts` に集約します。
+2. `src/lib/asciidoc.ts` が AdocWeave で原稿を解析し、画像などの参照先を解決してから HTML に変換します。
+3. `src/lib/content/loader.ts` が `parseData` で記事属性を検証してから Astro のコレクションに登録します。必須項目や型は `src/content/config.ts` に定義します。
+4. `src/integrations/articleFiles.ts` が添付ファイルを配信します。本文の変換時、開発時、本番ビルド時に同じファイルを選べるよう、配信対象と英語版の補完規則を `src/lib/content/assets.ts` にまとめています。
+
+数式は論文の概要にも含まれるため、MathJax は共通レイアウトで読み込みます。コードの色分けに使う Highlight.js と画像の拡大表示は記事用レイアウトに限定します。
 
 ---
 

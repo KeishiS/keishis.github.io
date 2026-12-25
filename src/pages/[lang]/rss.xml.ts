@@ -1,41 +1,34 @@
+import { postPath } from "@/lib/site";
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
-import type { APIContext } from "astro";
+import type { APIContext, InferGetStaticPropsType } from "astro";
+import { useTranslations } from "@/i18n/utils";
+import { loadBlogByLocale } from "@/lib/blog";
+import { loadSiteChrome } from "@/lib/siteData";
 
 export async function getStaticPaths() {
-    return [{ params: { lang: "ja" } }, { params: { lang: "en" } }];
+    const groups = await loadBlogByLocale();
+    return groups.map(({ lang, posts }) => ({
+        params: { lang },
+        props: { lang, posts },
+    }));
 }
 
-export async function GET(context: APIContext) {
-    const lang = context.params.lang as string;
-    const posts = await getCollection("blog");
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-    // 言語でフィルタリングし、日付順にソート
-    const filteredPosts = posts
-        .filter(
-            (post) => post.data.restricted !== true && post.data.lang === lang,
-        ) // restricted: true の記事を除外
-        .sort(
-            (a, b) =>
-                b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-        );
-
-    const title = "KeishiS.github.io";
-    const description =
-        lang === "ja"
-            ? "研究と開発に関する記事"
-            : "Articles about research and development";
+export function GET({ site, props }: APIContext<Props>) {
+    if (!site) throw new Error("RSS requires site in astro.config.mjs");
+    const { lang, posts } = props;
+    const t = useTranslations(lang);
 
     return rss({
-        title: title,
-        description: description,
-        site: context.site!, // astro.config.mjs に site が設定されている前提
-        items: filteredPosts.map((post) => ({
-            title: post.data.title,
-            pubDate: post.data.date,
-            description: post.data.description,
-            // リンク形式: /ja/blog/slug/
-            link: `/${lang}/blog/${post.data.slug}/`,
+        title: loadSiteChrome(lang).site.title,
+        description: t("blog.list_description"),
+        site,
+        items: posts.map(({ data }) => ({
+            title: data.title,
+            pubDate: data.publishedAt,
+            description: data.description,
+            link: postPath(lang, data.slug),
         })),
         customData: `<language>${lang}</language>`,
     });

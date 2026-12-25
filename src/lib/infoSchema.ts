@@ -1,158 +1,134 @@
-import {
-    array,
-    boolean,
-    literal,
-    object,
-    optional,
-    parse,
-    string,
-    union,
-    number,
-    type InferOutput,
-    minLength,
-    maxLength,
-    pipe,
-    check,
-} from "valibot";
+import * as v from "valibot";
+import { locales } from "../i18n/utils.ts";
+import { validateData } from "./validateData.ts";
 
-const AuthorSchema = object({
-    family: string(),
-    given: string(),
+const AuthorSchema = v.object({
+    family: v.string(),
+    given: v.string(),
 });
 
-const YearMonth = pipe(array(number()), minLength(2), maxLength(2));
+const YearMonth = v.strictTuple([
+    v.pipe(v.number(), v.integer()),
+    v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(12)),
+]);
 
-const IssuedSchema = object({
-    "date-parts": pipe(array(YearMonth), minLength(1), maxLength(1)),
+const CustomSchema = v.object({
+    award: v.optional(v.string()),
 });
 
-const CustomSchema = object({
-    award: optional(string()),
-});
-
-const PublicationSchema = pipe(
-    object({
-        id: number(),
-        type: union([
-            literal("article-journal"),
-            literal("paper-conference"),
-            literal("software"),
-            literal("webpage"),
-        ]),
-        locale: union([literal("ja"), literal("en")]),
-        title: string(),
-        author: pipe(array(AuthorSchema), minLength(1)),
-        "container-title": optional(string()),
-        "container-title-short": optional(string()),
-        "event-title": optional(string()),
-        issued: IssuedSchema,
-        URL: optional(string()),
-        DOI: optional(string()),
-        abstract: string(),
-        custom: optional(CustomSchema),
-        featured: optional(boolean()),
+const PublicationSchema = v.pipe(
+    v.object({
+        id: v.number(),
+        type: v.picklist(["article-journal", "paper-conference", "software", "webpage"]),
+        locale: v.picklist(locales),
+        title: v.string(),
+        author: v.pipe(v.array(AuthorSchema), v.minLength(1)),
+        "container-title": v.optional(v.string()),
+        "container-title-short": v.optional(v.string()),
+        "event-title": v.optional(v.string()),
+        issued: v.object({
+            "date-parts": v.strictTuple([YearMonth]),
+        }),
+        URL: v.optional(v.string()),
+        DOI: v.optional(v.string()),
+        abstract: v.string(),
+        custom: v.optional(CustomSchema),
+        featured: v.optional(v.boolean()),
     }),
-    check(
-        (publication) =>
-            publication["container-title"] !== undefined ||
-            publication["container-title-short"] !== undefined ||
-            publication["event-title"] !== undefined,
+    v.check(
+        (paper) => Boolean(
+            paper["container-title"]?.trim() ||
+            paper["container-title-short"]?.trim() ||
+            paper["event-title"]?.trim(),
+        ),
+        "Specify container-title, container-title-short or event-title.",
     ),
 );
 
-const SiteSchema = object({
-    title_ja: string(),
-    title_en: string(),
-    description_ja: string(),
-    description_en: string(),
-    copyright: string(),
+const SiteSchema = v.object({
+    title_ja: v.string(),
+    title_en: v.string(),
+    description_ja: v.string(),
+    description_en: v.string(),
+    copyright: v.string(),
 });
 
-const AffiliationSchema = object({
-    role: string(),
-    affiliation: string(),
-    duration: string(),
-    description_ja: optional(string()),
-    description_en: optional(string()),
-    custom: optional(CustomSchema),
+const AffiliationSchema = v.object({
+    role: v.string(),
+    affiliation: v.string(),
+    duration: v.string(),
+    description_ja: v.optional(v.string()),
+    description_en: v.optional(v.string()),
+    custom: v.optional(CustomSchema),
 });
 
-const CertificationSchema = object({
-    title: string(),
-    date: string(),
+const CertificationSchema = v.object({
+    title: v.string(),
+    date: v.string(),
 });
 
-const PortfolioSchema = object({
-    title: string(),
-    category: string(),
-    description_ja: string(),
-    description_en: string(),
-    url: string(),
-    tech_stack: optional(
-        object({
-            algorithm: optional(array(string())),
-            frontend: optional(array(string())),
-            backend: optional(array(string())),
-            infra: optional(array(string())),
-            observability: optional(array(string())),
-            communication: optional(array(string())),
-        }),
+export const stackCategories = [
+    "algorithm",
+    "frontend",
+    "backend",
+    "infra",
+    "observability",
+    "communication",
+] as const;
+
+const PortfolioSchema = v.object({
+    title: v.string(),
+    category: v.string(),
+    description_ja: v.string(),
+    description_en: v.string(),
+    url: v.string(),
+    tech_stack: v.optional(
+        v.object(v.entriesFromList(stackCategories, v.optional(v.array(v.string())))),
     ),
-    featured: optional(boolean()),
+    featured: v.optional(v.boolean()),
 });
 
-const ProfileSchema = object({
-    name_ja: string(),
-    name_en: string(),
-    bio_ja: string(),
-    bio_en: string(),
-    focus_ja: optional(string()),
-    focus_en: optional(string()),
-    base_ja: optional(string()),
-    base_en: optional(string()),
-    email: optional(string()),
-    avatar: string(),
-    social: object({
-        keybase: optional(string()),
-        orcid: optional(string()),
-        github: optional(string()),
-        bluesky: optional(string()),
-        x: optional(string()),
+const ProfileSchema = v.object({
+    name_ja: v.string(),
+    name_en: v.string(),
+    bio_ja: v.string(),
+    bio_en: v.string(),
+    focus_ja: v.optional(v.string()),
+    focus_en: v.optional(v.string()),
+    base_ja: v.optional(v.string()),
+    base_en: v.optional(v.string()),
+    email: v.optional(v.string()),
+    avatar: v.string(),
+    social: v.object({
+        keybase: v.optional(v.string()),
+        orcid: v.optional(v.string()),
+        github: v.optional(v.string()),
+        bluesky: v.optional(v.string()),
+        x: v.optional(v.string()),
     }),
-    education: array(AffiliationSchema),
-    experience: array(AffiliationSchema),
-    portfolio: array(PortfolioSchema),
-    certification: array(CertificationSchema),
+    education: v.array(AffiliationSchema),
+    experience: v.array(AffiliationSchema),
+    portfolio: v.array(PortfolioSchema),
+    certification: v.array(CertificationSchema),
 });
 
-export const InfoSchema = object({
-    journal_paper: array(PublicationSchema),
-    refereed_international_conference: array(PublicationSchema),
-    international_conference: array(PublicationSchema),
-    domestic_workshop: array(PublicationSchema),
+// 定義順を業績一覧の表示順として使う。
+export const publicationCategories = [
+    "journal_paper",
+    "refereed_international_conference",
+    "international_conference",
+    "domestic_workshop",
+] as const;
+
+const InfoSchema = v.object({
+    ...v.entriesFromList(publicationCategories, v.array(PublicationSchema)),
     profile: ProfileSchema,
     site: SiteSchema,
 });
 
-export type Issued = InferOutput<typeof IssuedSchema>;
-export type Publication = InferOutput<typeof PublicationSchema>;
-export type Info = InferOutput<typeof InfoSchema>;
+export type PublicationSource = v.InferOutput<typeof PublicationSchema>;
+export type Info = v.InferOutput<typeof InfoSchema>;
 
 export function parseInfoJson(data: unknown): Info {
-    return parse(InfoSchema, data);
+    return validateData("info.json", InfoSchema, data);
 }
-
-export const parseIssued = (
-    publication: Publication,
-): { year: number; month: number } => {
-    const issued = publication.issued["date-parts"][0];
-    return { year: issued[0], month: issued[1] - 1 };
-};
-
-export const parseAuthorName = (publication: Publication): string[] => {
-    return publication.author.map((author) =>
-        publication.locale === "ja"
-            ? `${author.family}${author.given}`
-            : `${author.given} ${author.family}`,
-    );
-};

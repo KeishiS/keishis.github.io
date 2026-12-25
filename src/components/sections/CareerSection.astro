@@ -1,105 +1,54 @@
 ---
-import { type Profile } from "@/lib/siteData";
+import type { Profile } from "@/lib/siteData";
 import AwardBadge from "@/components/primitives/AwardBadge.astro";
+import DisclosureIcon from "@/components/primitives/DisclosureIcon.astro";
 import SectionHeading from "@/components/primitives/SectionHeading.astro";
-import { useTranslations } from "@/i18n/utils";
+import { useTranslations, type Locale } from "@/i18n/utils";
 
 interface Props {
-    lang: string;
+    lang: Locale;
     profile: Profile;
 }
 
 const { lang, profile } = Astro.props;
-const t = useTranslations(lang as any);
+const t = useTranslations(lang);
 const groups = [
-    {
-        title: t("career.education"),
-        items: profile.educations,
-        key: "education",
-    },
-    {
-        title: t("career.experience"),
-        items: profile.experiences,
-        key: "experience",
-    },
-] as const;
+    { title: t("career.education"), items: profile.educations },
+    { title: t("career.experience"), items: profile.experiences },
+];
 ---
 
 <section id="career" class="section-shell alt with-gap">
     <SectionHeading title={t("career.title")} />
-
     <div class="grid gap-6 md:grid-cols-2">
         {
             groups.map((group) => (
                 <div class="space-y-3">
-                    <div class="career-group-title">{group.title}</div>
-                    <div class="career-list">
+                    <h3 class="career-label">{group.title}</h3>
+                    <div class="card-stack">
                         {group.items.map((item) => {
-                            const description =
-                                lang === "ja"
-                                    ? item.description_ja
-                                    : item.description_en;
-                            const award = item.custom?.award;
-                            const hasDescription = description !== undefined;
-
-                            if (!hasDescription) {
-                                return (
-                                    <div class="career-card">
-                                        <div class="career-summary-main">
-                                            <p class="career-duration">{item.duration}</p>
-                                            <h3 class="career-role">{item.role}</h3>
-                                            <p class="career-affiliation">
-                                                {item.affiliation}
-                                            </p>
-                                            {award && (
-                                                <AwardBadge
-                                                    award={award}
-                                                    class="career-award"
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
-                                );
-                            }
+                            const Card = item.description ? "details" : "div";
+                            const Summary = item.description ? "summary" : "div";
 
                             return (
-                                <details class="career-card">
-                                    <summary class="career-summary">
-                                        <div class="career-summary-main">
-                                            <p class="career-duration">{item.duration}</p>
-                                            <h3 class="career-role">{item.role}</h3>
-                                            <p class="career-affiliation">
-                                                {item.affiliation}
-                                            </p>
-                                            {award && (
-                                                <AwardBadge
-                                                    award={award}
-                                                    class="career-award"
-                                                />
+                                <Card class="card group p-4">
+                                    <Summary class="flex items-start justify-between gap-4">
+                                        <div class="grid gap-1">
+                                            <p class="career-label">{item.duration}</p>
+                                            <h4 class="font-bold">{item.role}</h4>
+                                            <p class="text-fg-subtle">{item.affiliation}</p>
+                                            {item.award && (
+                                                <AwardBadge award={item.award} class="mt-2" />
                                             )}
                                         </div>
-                                        <span class="career-toggle" aria-hidden="true">
-                                            <svg
-                                                class="career-toggle-icon"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                            >
-                                                <path
-                                                    stroke-linecap="round"
-                                                    stroke-linejoin="round"
-                                                    stroke-width="2"
-                                                    d="M19 9l-7 7-7-7"
-                                                />
-                                            </svg>
-                                        </span>
-                                    </summary>
-                                    <div class="career-body">
-                                        <p class="career-description">
-                                            {description}
+                                        {item.description && <DisclosureIcon />}
+                                    </Summary>
+                                    {item.description && (
+                                        <p class="mt-4 border-t border-border pt-4 leading-relaxed text-fg-subtle">
+                                            {item.description}
                                         </p>
-                                    </div>
-                                </details>
+                                    )}
+                                </Card>
                             );
                         })}
                     </div>
@@ -110,111 +59,11 @@ const groups = [
 </section>
 
 <style>
-    .career-group-title {
+    .career-label {
         font-size: var(--text-caption);
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: var(--tracking-wider);
         color: var(--color-muted);
         text-transform: uppercase;
-    }
-    .career-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.9rem;
-    }
-    .career-card {
-        border: 1px solid var(--color-border);
-        background: var(--color-surface);
-        border-radius: var(--radius-card);
-        box-shadow: var(--shadow-card);
-        padding: 1rem 1.1rem;
-    }
-    .career-card:hover {
-        border-color: var(--color-border-strong);
-    }
-    .career-summary {
-        list-style: none;
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 1rem;
-        cursor: pointer;
-    }
-    .career-summary::-webkit-details-marker {
-        display: none;
-    }
-    .career-summary-main {
-        display: grid;
-        gap: 0.25rem;
-        flex: 1;
-    }
-    .career-duration {
-        font-size: var(--text-caption);
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: var(--color-muted);
-        text-transform: uppercase;
-    }
-    .career-role {
-        margin: 0;
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--color-fg);
-    }
-    .career-affiliation {
-        color: var(--color-fg-subtle);
-        font-size: 0.95rem;
-    }
-    .career-award {
-        margin-top: 0.5rem;
-    }
-    .career-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.25rem;
-        height: 2.25rem;
-        border-radius: var(--radius-pill);
-        border: 1px solid var(--color-border);
-        background: var(--color-bg);
-        color: var(--color-muted);
-        flex-shrink: 0;
-        transition:
-            color var(--duration-base) var(--ease-standard),
-            border-color var(--duration-base) var(--ease-standard);
-    }
-    .career-toggle-icon {
-        width: 1.1rem;
-        height: 1.1rem;
-        transition: transform var(--duration-base) var(--ease-standard);
-    }
-    .career-card[open] .career-toggle {
-        color: var(--color-accent);
-        border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
-    }
-    .career-card[open] .career-toggle-icon {
-        transform: rotate(180deg);
-    }
-    .career-body {
-        margin-top: 0.9rem;
-        padding-top: 0.9rem;
-        border-top: 1px solid var(--color-border);
-    }
-    .career-description {
-        color: var(--color-fg-subtle);
-        font-size: 0.95rem;
-        line-height: 1.7;
-    }
-
-    @media (max-width: 768px) {
-        .career-card {
-            padding: 1rem;
-        }
-        .career-summary {
-            gap: 0.75rem;
-        }
-        .career-role {
-            font-size: 1rem;
-        }
     }
 </style>

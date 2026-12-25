@@ -1,57 +1,41 @@
 ---
-import { getCollection } from "astro:content";
+import { blogPath, tagPath } from "@/lib/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PostCard from "@/components/patterns/PostCard.astro";
-import { useTranslations } from "@/i18n/utils";
+import { otherLocale, useTranslations } from "@/i18n/utils";
+import { loadBlogByLocale } from "@/lib/blog";
 
 export async function getStaticPaths() {
-    const allPosts = await getCollection("blog");
+    const groups = await loadBlogByLocale();
+    return groups.flatMap(({ lang, posts, tags }) => {
+        const other = otherLocale(lang);
+        const otherTags = groups.find((group) => group.lang === other)?.tags;
 
-    // 言語とタグの組み合わせを一意に抽出
-    const uniqueCombinations = new Set<string>();
-    const paths: { params: { lang: string; tag: string } }[] = [];
-
-    allPosts.forEach((post) => {
-        post.data.tags.forEach((tag) => {
-            const combo = `${post.data.lang}/${tag}`;
-            if (!uniqueCombinations.has(combo)) {
-                uniqueCombinations.add(combo);
-                paths.push({
-                    params: { lang: post.data.lang, tag: tag },
-                });
-            }
-        });
+        return tags.map((tag) => ({
+            params: { lang, tag },
+            props: {
+                lang,
+                tag,
+                posts: posts.filter(({ data }) => data.tags.includes(tag)),
+                alternatePath: otherTags?.includes(tag) ? tagPath(other, tag) : undefined,
+            },
+        }));
     });
-
-    return paths;
 }
 
-const { lang, tag } = Astro.params;
-const t = useTranslations(lang as any);
-
-const allPosts = await getCollection("blog");
-const posts = allPosts
-    .filter(
-        (post) =>
-            post.data.restricted !== true &&
-            post.data.lang === lang &&
-            post.data.tags.includes(tag),
-    ) // restricted: true の記事を除外
-    .sort(
-        (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-    );
-
-const tag_title = `${t("blog.tag_title")}#${tag}`;
-const tag_description = t("blog.tag_description", { tag });
+const { lang, tag, posts, alternatePath } = Astro.props;
+const t = useTranslations(lang);
+const title = `${t("blog.tag_title")}#${tag}`;
+const description = t("blog.tag_description", { tag });
 ---
 
-<BaseLayout subtitle={tag_title} description={tag_description} lang={lang}>
+<BaseLayout subtitle={title} description={description} lang={lang} alternatePath={alternatePath}>
     <section class="py-16 bg-bg transition-colors duration-300">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <header class="mb-12 text-center md:text-left">
                 <div class="mb-4">
                     <a
-                        href={`/${lang}/blog`}
+                        href={blogPath(lang)}
                         class="text-sm font-medium text-accent hover:text-accent-strong"
                     >
                         &larr; {t("blog.all_posts")}
@@ -60,15 +44,15 @@ const tag_description = t("blog.tag_description", { tag });
                 <h1
                     class="text-3xl font-bold tracking-tight text-fg sm:text-4xl mb-4"
                 >
-                    {tag_title}
+                    {title}
                 </h1>
                 <p class="text-lg text-fg-subtle">
-                    {tag_description}
+                    {description}
                 </p>
             </header>
 
             <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-                {posts.map((post) => <PostCard post={post} lang={lang} />)}
+                {posts.map((post) => <PostCard post={post} />)}
             </div>
         </div>
     </section>

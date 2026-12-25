@@ -1,17 +1,15 @@
 ---
 interface Props {
     award: string;
-    label?: string;
     class?: string;
 }
 
-const { award, label, class: className } = Astro.props;
-const text = label ? `${label}: ${award}` : award;
+const { award, class: className } = Astro.props;
 ---
 
 <p class:list={["award-badge", className]}>
     <span aria-hidden="true">🏆</span>
-    <span>{text}</span>
+    <span>{award}</span>
 </p>
 
 <style>

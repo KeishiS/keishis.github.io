@@ -1,0 +1,133 @@
+---
+import { homePath, postPath, tagPath } from "@/lib/site";
+import type { CollectionEntry } from "astro:content";
+import Tag from "@/components/primitives/Tag.astro";
+import { useTranslations } from "@/i18n/utils";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+    article: CollectionEntry<"blog">["data"] | CollectionEntry<"private">["data"];
+    alternatePath?: string;
+}
+
+const { article, alternatePath } = Astro.props;
+const { lang, title, description, author, publishedAt, bodyHtml } = article;
+const post = "slug" in article ? article : undefined;
+const t = useTranslations(lang);
+const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" });
+const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.format(post.publishedAt);
+---
+
+<BaseLayout
+    subtitle={title}
+    description={description}
+    lang={lang}
+    alternatePath={alternatePath}
+    image={post ? `${postPath(lang, post.slug)}og.png` : undefined}
+    robots={post ? undefined : "noindex, nofollow"}
+>
+    <Fragment slot="head">
+        <!-- Highlight.js & Line Numbers -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
+        />
+        <script
+            is:inline
+            defer
+            src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
+        ></script>
+        <!-- 共通バンドルに含まれない言語（Julia）を追加で読み込む -->
+        <script
+            is:inline
+            defer
+            src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"
+        ></script>
+        <script
+            is:inline
+            defer
+            src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"
+        ></script>
+        <script is:inline>
+            document.addEventListener("DOMContentLoaded", () => {
+                window.hljs?.highlightAll();
+                window.hljs?.initLineNumbersOnLoad?.();
+            });
+        </script>
+    </Fragment>
+    <article class="py-16 bg-bg transition-colors duration-300">
+        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <header class="mb-12 border-b border-border pb-8 text-center">
+                {post && post.tags.length > 0 && (
+                    <div class="mb-6 flex flex-wrap justify-center gap-2">
+                        {post.tags.map((tag) => <Tag text={tag} href={tagPath(lang, tag)} />)}
+                    </div>
+                )}
+                <h1 class="text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+                    {title}
+                </h1>
+                {!post && <p class="mt-4 text-lg text-fg-subtle">{description}</p>}
+                {(publishedAt || author) && (
+                    <div class="mt-6 flex flex-wrap justify-center gap-4 text-sm text-fg-muted">
+                        {publishedAt && (
+                            <span>
+                                {t("post.published_at")}{" "}
+                                <time datetime={publishedAt.toISOString()}>{dateFormat.format(publishedAt)}</time>
+                            </span>
+                        )}
+                        {showUpdated && (
+                            <span>
+                                {t("post.updated_at")}{" "}
+                                <time datetime={post.updatedAt.toISOString()}>{dateFormat.format(post.updatedAt)}</time>
+                            </span>
+                        )}
+                        {author && <span>{t("post.author")} {author}</span>}
+                    </div>
+                )}
+            </header>
+
+            <div class="prose prose-slate prose-lg max-w-none mx-auto dark:prose-invert prose-theme">
+                <div set:html={bodyHtml} />
+            </div>
+
+            {post && (
+                <div class="mt-16 border-t border-border pt-8">
+                    <a href={homePath(lang)} class="text-sm font-semibold text-accent hover:text-accent-strong">
+                        &larr; {t("blog.back_to_home")}
+                    </a>
+                </div>
+            )}
+        </div>
+    </article>
+
+    <dialog id="image-lightbox" aria-label={t("post.enlarge")}>
+        <button type="button" id="image-lightbox-close" aria-label={t("post.close")}>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 3L21 21M3 21L21 3" />
+            </svg>
+        </button>
+    </dialog>
+</BaseLayout>
+
+<script>
+    const dialog = document.querySelector<HTMLDialogElement>("#image-lightbox");
+    if (dialog && window.matchMedia("(min-width: 769px)").matches) {
+        const preview = new Image();
+        dialog.append(preview);
+        dialog.addEventListener("click", () => dialog.close());
+
+        for (const image of document.querySelectorAll<HTMLImageElement>(".prose figure.image-block > img")) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.setAttribute("aria-haspopup", "dialog");
+            button.setAttribute("aria-label", [dialog.ariaLabel, image.alt].filter(Boolean).join(" "));
+            image.replaceWith(button);
+            button.append(image);
+            button.addEventListener("click", () => {
+                preview.src = image.currentSrc || image.src;
+                preview.alt = image.alt;
+                dialog.showModal();
+            });
+        }
+    }
+</script>

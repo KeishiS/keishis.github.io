@@ -1,9 +1,12 @@
 ---
+import { otherLocale, type Locale } from "@/i18n/utils";
+
 interface Props {
     title: string;
     description: string;
     image?: string;
-    lang?: string;
+    lang: Locale;
+    alternatePath?: string;
     robots?: string;
 }
 
@@ -11,12 +14,15 @@ const {
     title,
     description,
     image = "/og-image.png",
-    lang: _lang = "ja",
+    lang,
+    alternatePath,
     robots,
 } = Astro.props;
 
-const siteUrl = Astro.site ? Astro.site.href : "https://example.com";
-const canonicalURL = new URL(Astro.url.pathname, siteUrl);
+const siteUrl = Astro.site ?? Astro.url;
+const canonicalURL = robots?.includes("noindex")
+    ? undefined
+    : new URL(Astro.url.pathname, siteUrl);
 // OGP画像の絶対パスを生成（デフォルト画像の場合も考慮）
 const ogImage = new URL(image, siteUrl).href;
 ---
@@ -28,7 +34,13 @@ const ogImage = new URL(image, siteUrl).href;
 <meta name="generator" content={Astro.generator} />
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+{canonicalURL && <link rel="canonical" href={canonicalURL} />}
+{canonicalURL && alternatePath && (
+    <>
+        <link rel="alternate" hreflang={lang} href={canonicalURL} />
+        <link rel="alternate" hreflang={otherLocale(lang)} href={new URL(alternatePath, siteUrl)} />
+    </>
+)}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -38,14 +50,14 @@ const ogImage = new URL(image, siteUrl).href;
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={canonicalURL} />
+{canonicalURL && <meta property="og:url" content={canonicalURL} />}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={ogImage} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
+{canonicalURL && <meta property="twitter:url" content={canonicalURL} />}
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={ogImage} />

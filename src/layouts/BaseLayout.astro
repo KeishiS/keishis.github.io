@@ -1,6 +1,7 @@
 ---
 import "@/styles/global.css";
-import Header, { type HeaderConfig } from "@/components/Header.astro";
+import type { Locale } from "@/i18n/utils";
+import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import SEO from "@/components/SEO.astro";
 import { loadSiteChrome } from "@/lib/siteData";
@@ -8,10 +9,10 @@ import { loadSiteChrome } from "@/lib/siteData";
 interface Props {
     subtitle?: string;
     description?: string;
-    lang?: string;
+    lang?: Locale;
     image?: string;
     robots?: string;
-    headerConfig?: HeaderConfig;
+    alternatePath?: string;
 }
 
 const {
@@ -20,10 +21,10 @@ const {
     lang = "ja",
     image,
     robots,
-    headerConfig,
+    alternatePath,
 } = Astro.props;
 
-const { site, socials } = await loadSiteChrome(lang as any);
+const { site, socials } = loadSiteChrome(lang);
 ---
 
 <!doctype html>
@@ -33,6 +34,7 @@ const { site, socials } = await loadSiteChrome(lang as any);
             title={subtitle ? `${subtitle} - ${site.title}` : site.title}
             description={description ?? site.description}
             lang={lang}
+            alternatePath={alternatePath}
             image={image}
             robots={robots}
         />
@@ -44,26 +46,15 @@ const { site, socials } = await loadSiteChrome(lang as any);
             rel="stylesheet"
         />
         <script is:inline>
-            // テーマ初期化スクリプト: ページロード時のフラッシュを防ぐためにhead内に配置
-            const theme = (() => {
-                if (
-                    typeof localStorage !== "undefined" &&
-                    localStorage.getItem("theme")
-                ) {
-                    return localStorage.getItem("theme");
-                }
-                if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-                    return "dark";
-                }
-                return "light";
-            })();
-
-            if (theme === "dark") {
-                document.documentElement.classList.add("dark");
-            } else {
-                document.documentElement.classList.remove("dark");
+            // 初回描画前にテーマを反映し、利用者の選択がなければOSの設定に従う。
+            let dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            try {
+                const saved = localStorage.getItem("theme");
+                if (saved) dark = saved === "dark";
+            } catch {
+                // 保存が禁止されている場合はOSの設定を使う。
             }
-            window.localStorage.setItem("theme", theme);
+            document.documentElement.classList.toggle("dark", dark);
         </script>
         <!-- MathJax Configuration -->
         <script is:inline>
@@ -113,30 +104,7 @@ const { site, socials } = await loadSiteChrome(lang as any);
             src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
         ></script>
 
-        <!-- Highlight.js & Line Numbers -->
-        <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
-        />
-        <script
-            is:inline
-            src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
-        ></script>
-        <!-- 共通バンドルに含まれない言語（Julia）を追加で読み込む -->
-        <script
-            is:inline
-            src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"
-        ></script>
-        <script
-            is:inline
-            src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"
-        ></script>
-        <script is:inline>
-            document.addEventListener("DOMContentLoaded", () => {
-                hljs.highlightAll();
-                hljs.initLineNumbersOnLoad();
-            });
-        </script>
+        <slot name="head" />
     </head>
     <body
         class="flex flex-col min-h-screen bg-bg text-fg transition-colors duration-300"
@@ -144,7 +112,7 @@ const { site, socials } = await loadSiteChrome(lang as any);
         <Header
             lang={lang}
             title={site.title}
-            config={headerConfig}
+            alternatePath={alternatePath}
         />
 
         <!-- Main Content -->

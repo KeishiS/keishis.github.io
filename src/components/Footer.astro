@@ -5,17 +5,18 @@ import OrcidIcon from "@/assets/icons/orcid.svg";
 import XIcon from "@/assets/icons/x.svg";
 import GithubIcon from "@/assets/icons/github.svg";
 import BlueskyIcon from "@/assets/icons/bluesky.svg";
-import { type SocialLink } from "@/lib/siteData";
+import type { Locale } from "@/i18n/utils";
+import type { SocialLink } from "@/lib/siteData";
 
 interface Props {
-    lang?: string;
+    lang: Locale;
     socials?: SocialLink[];
     copyright?: string;
 }
 
-const { lang = "ja", socials = [], copyright } = Astro.props;
+const { lang, socials = [], copyright } = Astro.props;
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, typeof GithubIcon> = {
     keybase: KeybaseIcon,
     orcid: OrcidIcon,
     github: GithubIcon,

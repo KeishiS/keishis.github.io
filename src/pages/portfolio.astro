@@ -4,18 +4,10 @@ import { loadProfile } from "@/lib/siteData";
 import PortfolioSection from "@/components/sections/PortfolioSection.astro";
 import CertificationSection from "@/components/sections/CertificationSection.astro";
 
-const profile = await loadProfile("ja");
+const profile = loadProfile("ja");
 ---
 
-<BaseLayout
-    lang="ja"
-    subtitle="Portfolio"
-    headerConfig={{
-        homeHref: "/",
-        blogHref: "/ja/blog",
-        showLanguageSwitch: false,
-    }}
->
+<BaseLayout lang="ja" subtitle="Portfolio">
     <PortfolioSection lang="ja" portfolios={profile.portfolios} />
     <CertificationSection lang="ja" certifications={profile.certifications} />
 </BaseLayout>

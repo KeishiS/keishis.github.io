@@ -1,68 +1,57 @@
 ---
-import { getCollection } from "astro:content";
+import { homePath, tagPath } from "@/lib/site";
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PostCard from "@/components/patterns/PostCard.astro";
 import Tag from "@/components/primitives/Tag.astro";
 import Pagination from "@/components/patterns/Pagination.astro";
 import { useTranslations } from "@/i18n/utils";
+import { loadBlogByLocale } from "@/lib/blog";
 
 export const getStaticPaths = (async ({ paginate }) => {
-    const allPosts = await getCollection("blog");
+    const groups = await loadBlogByLocale();
+    const pages = groups.flatMap(({ lang, posts, tags }) =>
+        paginate(posts, { pageSize: 6, params: { lang }, props: { lang, tags } }),
+    );
 
-    // 日付順にソート
-    const sortedPosts = allPosts
-        .filter((p) => p.data.restricted !== true) // restricted: true の記事を除外
-        .sort(
-            (a, b) =>
-                b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+    // 翻訳記事の件数によって、言語ごとのページ数は異なる。
+    return pages.map(({ params, props }) => {
+        const alternate = pages.find(({ params: other }) =>
+            other.lang !== params.lang && other.page === params.page,
         );
-
-    // 言語ごとに分割
-    const jaPosts = sortedPosts.filter((p) => p.data.lang === "ja");
-    const enPosts = sortedPosts.filter((p) => p.data.lang === "en");
-
-    return [
-        ...paginate(jaPosts, { params: { lang: "ja" }, pageSize: 6 }),
-        ...paginate(enPosts, { params: { lang: "en" }, pageSize: 6 }),
-    ];
+        return {
+            params,
+            props: { ...props, alternatePath: alternate?.props.page.url.current },
+        };
+    });
 }) satisfies GetStaticPaths;
 
-const { page } = Astro.props;
-const { lang } = Astro.params;
-const t = useTranslations(lang as any);
-
-const list_title = t("blog.list_title");
-const list_description = t("blog.list_description");
-
-// 現在のページの投稿からタグ一覧を生成
-const allPosts = await getCollection("blog");
-const postsInLang = allPosts.filter((p) => p.data.lang === lang);
-const allTags = [
-    ...new Set(postsInLang.flatMap((post) => post.data.tags)),
-].sort();
+const { page, lang, tags, alternatePath } = Astro.props;
+const t = useTranslations(lang);
+const title = t("blog.list_title");
+const description = t("blog.list_description");
 ---
 
-<BaseLayout subtitle={list_title} description={list_description} lang={lang}>
+<BaseLayout subtitle={title} description={description} lang={lang} alternatePath={alternatePath}>
     <section class="py-16 bg-bg transition-colors duration-300">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <header class="mb-10 text-center md:text-left">
                 <h1
                     class="text-3xl font-bold tracking-tight text-fg sm:text-4xl mb-4"
                 >
-                    {list_title}
+                    {title}
                 </h1>
                 <p class="text-lg text-fg-subtle">
-                    {list_description}
+                    {description}
                 </p>
             </header>
 
             <!-- タグクラウド -->
             {
-                allTags.length > 0 && (
+                tags.length > 0 && (
                     <div class="mb-12 flex flex-wrap gap-2">
-                        {allTags.map((tag) => (
-                            <Tag text={tag} href={`/${lang}/blog/tag/${tag}`} />
+                        {tags.map((tag) => (
+                            <Tag text={tag} href={tagPath(lang, tag)} />
                         ))}
                     </div>
                 )
@@ -72,7 +61,7 @@ const allTags = [
                 {
                     page.data.length > 0 ? (
                         page.data.map((post) => (
-                            <PostCard post={post} lang={lang} />
+                            <PostCard post={post} />
                         ))
                     ) : (
                         <div class="col-span-full text-center py-12">
@@ -99,7 +88,7 @@ const allTags = [
 
             <div class="mt-12 pt-8 border-t border-border">
                 <a
-                    href={lang === "en" ? "/en" : "/"}
+                    href={homePath(lang)}
                     class="text-sm font-semibold text-accent hover:text-accent-strong"
                 >
                     &larr; {t("blog.back_to_home")}

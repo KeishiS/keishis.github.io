@@ -171,13 +171,17 @@ link:../src/styles/article/code.css[code.css]
 | `<mark>`
 | `.prose mark`
 
-| `[.shortcuts]` の段落内のバッククォート
+| キー `+kbd:[Ctrl+C]+`
 | `<kbd>`
 | `.prose kbd`
 
+| ボタン `+btn:[保存]+`、メニュー `+menu:ファイル[保存]+`
+| `<span class="button">`、`<span class="menu">`
+| `.prose .button`、`.prose .menu`
+
 | チェックリスト `* [x]`、`* [ ]`
 | `<span class="checklist-marker" data-checked="…">`
-| `.prose .checklist-marker`
+| `.prose .checklist-marker`、完了した項目は `.prose .checklist-marker[data-checked="true"]`
 
 | 例 `====`
 | `<div class="example">`
@@ -283,7 +287,7 @@ link:../src/styles/article/code.css[code.css]
 原稿で選んだ段落だけにスタイルを付けるには、段落の用途を表す名前（ロール）を使います。
 例えば読書メモ用に `memo` を追加する場合は次の 3 か所を編集します。
 
-. link:../.adocweave.toml[.adocweave.toml] の `[html]` にある `roles` の配列に
+. link:../.adocweave.json[.adocweave.json] の `settings.html.roles` の配列に
   `"memo"` を追加します。既存の名前は残します。
 . 原稿の対象段落の直前に `[.memo]` と書きます。
 . 囲みの書式をまとめた `blocks.css` に次を追加し、開発サーバーを再起動します。
@@ -297,6 +301,7 @@ link:../src/styles/article/code.css[code.css]
 }
 ----
 
+設定の反映は `adocweave config show` の `settings.html.roles` で確認できます。
 AdocWeave は許可した名前に `role-` を付けて出力します。タイトル付きの段落では
 外枠の `div.titled-block` にクラスが付くため、`p.role-memo` より `.role-memo` が適しています。
 

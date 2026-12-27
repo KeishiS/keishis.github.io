@@ -93,9 +93,9 @@ ____
 [#_keyboard_macro]
 == キーボード操作
 
-[.shortcuts]
-`Ctrl+C` でコピーし、`Ctrl+V` で貼り付けます。
-3 つのキーを同時に押す操作は `Ctrl+Shift+N` のように表します。
+kbd:[Ctrl+C] でコピーし、
+kbd:[Ctrl+V] で貼り付けます。
+3 つのキーを同時に押す操作は kbd:[Ctrl+Shift+N] のように表します。
 
 [#_アドモニション_注釈]
 == アドモニション（注釈）
@@ -172,14 +172,15 @@ const user: User = {
 .Astro のロゴ画像
 image::https://docs.astro.build/assets/rose.webp[黒から赤紫に変化する背景に白い Astro のロゴ]
 
-詳細は <<fig-astro-rose, 上記の画像>> を参照してください。
+詳細は<<fig-astro-rose,上記の画像>>を参照してください。
 
-このサイトの構築に使った Astro については、公式ドキュメント <<astro>> を参照してください。
+このサイトの構築に使った Astro については、公式ドキュメント<<astro>>を参照してください。
 
 [#_数式_mathjax]
 == 数式（KaTeX）
 
-インライン数式： stem:[a^2 + b^2 = c^2]
+インライン数式：
+stem:[a^2 + b^2 = c^2]
 
 ディスプレイ数式：
 [stem]
@@ -189,7 +190,8 @@ image::https://docs.astro.build/assets/rose.webp[黒から赤紫に変化する�
 
 == 脚注
 
-これは脚注付きの文です。 footnote:[これは脚注の内容です。]
+これは脚注付きの文です。
+footnote:[これは脚注の内容です。]
 
 == 水平線
 

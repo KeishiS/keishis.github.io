@@ -69,7 +69,8 @@ https://cloudinit.readthedocs.io/en/17.1/index.html[Cloud-init] とはクラウ�
 本題から逸れるためここでは割愛します。
 
 Cloud-init では `user-data` と呼ばれる、
-テキストファイルに記述された https://cloudinit.readthedocs.io/en/latest/explanation/format.html[設定データ]をもとに動作します。
+テキストファイルに記述された
+https://cloudinit.readthedocs.io/en/latest/explanation/format.html[設定データ]をもとに動作します。
 詳細は前述のリンク先に割愛しますが、Autoinstall では `autoinstall` という名前のディレクティブ内に似たフォーマットで設定を記述していきます。
 
 [#_簡単なautoinstallとvirtualboxでの動作確認]
@@ -81,7 +82,7 @@ Cloud-init では `user-data` と呼ばれる、
 [#_autoinstallの設定ファイル準備]
 === Autoinstall の設定ファイル準備
 
-ここでは簡単のために <<lst-user_data>> で示す設定を用います。
+ここでは簡単のために<<lst-user_data>>で示す設定を用います。
 
 .user-data
 [[lst-user_data]]

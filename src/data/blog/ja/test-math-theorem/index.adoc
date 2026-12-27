@@ -46,13 +46,15 @@ AsciiDoc のカスタムスタイル（ロール）を使用して、定義や�
 [.lemma]
 .補題 {counter:lemma-num}
 --
-もし stem:[n^2] が偶数ならば、 stem:[n] も偶数である。
+もし stem:[n^2] が偶数ならば、
+stem:[n] も偶数である。
 --
 
 [.proof]
 .証明
 --
-対偶を示す。 stem:[n] が奇数ならば、ある整数 stem:[k] を使って stem:[n = 2k + 1] と書ける。
+対偶を示す。
+stem:[n] が奇数ならば、ある整数 stem:[k] を使って stem:[n = 2k + 1] と書ける。
 両辺を二乗して整理すると、次の式を得る。
 
 [stem]
@@ -92,5 +94,6 @@ e^{i\theta} = \cos\theta + i\sin\theta
 .証明
 --
 テイラー展開を用いて定義する。
-stem:[e^x, \sin x, \cos x] のマクローリン展開において、 stem:[x = i\theta] を代入して比較することで導かれる。
+stem:[e^x, \sin x, \cos x] のマクローリン展開において、
+stem:[x = i\theta] を代入して比較することで導かれる。
 --

@@ -29,7 +29,9 @@ URL を知る人は認証なしで閲覧できます。
 原稿の検査には AdocWeave CLI、記事の変換には `@adocweave/wasm` を使います。
 それぞれ独立して更新されるため、バージョンは link:../scripts/adocweave-cli.json[CLI の設定] と
 link:../pnpm-lock.yaml[pnpm のロックファイル] で管理します。
-検査規則、参考文献ラベル、本文で使えるロールの設定は link:../.adocweave.toml[.adocweave.toml] で共有します。
+検査規則と HTML の出力設定は link:../.adocweave.json[.adocweave.json] で共有します。
+記事の変換時には設定ファイルの内容を `parseConfig` に渡し、返された `settings` を各原稿に適用します。
+見出しの開始レベルやリンクに使える URL の制限は、記事を埋め込むサイト側で指定します。
 
 開発サーバーとビルドでは、同じ規則で xref:WRITING.adoc#画像と-pdf[添付ファイル] を選びます。
 英語の公開記事では英語版のファイルを優先し、足りないものだけを対応する日本語版から補います。
@@ -119,11 +121,12 @@ link:../src/integrations/typst.ts[PDF の生成]
 
 | 記事の変換と属性
 | link:../src/lib/asciidoc.ts[AdocWeave の呼び出し]、
+link:../src/lib/content/metadata.ts[記事の属性、目次、検索用テキストの抽出]、
 link:../src/lib/content/loader.ts[コレクションへの登録]、
 link:../src/lib/content/schema.ts[公開・限定公開の入力検証]
 
-| 数式、キー操作、チェックリスト
-| link:../src/lib/content/articleHtml.ts[記事の HTML の調整]、
+| 数式とチェックリスト
+| link:../src/lib/content/articleHtml.ts[記事の数式の組版とチェック状態の読み上げ用ラベル]、
 link:../src/components/PublicationText.astro[業績の数式の変換]
 
 | 画像の拡大
@@ -134,8 +137,7 @@ link:../src/components/PublicationText.astro[業績の数式の変換]
 link:../src/components/blog/ArticleActions.astro[コードと節の URL のコピー]
 
 | 目次
-| link:../src/lib/content/metadata.ts[見出しの抽出]、
-link:../src/components/blog/ArticleToc.astro[目次の表示]
+| link:../src/components/blog/ArticleToc.astro[目次の表示]
 
 | ブログの全文検索
 | link:../src/lib/search.ts[検索処理]、

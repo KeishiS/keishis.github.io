@@ -91,7 +91,8 @@ pnpm run verify
 ----
 
 最初の 2 つは `README.adoc`、`docs/` の文書、`src/data/blog/` の公開原稿を検査します。
-文書ではリポジトリ内のリンク先のファイルが存在することも確認します。
+`pnpm lint:adoc` は、README と各ガイドから参照するファイルの存在も確認します。
+これらの文書間の `xref:` については、参照先に指定した ID があるかを検査します。
 書式を自動で整えるには `pnpm format:adoc` を実行します。
 
 `pnpm run verify` は型検査とテストを実行し、公開分をビルドして

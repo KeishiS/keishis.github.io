@@ -23,7 +23,7 @@ function fixture(t: TestContext) {
     mkdirSync(".astro", { recursive: true });
     const cwd = mkdtempSync(".astro/test-");
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
-    for (const name of ["src", ".adocweave.toml", "astro.config.ts", "tsconfig.json", "package.json"]) {
+    for (const name of ["src", ".adocweave.json", "astro.config.ts", "tsconfig.json", "package.json"]) {
         cpSync(name, path.join(cwd, name), {
             recursive: true,
             filter: (file) => file !== path.join("src", "data"),

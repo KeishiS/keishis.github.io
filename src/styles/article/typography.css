@@ -122,6 +122,11 @@
     color: var(--color-fg);
     font: 500 0.875em/1.45 var(--font-mono);
 }
+/* 操作手順で言及するボタン名とメニュー名。 */
+.prose :is(.button, .menu) {
+    color: var(--color-fg);
+    font-weight: 600;
+}
 
 /* リストの行間 */
 .prose :where(li, li > p, ul ul, ul ol, ol ul, ol ol) {

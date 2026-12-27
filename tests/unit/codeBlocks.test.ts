@@ -9,11 +9,11 @@ import { children, elements, hasClass, text } from "../../src/lib/html.ts";
 const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
 
 async function render(body: string) {
-    const { html } = await convertArticle(`= サンプル\n:stem: latexmath\n\n${body}\n`, article, {
+    const { bodyHtml } = await convertArticle(`= サンプル\n:stem: latexmath\n\n${body}\n`, article, {
         ...console,
         warn: (message: string) => assert.match(message, /missing-source-language/),
     });
-    return fromHtml(html, { fragment: true });
+    return fromHtml(bodyHtml, { fragment: true });
 }
 
 function sourceCode(figure: Element) {

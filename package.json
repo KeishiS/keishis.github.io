@@ -19,12 +19,12 @@
         "visual": "playwright test visual.spec.ts",
         "check:dist": "node scripts/check-dist.ts",
         "verify": "pnpm check && pnpm test && pnpm build && pnpm check:dist",
-        "lint:adoc": "adocweave check --fail-on warning --project-root . README.adoc docs && adocweave check --fail-on warning src/data/blog",
+        "lint:adoc": "adocweave check --fail-on warning --project-root . --check-xref-anchors README.adoc docs && adocweave check --fail-on warning src/data/blog",
         "format:adoc": "adocweave format --write README.adoc docs src/data/blog",
         "format:adoc:check": "adocweave format --check README.adoc docs src/data/blog"
     },
     "dependencies": {
-        "@adocweave/wasm": "^0.56.0",
+        "@adocweave/wasm": "^0.59.0",
         "@astrojs/rss": "^4.0.14",
         "@astrojs/sitemap": "^3.6.0",
         "@expo-google-fonts/noto-sans-jp": "0.4.4",
@@ -32,7 +32,6 @@
         "@fontsource-variable/noto-sans-jp": "6.0.0",
         "@fontsource-variable/noto-serif-jp": "6.0.0",
         "@fontsource-variable/source-serif-4": "6.0.0",
-        "@iarna/toml": "^2.2.5",
         "@resvg/resvg-js": "^2.6.2",
         "@tailwindcss/vite": "^4.3.5",
         "astro": "^5.16.2",

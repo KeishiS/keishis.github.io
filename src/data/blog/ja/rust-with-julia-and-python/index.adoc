@@ -9,10 +9,13 @@
 
 == まえがき
 
-これは https://qiita.com/advent-calendar/2025/sokendai-stats[総研大 統計科学コース Advent Calendar 2025] 3日目の記事です。
-企画して頂いた https://qiita.com/Aconitum3[とりさん] をはじめ、一緒に企画を盛り上げてくれている皆さん、ありがとうございます。
+これは
+https://qiita.com/advent-calendar/2025/sokendai-stats[総研大 統計科学コース Advent Calendar 2025] 3日目の記事です。
+企画して頂いた
+https://qiita.com/Aconitum3[とりさん]をはじめ、一緒に企画を盛り上げてくれている皆さん、ありがとうございます。
 
-さて https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] に引き続き本日2本目ですが、
+さて
+https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] に引き続き本日2本目ですが、
 こちらでは *Rust 実装を Python/Julia ラッパーする* ことをしたいと思います。
 
 == 背景
@@ -63,7 +66,8 @@ PyPI の場合はアップロードしたパッケージを削除することで
 また全体はモノリポジトリ、つまり単一の Git リポジトリで Rust/Python/Julia コードのすべてを管理します。
 色々な良し悪しがありますが、小規模の範囲では連携の手間が減ります。
 
-最終的な完成コードは https://github.com/KeishiS/keishis_sandbox[私のリポジトリ] に置いてあります。
+最終的な完成コードは
+https://github.com/KeishiS/keishis_sandbox[私のリポジトリ]に置いてあります。
 
 [#_rustでのコアアルゴリズムの実装]
 === Rust でのコアアルゴリズムの実装
@@ -116,7 +120,7 @@ on:
 === Python からのアクセスとパッケージ化
 
 先程の関数を Python から呼び出せるようにします。PyO3 を使う場合、Python コードを全く書かず、Rust コード単体でも Python モジュールを作成することができます。
-例えば <<pymodule_in_rust>> のように記述すれば <<exec:pymodule_in_rust>> の流れで呼び出すことができます。
+例えば<<pymodule_in_rust>>のように記述すれば<<exec:pymodule_in_rust>>の流れで呼び出すことができます。
 
 .src/lib.rs
 [[pymodule_in_rust]]
@@ -164,7 +168,7 @@ ML 系であれば複雑な入力データを扱いたい状況が多々あり�
 先程のように Rust 側で完結するのではなく、Python コードで行うのが良いでしょう。
 
 そこで `mkdir ./python/keishis_sandbox` で Python パッケージのディレクトリを作成したうえで
-<<rename_pyproject>> のように `pyproject.toml` を編集します。この編集には以下の目的があります。
+<<rename_pyproject>>のように `pyproject.toml` を編集します。この編集には以下の目的があります。
 
 * 頒布用の Python パッケージのコードが `python` ディレクトリにあることを指定
 * Rust でビルドされたモジュールの名称を `_keishis_sandbox` という名称で `keishis_sandbox` 以下に配置することを指定
@@ -194,8 +198,8 @@ module-name = "keishis_sandbox._keishis_sandbox"
 bindings = "pyo3"
 ----
 
-モジュール名を `_keishis_sandbox` へ変更することを <<rename_pymodule_in_rust>>
-のように明示的に `src/lib.rs` へ記述します。
+モジュール名を `_keishis_sandbox` へ変更することを
+<<rename_pymodule_in_rust>>のように明示的に `src/lib.rs` へ記述します。
 
 .src/lib.rs
 [[rename_pymodule_in_rust]]
@@ -217,8 +221,8 @@ mod keishis_sandbox {
 }
 ----
 
-あとは通常のパッケージ作成のように `+./python/keishis_sandbox/__init__.py+` を <<rename_init_py>> のように記述したうえで
-<<exec:rename_init_py>> を実行すると動作確認できます。
+あとは通常のパッケージ作成のように `+./python/keishis_sandbox/__init__.py+` を<<rename_init_py>>のように記述したうえで
+<<exec:rename_init_py>>を実行すると動作確認できます。
 これで Rust で作った関数を内包しつつ、Python コードも内包したパッケージが作成できました。
 
 .+python/keishis_sandbox/__init__.py+
@@ -252,7 +256,7 @@ __all__ = ["mysub", "mysum"]
 ==== 頒布前の整理1: 型情報の追加
 
 エディタによっては `+__init__.py+` の `from ._keishis_sandbox import ...` で未解決シンボルの警告が出ているかもしれません。
-これを修正するためにまず <<refactoring_pyi>> のように型情報ファイルを作成し、`touch python/keishis_sandbox/py.typed` で空のマーカーファイルを置くことで型情報のサポートを明示します。
+これを修正するためにまず<<refactoring_pyi>>のように型情報ファイルを作成し、`touch python/keishis_sandbox/py.typed` で空のマーカーファイルを置くことで型情報のサポートを明示します。
 
 .+python/keishis_sandbox/_keishis_sandbox.pyi+
 [[refactoring_pyi]]
@@ -273,7 +277,7 @@ Python パッケージの情報は分けたほうがよいため、ここでは 
 でリポジトリ情報を記載します。
 
 その他の項目については私も慣れていないため、適宜有名な Python パッケージの書き方を参考にしてください。
-最終的には <<final_pyproject>> のようになりました。
+最終的には<<final_pyproject>>のようになりました。
 
 .pyproject.toml
 [[final_pyproject]]
@@ -310,7 +314,7 @@ bindings = "pyo3"
 最近は GitHub Actions から直接アップロードできるようになったのでそちらを利用します。
 
 . https://pypi.org/[PyPI] のアカウントページから *Publishing* タブを開く
-. *Pending Publisher* セクションで必須項目の入力を行って *Add* ボタンを押下
+. *Pending Publisher* セクションで必須項目の入力を行って btn:[Add] ボタンを押下
 
 これで該当の GitHub Actions からアップロードできるようになります。
 
@@ -326,7 +330,7 @@ image::assets/pending.png[PyPI の GitHub 設定で KeishiS の keishis_sandbox 
 * Rust/Python/Julia それぞれでバージョンのタグ分けをしたいので、Python のパッケージ更新の際は `py-v0.1.0` のフォーマットを利用
 * 初期状態だと色んなコンパイル環境（ubuntu/windows/mac、x86_64/x86/arm など）がありますが、一般的な環境に絞る
 
-ということを考慮して <<init_python_deploy>> という形になります。
+ということを考慮して<<init_python_deploy>>という形になります。
 
 ..github/workflows/deploy.yml
 [[init_python_deploy]]
@@ -475,7 +479,7 @@ jobs:
 > git push origin py-v0.1.0
 ----
 
-一般に公開されたかはまっさらな環境で <<python_publish_check>> のように確認してください。
+一般に公開されたかはまっさらな環境で<<python_publish_check>>のように確認してください。
 
 .動作確認
 [[python_publish_check]]
@@ -792,7 +796,7 @@ end
 end
 ----
 
-これを <<exec_julia>> で動作確認してみましょう。
+これを<<exec_julia>>で動作確認してみましょう。
 問題なければ `git push` しておきます。
 
 .動作確認

@@ -88,9 +88,8 @@ It is rendered like a normal paragraph but usually has a distinct style.
 [#_keyboard_macro]
 == Keyboard shortcuts
 
-[.shortcuts]
-Press `Ctrl+C` to copy and `Ctrl+V` to paste.
-A shortcut such as `Ctrl+Shift+N` uses three keys at once.
+Press kbd:[Ctrl+C] to copy and kbd:[Ctrl+V] to paste.
+A shortcut such as kbd:[Ctrl+Shift+N] uses three keys at once.
 
 == Admonitions
 

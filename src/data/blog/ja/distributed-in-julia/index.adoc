@@ -67,7 +67,7 @@ remote-server-01
 [#_方針2のためのexample_code]
 == 方針2のための Example Code
 
-後学のために、必要最小限の Example Code を <<lst-example>> の通りにまとめた。
+後学のために、必要最小限の Example Code を<<lst-example>>の通りにまとめた。
 
 .example code
 [[lst-example]]

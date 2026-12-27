@@ -10,7 +10,8 @@
 
 == まえがき
 
-これは https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] 3日目の記事です。
+これは
+https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] 3日目の記事です。
 企画していただいた*とりさん*をはじめ、総研大アドベントカレンダーに関わってくださった皆さんに感謝します。
 
 こんにちは、総研大 統計科学コースで博士後期課程に在籍している https://www.keishis.me[KeishiS] です。
@@ -25,7 +26,8 @@
 個人ページの利点:: ページに載せる情報はすべて公開情報になるため、AI エージェントに読み込ませても問題がない。
 個人ページの必要性:: 皆さん https://researchmap.jp/[researchmap] や https://sites.google.com/[Google Sites] などで持ってますよね？はい。
 
-この記事自体も私の個人ページ上で公開されており、 https://github.com/KeishiS/keishis.github.io[AI エージェントとの合作]です。
+この記事自体も私の個人ページ上で公開されており、
+https://github.com/KeishiS/keishis.github.io[AI エージェントとの合作]です。
 完璧とまではいきませんが、動くものを作るには十分な能力を既に AI エージェントは持っており、特にデザインに関しては私より優れています。
 
 この記事でははじめに*研究者の個人ページに必要な機能やコンテンツ*を整理した後、*AI エージェントの導入説明*を簡単に行い、最後に*個人ページ作成*の例を紹介します。
@@ -55,7 +57,8 @@ CAUTION: この記事ではなるべくプログラミング的な編集操作�
 [[intro-to-ai-agent]]
 == AI エージェントの導入
 
-https://github.com/google-gemini/gemini-cli[Gemini（Gemini CLI）]や https://code.claude.com/docs/ja/overview[Claude（Claude Code）]、 https://openai.com/ja-JP/codex/[ChatGPT（Codex）]の名前を
+https://github.com/google-gemini/gemini-cli[Gemini（Gemini CLI）]や https://code.claude.com/docs/ja/overview[Claude（Claude Code）]、
+https://openai.com/ja-JP/codex/[ChatGPT（Codex）]の名前を
 聞いたことがない人はいないでしょうが、今回やる作業においてはどれを使っても問題なく実行できます。
 恐らく一番難しいのが、*これらの実行環境を準備したうえで AI エージェントをインストールすること*です。具体的には以下の事をやる必要があります。
 
@@ -80,14 +83,17 @@ image::assets/agent-startup.png[左に Claude Code、右上に Gemini CLI、右�
 さて本題である個人ページの作成ですが、さすがに HTML/JavaScript/CSS を一から書くのは面倒すぎます。
 本件のように「コンテンツ作成に注力し、web ページとしての機能は汎用的なツールに委ねたい」場合、#静的サイトジェネレータ（Static Site Generator、SSG）#と呼ばれるツールを使うのが一般的です。
 
-静的サイトジェネレータ:: 表示するコンテンツが頻繁に変わらない（静的な）web ページを効率的に作成するためのツール群で、 https://gohugo.io/[HUGO] や https://jekyllrb.com/[Jekyll] などが有名。
+静的サイトジェネレータ:: 表示するコンテンツが頻繁に変わらない（静的な）web ページを効率的に作成するためのツール群で、
+https://gohugo.io/[HUGO] や https://jekyllrb.com/[Jekyll] などが有名。
 
 SSG に該当するツールは数多あり、私の周りでは https://quarto.org/[Quarto] を使っている人が多いですが、
 ここでは https://docs.astro.build/ja/getting-started/[#Astro#] を使うことにします。主な理由は以下の通りです。
 
 * 多言語対応が容易
-* 近年流行りの Markdown 形式 footnote:[なお筆者は https://asciidoc.org/[AsciiDoc] 信者です] で記事を書くことができ、またリッチなページを作りたいときは https://docs.astro.build/ja/basics/astro-components/[Astro コンポーネント]で HTML 風にページを構成できる
-* 特定のディレクトリに配置した記事を（または記事に付与したタグ毎に）収集し、リスト化したページを自動的に生成できる（私の個人ページの http://www.keishis.me/ja/blog[これ]みたいな感じ）
+* 近年流行りの Markdown 形式
+footnote:[なお筆者は https://asciidoc.org/[AsciiDoc] 信者です]で記事を書くことができ、またリッチなページを作りたいときは https://docs.astro.build/ja/basics/astro-components/[Astro コンポーネント]で HTML 風にページを構成できる
+* 特定のディレクトリに配置した記事を（または記事に付与したタグ毎に）収集し、リスト化したページを自動的に生成できる（私の個人ページの
+http://www.keishis.me/ja/blog[これ]みたいな感じ）
 
 === テンプレートページの作成
 
@@ -243,7 +249,8 @@ SSG に該当するツールは数多あり、私の周りでは https://quarto.
 
 GitHub:: 一般にはプログラムのソースコードを管理するためのサービスとして知られますが、テキストデータであれば大抵のものをアップロードでき、web ページを公開する機能である https://docs.github.com/ja/pages[GitHub Pages] も提供しています。
 
-ちゃんと真面目に web ページを公開したい方は https://docs.github.com/ja/pages[公式ドキュメント]を読んでいただくのが良いのですが、
+ちゃんと真面目に web ページを公開したい方は
+https://docs.github.com/ja/pages[公式ドキュメント]を読んでいただくのが良いのですが、
 とりあえず試してみたいという方は以下の手順で十分です。
 
 [#_githubアカウント作成]
@@ -257,17 +264,18 @@ GitHub では*リポジトリ*と呼ばれるまとまりの単位で1つのプ�
 それではリポジトリ作成のページに飛びましょう。
 
 . ページ右上のアカウントアイコンをクリックし、*Repositories* を押下
-. ページの右上にある *New* ボタンを押下（<<create-repo>>）
+. ページの右上にある btn:[New] ボタンを押下（<<create-repo>>）
 . *Create a new repository* ページに遷移しますが、ここで入力するのは1箇所、確認するのは1箇所です
 ** *Repository name* 欄にリポジトリ名を入力します。基本的には `<username>.github.io` としてください。例えばアカウント名が `nobuta05` であれば `nobuta05.github.io` とします
 ** 確認項目として *Choose visibility* の値が *Public* になっていることを確認してください。これはリポジトリの内容を誰でも閲覧できるようにする設定ですが、元々個人ページは公開前提で作成するものなので問題はありません。
-. 残りの項目をいじる必要はありません。ページ下部の *Create repository* ボタンを押下
+. 残りの項目をいじる必要はありません。ページ下部の btn:[Create repository] ボタンを押下
 
 すると<<new-repo-page>>のようなページに遷移され、色々な指示が書かれていますが、ほとんど無視して大丈夫です。
 今回は GUI でアップロードの操作をするため、ページ中央付近にある *uploading an existing file* リンクを押下してください。
 すると<<upload-files>>の左半分のような画面に遷移しますので、*Drag files here to add them to your repository* という部分へテンプレートで作成した+編集したファイルをドラッグアンドドロップします。その際、画像のように #`node_modules/` 以外#をアップロードしてください。
 
-コメント部分は空欄のままで構わないので、*Commit changes* ボタンを押下してください。
+コメント部分は空欄のままで構わないので、
+btn:[Commit changes] ボタンを押下してください。
 
 .リポジトリ作成のボタン
 [[create-repo]]
@@ -405,13 +413,13 @@ jobs:
 
 最後に、生成された `.github/workflows/deploy.yml` をリポジトリへアップロードしましょう。
 
-. <<repo-upload-file>>のように、リポジトリトップページにある *Add file* ボタンを押下
-. 出てくる *Create new file* ボタンを押下
+. <<repo-upload-file>>のように、リポジトリトップページにある btn:[Add file] ボタンを押下
+. 出てくる btn:[Create new file] ボタンを押下
 . <<upload-yml-file>>にある上部のボックスに `.github/workflows/deploy.yml` を入力。
 ** `deploy.yml` の部分は、AI エージェントが生成したファイル名と異なる可能性があります。どんなファイル名でも動作するので `deploy.yml` で問題ありません。
 . 大きいテキストエリアに、生成されたファイルの中身をコピーアンドペースト
-. 右端にある *Commit changes...* ボタンを押下
-. テキストボックスがポップアップしますが、特に変更せずに *Commit changes* ボタンを押下
+. 右端にある btn:[Commit changes…] ボタンを押下
+. テキストボックスがポップアップしますが、特に変更せずに btn:[Commit changes] ボタンを押下
 
 完了したら上部タブにある *Code* を押してリポジトリのトップページに戻りましょう。
 

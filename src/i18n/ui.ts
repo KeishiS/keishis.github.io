@@ -9,7 +9,6 @@ export const ui = {
         "nav.blog": "ブログ",
         "nav.portfolio": "ポートフォリオ",
         "nav.certification": "資格",
-        "nav.changelog": "更新履歴",
 
         "hero.role": "機械学習エンジニア",
         "hero.degree": "博士（統計科学）",
@@ -44,9 +43,6 @@ export const ui = {
         "search.error": "検索データを読み込めませんでした。もう一度お試しください。",
         "search.count": "該当する記事は#{count}件です",
         "search.empty": "一致する記事がありません。別の言葉でお試しください。",
-        "search.article": "記事内を検索",
-        "search.previous": "前の一致箇所",
-        "search.next": "次の一致箇所",
 
         "blog.no_posts": "まだ記事はありません。",
         "blog.list_title": "ブログ記事一覧",
@@ -54,9 +50,6 @@ export const ui = {
         "blog.browse": "記事を探す",
         "blog.categories": "カテゴリ",
         "blog.tags": "タグ",
-        "blog.archive": "年月別アーカイブ",
-        "blog.archive_description": "公開年・月ごとの記事一覧",
-        "blog.period_description": "#{period}に公開した記事",
         "blog.category_description": "「#{category}」カテゴリの記事",
         "blog.neighbors": "前後の記事",
         "blog.previous": "前の記事",
@@ -94,12 +87,6 @@ export const ui = {
 
         "certification.no_entries": "資格情報はありません。",
 
-        "changelog.no_entries": "更新履歴はありません。",
-
-        "pagination.prev": "前へ",
-        "pagination.next": "次へ",
-        "pagination.page": "ページ",
-
         "404.title": "404 - ページが見つかりません",
         "404.description":
             "お探しのページは見つかりませんでした。",
@@ -113,7 +100,6 @@ export const ui = {
         "nav.blog": "Blog",
         "nav.portfolio": "Portfolio",
         "nav.certification": "Certifications",
-        "nav.changelog": "Changelog",
 
         "hero.role": "Machine Learning Engineer",
         "hero.degree": "Ph.D. in Statistical Science",
@@ -148,9 +134,6 @@ export const ui = {
         "search.error": "Could not load the search index. Please try again.",
         "search.count": "Matching posts: #{count}",
         "search.empty": "No matches. Try a different search.",
-        "search.article": "Find in article",
-        "search.previous": "Previous match",
-        "search.next": "Next match",
 
         "blog.no_posts": "No posts found.",
         "blog.list_title": "Blog Posts",
@@ -158,9 +141,6 @@ export const ui = {
         "blog.browse": "Browse posts",
         "blog.categories": "Categories",
         "blog.tags": "Tags",
-        "blog.archive": "Archives",
-        "blog.archive_description": "Browse posts by year and month",
-        "blog.period_description": "Posts published in #{period}",
         "blog.category_description": "Posts in #{category}",
         "blog.neighbors": "Adjacent posts",
         "blog.previous": "Previous post",
@@ -197,12 +177,6 @@ export const ui = {
         "portfolio.stack.communication": "Communication",
 
         "certification.no_entries": "No certifications found.",
-
-        "changelog.no_entries": "No changelog entries found.",
-
-        "pagination.prev": "Previous",
-        "pagination.next": "Next",
-        "pagination.page": "Page",
 
         "404.title": "404 - Page Not Found",
         "404.description":

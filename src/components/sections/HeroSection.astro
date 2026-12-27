@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import portrait from "@/assets/avatar.png";
 import { useTranslations, type Locale } from "@/i18n/utils";
 import type { Profile } from "@/lib/siteData";
 import GithubIcon from "@/assets/icons/github.svg";
@@ -16,8 +16,6 @@ interface Props {
 
 const { lang, profile } = Astro.props;
 const t = useTranslations(lang);
-const portraits = import.meta.glob<ImageMetadata>("/public/*.{png,jpg,jpeg,webp,avif}", { import: "default" });
-const portrait = await portraits[`/public${profile.avatar}`]?.();
 const links = [
     { name: "YouTube", href: profile.social.youtube, Icon: YoutubeIcon },
     { name: "X", href: profile.social.x, Icon: XIcon },
@@ -29,11 +27,7 @@ const links = [
 <section class="page-width hero" aria-labelledby="profile-name">
     <div>
         <div class="flex items-center gap-5 sm:gap-7">
-            {portrait ? (
-                <Image src={portrait} alt="" width={88} height={88} densities={[1, 2]} class="portrait" loading="eager" />
-            ) : (
-                <img src={profile.avatar} alt="" width="88" height="88" class="portrait" />
-            )}
+            <Image src={portrait} alt="" width={88} height={88} densities={[1, 2]} class="portrait" loading="eager" />
             <div>
                 <h1 id="profile-name" class="hero-title">{profile.name}</h1>
                 <p class="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm leading-relaxed text-fg-subtle">

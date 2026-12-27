@@ -5,7 +5,10 @@
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/noto-serif-jp";
 @plugin "@tailwindcss/typography";
-@import "./asciidoc.css";
+@import "./article/typography.css";
+@import "./article/blocks.css";
+@import "./article/code.css";
+@import "./article/print.css";
 
 @variant dark (&:where(.dark, .dark *));
 
@@ -100,7 +103,7 @@ body {
         text-wrap: pretty;
         text-autospace: normal;
     }
-    :where(pre, code, kbd, samp, mjx-container, .math-block) {
+    :where(pre, code, kbd, samp, .katex) {
         text-autospace: no-autospace;
     }
 }

@@ -7,6 +7,7 @@ import ArticleToc from "@/components/blog/ArticleToc.astro";
 import Tag from "@/components/primitives/Tag.astro";
 import { useTranslations } from "@/i18n/utils";
 import BaseLayout from "./BaseLayout.astro";
+import "katex/dist/katex.min.css";
 
 interface Props {
     article: CollectionEntry<"blog">["data"] | CollectionEntry<"private">["data"];
@@ -19,7 +20,7 @@ const post = "slug" in article ? article : undefined;
 const column = "mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8";
 const t = useTranslations(lang);
 const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" });
-const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.format(post.publishedAt);
+const showUpdated = post && post.updatedAt.getTime() !== post.publishedAt.getTime();
 ---
 
 <BaseLayout
@@ -69,7 +70,7 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
             <div class={column}>
                 <div
                     id="article-body"
-                    class="prose prose-slate prose-lg max-w-none dark:prose-invert prose-theme"
+                    class="prose prose-lg max-w-none"
                     set:html={bodyHtml}
                 />
                 <ArticleActions lang={lang} />

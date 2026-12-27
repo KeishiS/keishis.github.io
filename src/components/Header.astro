@@ -1,5 +1,5 @@
 ---
-import { homePath, blogPath } from "@/lib/site";
+import { homePath, blogPath, portfolioPath, publicationsPath } from "@/lib/site";
 import SunIcon from "@/assets/icons/sun.svg";
 import MoonIcon from "@/assets/icons/moon.svg";
 import { locales, useTranslations, type Locale } from "@/i18n/utils";
@@ -22,8 +22,8 @@ function activeLink(href: string) {
 const links = [
     { href: homePath(lang), label: t("nav.home") },
     { href: blogPath(lang), label: t("nav.blog") },
-    { href: "/publications/", label: t("nav.publications") },
-    { href: "/portfolio/", label: t("nav.portfolio") },
+    { href: publicationsPath(lang), label: t("nav.publications") },
+    { href: portfolioPath(lang), label: t("nav.portfolio") },
 ];
 ---
 
@@ -130,8 +130,9 @@ const links = [
             // キーボードで開いた場合、ボタンより前にあるメニューへ移動する。
             if (!hidden && event.detail === 0) nav.querySelector("a")?.focus();
         });
-        nav.addEventListener("keydown", (event) => {
-            if (event.key !== "Escape" || !menuButton.offsetWidth) return;
+        // クリック時はボタンに、キーボード操作時はメニュー内にフォーカスがある。
+        menuButton.closest("header")?.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape" || !menuButton.offsetWidth || nav.classList.contains("hidden")) return;
             nav.classList.add("hidden");
             menuButton.setAttribute("aria-expanded", "false");
             menuButton.focus();

@@ -52,6 +52,15 @@ const t = useTranslations(Astro.props.lang);
     }
 
     const body = document.getElementById("article-body")!;
+    // 横にスクロールできるときだけ、Tab キーでコードや表に移動できるようにする。
+    const overflow = new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+            if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0");
+            else target.removeAttribute("tabindex");
+        }
+    });
+    for (const block of body.querySelectorAll("pre, table")) overflow.observe(block);
+
     const headingActions = document.querySelector<HTMLTemplateElement>("#heading-actions")!;
     for (const heading of body.querySelectorAll<HTMLElement>(":is(h2, h3, h4, h5, h6)[id]")) {
         const tools = headingActions.content.firstElementChild!.cloneNode(true) as HTMLElement;

@@ -2,24 +2,17 @@
 import { postPath } from "@/lib/site";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import PostNavigation from "@/components/blog/PostNavigation.astro";
-import { otherLocale } from "@/i18n/utils";
-import { loadBlogByLocale, postNavigation } from "@/lib/blog";
+import { loadBlogByLocale, postNavigation, withAlternates } from "@/lib/blog";
 
 export async function getStaticPaths() {
     const groups = await loadBlogByLocale();
-    return groups.flatMap(({ lang, posts }) => {
-        const other = otherLocale(lang);
-        const translations = groups.find((group) => group.lang === other)?.posts;
-        const translatedSlugs = new Set(translations?.map(({ data }) => data.slug));
-        return posts.map(({ data }, index) => ({
+    const pages = groups.flatMap(({ lang, posts }) =>
+        posts.map(({ data }, index) => ({
             params: { lang, slug: data.slug },
-            props: {
-                article: data,
-                alternatePath: translatedSlugs.has(data.slug) ? postPath(other, data.slug) : undefined,
-                navigation: postNavigation(posts, index),
-            },
-        }));
-    });
+            props: { article: data, navigation: postNavigation(posts, index) },
+        })),
+    );
+    return withAlternates(pages, ({ lang, slug }) => postPath(lang, slug));
 }
 
 const { article, alternatePath, navigation } = Astro.props;

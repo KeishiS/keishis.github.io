@@ -49,53 +49,6 @@ const { site, socials } = loadSiteChrome(lang);
             }
             document.documentElement.classList.toggle("dark", dark);
         </script>
-        <!-- MathJax Configuration -->
-        <script is:inline>
-            window.MathJax = {
-                tex: {
-                    inlineMath: [
-                        ["\\(", "\\)"],
-                        ["$", "$"],
-                    ],
-                    displayMath: [
-                        ["\\[", "\\]"],
-                        ["$$", "$$"],
-                    ],
-                    processEscapes: true,
-                },
-                options: {
-                    ignoreHtmlClass: "tex2jax_ignore",
-                    processHtmlClass: "tex2jax_process",
-                },
-                startup: {
-                    // AdocWeave は数式を code/pre.math-latex として出力し、MathJax は code と pre の
-                    // 中身を処理しない。組版の前に、区切り文字付きのテキストへ置き換える。
-                    pageReady: () => {
-                        document
-                            .querySelectorAll("code.math-latex[data-math-display=\"inline\"]")
-                            .forEach((el) => {
-                                el.replaceWith(
-                                    document.createTextNode("\\(" + el.textContent + "\\)"),
-                                );
-                            });
-                        document.querySelectorAll("pre.math-latex").forEach((el) => {
-                            const block = document.createElement("div");
-                            block.className = "math-block";
-                            block.textContent =
-                                "\\[" + el.textContent.replace(/\n$/, "") + "\\]";
-                            el.replaceWith(block);
-                        });
-                        return MathJax.startup.defaultPageReady();
-                    },
-                },
-            };
-        </script>
-        <script
-            is:inline
-            id="MathJax-script"
-            async
-            src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
-        ></script>
     </head>
     <body
         class="flex flex-col min-h-screen bg-bg text-fg transition-colors duration-300"

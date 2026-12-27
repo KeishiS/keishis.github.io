@@ -1,0 +1,15 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { publicationGroups } from "@/lib/siteData";
+import PublicationsSection from "@/components/sections/PublicationsSection.astro";
+import { otherLocale, useTranslations } from "@/i18n/utils";
+import { localizedPages, publicationsPath } from "@/lib/site";
+
+export const getStaticPaths = localizedPages;
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout subtitle={t("publications.title")} lang={lang} alternatePath={publicationsPath(otherLocale(lang))}>
+    <PublicationsSection lang={lang} groups={publicationGroups} />
+</BaseLayout>

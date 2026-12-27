@@ -10,6 +10,8 @@ runs:
         - run: pnpm install --frozen-lockfile
           shell: bash
         - uses: typst-community/setup-typst@v5
+          with:
+              typst-version: "0.14.2"
         - name: Install AdocWeave CLI
           shell: bash
           env:

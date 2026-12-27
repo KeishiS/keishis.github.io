@@ -1,25 +1,16 @@
 ---
 import BlogListing from "@/components/blog/BlogListing.astro";
-import { otherLocale, useTranslations } from "@/i18n/utils";
-import { loadBlogByLocale } from "@/lib/blog";
+import { useTranslations } from "@/i18n/utils";
+import { loadTopics, withAlternates } from "@/lib/blog";
 import { categoryPath } from "@/lib/site";
 
 export async function getStaticPaths() {
-    const groups = await loadBlogByLocale();
-    return groups.flatMap(({ lang, posts, navigation }) => {
-        const other = otherLocale(lang);
-        const translated = groups.find((group) => group.lang === other)?.navigation.categories;
-        return navigation.categories.map((category) => ({
-            params: { lang, category },
-            props: {
-                lang,
-                category,
-                navigation,
-                posts: posts.filter(({ data }) => data.category === category),
-                alternatePath: translated?.includes(category) ? categoryPath(other, category) : undefined,
-            },
-        }));
-    });
+    const topics = await loadTopics(({ categories }) => categories, (post, category) => post.category === category);
+    const pages = topics.map(({ lang, name: category, ...listing }) => ({
+        params: { lang, category },
+        props: { lang, category, ...listing },
+    }));
+    return withAlternates(pages, ({ lang, category }) => categoryPath(lang, category));
 }
 
 const { lang, category, ...listing } = Astro.props;

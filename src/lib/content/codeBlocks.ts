@@ -56,14 +56,11 @@ function setCaption(figure: Element, language: string, lineCount: number) {
         return;
     }
 
-    // 「TypeScript の例」では言語名を省く。ディレクトリ名や拡張子は言語の説明に含めない。
-    const named = caption.children.some((part) => part.type === "text"
-        && part.value.toLowerCase().split(/[^a-z0-9+#./_-]+/).includes(language.toLowerCase()));
     // 長いファイル名の途中よりも、ディレクトリの区切りを優先して折り返す。
     const title = caption.children.map((part) => {
         if (part.type !== "text") return part;
         return part.value.split("/").flatMap((name, index) => index ? ["/", h("wbr"), name] : [name]);
     });
     caption.children = [h("span.code-title", title)];
-    if (language && !named) caption.children.push(h("span.code-language", language));
+    if (language) caption.children.push(h("span.code-language", language));
 }

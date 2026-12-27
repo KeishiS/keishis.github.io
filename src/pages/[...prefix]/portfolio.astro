@@ -1,0 +1,18 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { loadProfile } from "@/lib/siteData";
+import PortfolioSection from "@/components/sections/PortfolioSection.astro";
+import CertificationSection from "@/components/sections/CertificationSection.astro";
+import { otherLocale, useTranslations } from "@/i18n/utils";
+import { localizedPages, portfolioPath } from "@/lib/site";
+
+export const getStaticPaths = localizedPages;
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const profile = loadProfile(lang);
+---
+
+<BaseLayout lang={lang} subtitle={t("nav.portfolio")} alternatePath={portfolioPath(otherLocale(lang))}>
+    <PortfolioSection as="h1" lang={lang} portfolios={profile.portfolios} />
+    <CertificationSection lang={lang} certifications={profile.certifications} />
+</BaseLayout>

@@ -1,5 +1,5 @@
 {
-  description = "CV environment";
+  description = "Development environment for keishis.github.io";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
@@ -20,12 +20,10 @@
         unzip -q ${archive} adocweave
         install -Dm755 adocweave "$out/bin/adocweave"
       '';
-    in
-    {
-      devShells.${system}.default = pkgs.mkShell {
+      baseShell = pkgs.mkShell {
         packages = with pkgs; [
           pnpm
-          nodejs_26
+          nodejs_24
           jq
           typst
           typstyle
@@ -38,6 +36,32 @@
             exec "$SHELL"
           fi
         '';
+      };
+      package = builtins.fromJSON (builtins.readFile ./package.json);
+      driver = pkgs.playwright-driver;
+    in
+    {
+      devShells.${system} = {
+        default = baseShell;
+        browser =
+          assert pkgs.lib.assertMsg (
+            package.devDependencies."@playwright/test" == driver.version
+          ) "Set @playwright/test to ${driver.version} to match the browsers in flake.lock.";
+          pkgs.mkShell {
+            inputsFrom = [ baseShell ];
+            # UI モードと通常のヘッドレス実行の両方に対応する。
+            PLAYWRIGHT_BROWSERS_PATH = driver.selectBrowsers {
+              withFirefox = false;
+              withWebkit = false;
+            };
+            FONTCONFIG_FILE = pkgs.makeFontsConf {
+              fontDirectories = with pkgs; [
+                noto-fonts-cjk-sans
+                noto-fonts-cjk-serif
+                liberation_ttf
+              ];
+            };
+          };
       };
     };
 }

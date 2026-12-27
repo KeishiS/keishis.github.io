@@ -3,24 +3,24 @@ import BlogSearch from "@/components/blog/BlogSearch.astro";
 import PostCard from "@/components/patterns/PostCard.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { useTranslations, type Locale } from "@/i18n/utils";
-import { archiveLabel, type BlogNavigation, type BlogPost } from "@/lib/blog";
-import { archivePath, blogPath, categoryPath, homePath, tagPath } from "@/lib/site";
+import type { BlogNavigation, BlogPost } from "@/lib/blog";
+import { blogPath, categoryPath, homePath, tagPath } from "@/lib/site";
 
 interface Props {
     lang: Locale;
     title: string;
     description: string;
     navigation: BlogNavigation;
-    posts?: BlogPost[];
+    posts: BlogPost[];
     alternatePath?: string;
     allPosts?: boolean;
 }
 
 const { lang, title, description, navigation, posts, alternatePath, allPosts } = Astro.props;
-const { categories, tags, years } = navigation;
+const { categories, tags } = navigation;
 const t = useTranslations(lang);
-const archiveIndex = posts === undefined;
-const archiveCount = (count: number) => lang === "ja" ? `（${count}）` : ` (${count})`;
+// 絞り込み後の記事を、カードと同じ UTC の公開年で新しい順にまとめる。
+const byYear = Map.groupBy(posts, ({ data }) => data.publishedAt.getUTCFullYear());
 const current = (href: string) => Astro.url.pathname === href ? "page" : undefined;
 ---
 
@@ -36,7 +36,7 @@ const current = (href: string) => Astro.url.pathname === href ? "page" : undefin
             <p class="mt-3 leading-relaxed text-fg-subtle">{description}</p>
         </header>
 
-        <div class:list={{ "post-listing": !archiveIndex }}>
+        <div class="post-listing">
             <div class="index-column">
                 <BlogSearch lang={lang} />
 
@@ -63,38 +63,23 @@ const current = (href: string) => Astro.url.pathname === href ? "page" : undefin
                             </div>
                         </div>
                     )}
-                    {years.length > 0 && (
-                        <div class="browse-row">
-                            <a href={archivePath(lang)} aria-current={current(archivePath(lang))} class="font-display text-base font-semibold">
-                                {t("blog.archive")}
-                            </a>
-                            <div class="space-y-3">
-                                {years.map(({ year, months, posts }) => (
-                                    <div class="flex flex-wrap gap-x-4 gap-y-1">
-                                        <a href={archivePath(lang, year)} aria-current={current(archivePath(lang, year))} class="font-semibold">
-                                            {archiveLabel(lang, year)}{archiveIndex && archiveCount(posts.length)}
-                                        </a>
-                                        {months.map(({ month, posts }) => (
-                                            <a href={archivePath(lang, year, month)} aria-current={current(archivePath(lang, year, month))}>
-                                                {archiveLabel(lang, year, month)}{archiveIndex && archiveCount(posts.length)}
-                                            </a>
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
                 </nav>
             </div>
 
-            {posts && posts.length > 0 ? (
-                <div class="min-w-0">
-                    <div class="divide-y divide-border">
-                        {posts.map((post) => <PostCard post={post} />)}
-                    </div>
-                    <slot />
+            {byYear.size > 0 ? (
+                <div class="min-w-0 divide-y divide-border">
+                    {Array.from(byYear, ([year, entries]) => (
+                        <section class="pt-8 md:pt-10">
+                            <h2 id={`year-${year}`} class="scroll-mt-20 font-display text-2xl font-medium text-accent md:text-3xl">
+                                {year}{lang === "ja" && "年"}
+                            </h2>
+                            <div class="divide-y divide-border">
+                                {entries.map((post) => <PostCard post={post} />)}
+                            </div>
+                        </section>
+                    ))}
                 </div>
-            ) : years.length === 0 && (
+            ) : (
                 <p class="py-12 text-center text-fg-muted">{t("blog.no_posts")}</p>
             )}
         </div>
@@ -110,8 +95,6 @@ const current = (href: string) => Astro.url.pathname === href ? "page" : undefin
 <style>
     .index-column {
         padding-block: var(--spacing-gap-lg);
-    }
-    .post-listing .index-column {
         border-bottom: 1px solid var(--color-border);
     }
     .browse-row {
@@ -130,15 +113,13 @@ const current = (href: string) => Astro.url.pathname === href ? "page" : undefin
             grid-template-columns: minmax(0, 1fr) 17rem;
             column-gap: var(--spacing-section);
         }
-        .post-listing .index-column {
+        .index-column {
             grid-column: 2;
             grid-row: 1;
             border-bottom: none;
-        }
-        .index-column {
             padding-block: var(--spacing-gap-xl);
         }
-        .post-listing .browse-row {
+        .browse-row {
             grid-template-columns: minmax(0, 1fr);
         }
     }

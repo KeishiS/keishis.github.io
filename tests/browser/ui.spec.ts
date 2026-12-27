@@ -1,0 +1,118 @@
+import { expect, test } from "@playwright/test";
+
+const article = "/ja/blog/rust-with-julia-and-python/";
+const mobile = { width: 375, height: 812 };
+
+test("ブログ検索の結果からキーボードで記事を開ける", async ({ page }) => {
+    await page.goto("/ja/blog/");
+    const input = page.getByRole("searchbox", { name: "ブログ全体を検索" });
+    await input.fill("Rust実装");
+    const result = page.getByRole("search").getByRole("link").first();
+    await expect(result).toHaveAttribute("href", article);
+    await input.press("Enter");
+    await expect(result).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(article);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Rust");
+});
+
+test("スマートフォンのメニューは閉じるとフォーカスが戻り、英語版に移動できる", async ({ page }) => {
+    await page.setViewportSize(mobile);
+    await page.goto("/");
+    const menu = page.getByRole("button", { name: "メニュー" });
+    const nav = page.getByRole("navigation", { name: "メニュー" });
+    await menu.press("Enter");
+    await expect(nav.getByRole("link", { name: "ホーム" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(nav).toBeHidden();
+    await expect(menu).toBeFocused();
+    await menu.click();
+    await nav.getByRole("link", { name: "EN", exact: true }).click();
+    await expect(page).toHaveURL("/en/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("クリックで開いたモバイルメニューも Escape で閉じられる", async ({ page }) => {
+    await page.setViewportSize(mobile);
+    await page.goto("/");
+    const menu = page.getByRole("button", { name: "メニュー" });
+    const nav = page.getByRole("navigation", { name: "メニュー" });
+    await menu.click();
+    await expect(nav).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(nav).toBeHidden();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toBeFocused();
+});
+
+test("選んだダークテーマは再読み込み後も維持される", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await page.getByRole("button", { name: "テーマを切り替える" }).click();
+    await page.reload();
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+});
+
+test("目次が表示されても本文幅を保ち、移動した節を目次で示す", async ({ page }) => {
+    await page.setViewportSize({ width: 1279, height: 800 });
+    await page.goto(article);
+    const toc = page.getByRole("navigation", { name: "目次" });
+    const body = page.locator("#article-body");
+    await expect(toc).toBeHidden();
+    const width = await body.evaluate((el) => el.clientWidth);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(toc).toBeVisible();
+    expect(await body.evaluate((el) => el.clientWidth)).toBe(width);
+    const link = toc.getByRole("link").nth(1);
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "location");
+    await expect(body.locator(":target")).toBeInViewport();
+});
+
+test("短い最終節に移動すると目次が末尾を示し、上に戻ると追従を再開する", async ({ page }) => {
+    await page.setViewportSize({ width: 1360, height: 900 });
+    await page.goto(article);
+    const toc = page.getByRole("navigation", { name: "目次" });
+    const links = toc.getByRole("link");
+    const current = toc.locator('[aria-current="location"]');
+
+    await links.last().click();
+    await expect(page.locator("#article-body :target")).toBeInViewport();
+    await expect(links.last()).toHaveAttribute("aria-current", "location");
+    await expect(current).toHaveCount(1);
+
+    await links.first().click();
+    await expect(links.first()).toHaveAttribute("aria-current", "location");
+    await expect(current).toHaveCount(1);
+});
+
+test("狭い画面でも記事が横にはみ出さず、画像全体を表示して本文に戻れる", async ({ page }) => {
+    await page.setViewportSize(mobile);
+    await page.goto(article);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(mobile.width);
+    const scrollable = page.locator("pre[tabindex='0']").first();
+    await scrollable.press("ArrowRight");
+    await expect.poll(() => scrollable.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    const open = page.getByRole("button", { name: /^画像を拡大/ }).first();
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "画像を拡大" });
+    await dialog.getByRole("button", { name: "全体を表示" }).click();
+    await expect(dialog.getByRole("img")).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+});
+
+test("コードのコピーボタンはタイトルを含めず原文を渡す", async ({ page }) => {
+    await page.goto(article);
+    // 実行者のクリップボードを上書きしない。
+    await page.evaluate(() => {
+        navigator.clipboard.writeText = async (text) => sessionStorage.setItem("copied", text);
+    });
+    const figure = page.locator("figure:has(figcaption):has(pre code)").first();
+    const source = await figure.locator("pre code").textContent();
+    await figure.getByRole("button", { name: "コードをコピー" }).click();
+    await expect(page.getByRole("status")).toHaveText("コピーしました");
+    expect(await page.evaluate(() => sessionStorage.getItem("copied"))).toBe(source);
+});

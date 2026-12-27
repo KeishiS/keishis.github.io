@@ -32,14 +32,17 @@ const t = useTranslations(lang);
             heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
         }));
 
-        // 固定ヘッダー直下を通過した最後の見出しを現在位置とする。
         let active: HTMLAnchorElement | undefined;
         function updateSection() {
             if (!toc?.offsetWidth || !toc.open) return;
+            // 短い最終節は固定ヘッダーまで届かないため、最下部では画面内の最後の見出しを選ぶ。
+            const atBottom = window.scrollY > 0 &&
+                window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+            const threshold = atBottom ? window.innerHeight : 100;
             let current = links[0];
             for (const { link, heading } of sections) {
                 if (!heading) continue;
-                if (heading.getBoundingClientRect().top > 100) break;
+                if (heading.getBoundingClientRect().top > threshold) break;
                 current = link;
             }
             if (active === current) return;

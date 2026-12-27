@@ -7,13 +7,20 @@ on:
 permissions:
     contents: read
 
+concurrency:
+    group: github-pages
+    cancel-in-progress: false
+
 jobs:
     build:
         runs-on: ubuntu-latest
         environment: github-pages
+        outputs:
+            artifact_id: ${{ steps.upload.outputs.artifact_id }}
         steps:
             - uses: actions/checkout@v6
             - uses: ./.github/actions/setup
+            - run: pnpm format:adoc:check && pnpm lint:adoc
             - run: pnpm check && pnpm test
             - name: Unlock private content
               env:
@@ -24,19 +31,25 @@ jobs:
                   trap 'rm -f "$key"' EXIT
                   printf '%s' "$GIT_CRYPT_KEY_B64" | base64 -d > "$key"
                   git-crypt unlock "$key"
-            - run: adocweave format --check src/data
-            - run: adocweave check --fail-on warning --format github src/data
             - name: Build and verify site
               shell: bash
               env:
                   PRIVATE_PAGE_SALT: ${{ secrets.PRIVATE_PAGE_SALT }}
               run: |
-                  # 失敗時の診断にも限定公開 URL を残さない。
-                  pnpm build:private 2>&1 | sed -E 's/[a-f0-9]{20}/***/g'
-                  pnpm check:dist
-            - uses: actions/upload-pages-artifact@v5
+                  # アップロード処理もファイル名を出力するため、ジョブ全体で URL の識別子を隠す。
+                  node scripts/print-private-urls.mjs --mask
+                  # 原稿断片を含む可能性のある診断は公開ログに出さない。
+                  if ! (adocweave format --check src/data/private &&
+                        adocweave check --fail-on warning src/data/private &&
+                        pnpm build:private && pnpm check:dist) >/dev/null 2>&1; then
+                      echo "::error::限定公開分を含む検査に失敗しました。復号したローカル環境で確認してください。"
+                      exit 1
+                  fi
+            - id: upload
+              uses: actions/upload-pages-artifact@v5
               with:
                   path: dist
+                  retention-days: 1
     deploy:
         environment:
             name: github-pages
@@ -49,3 +62,16 @@ jobs:
         steps:
             - id: deployment
               uses: actions/deploy-pages@v5
+
+    cleanup:
+        needs: [build, deploy]
+        if: ${{ always() && needs.build.outputs.artifact_id != '' }}
+        runs-on: ubuntu-latest
+        permissions:
+            actions: write
+        steps:
+            - name: Delete this run's Pages artifact
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+              run: gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"

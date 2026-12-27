@@ -40,14 +40,16 @@ export function loadProfile(locale: Locale = "ja") {
     return {
         name: profile[`name_${locale}`],
         bio: profile[`bio_${locale}`],
-        avatar: profile.avatar,
         focus: profile[`focus_${locale}`],
         base: profile[`base_${locale}`],
         email: profile.email,
         social: profile.social,
         educations: profile.education.map(affiliation),
         experiences: profile.experience.map(affiliation),
-        certifications: profile.certification,
+        certifications: profile.certification.map(({ title, title_en, date }) => ({
+            title: locale === "en" ? title_en ?? title : title,
+            date,
+        })),
         portfolios: profile.portfolio.map((item) => ({
             title: item.title,
             category: item.category,
@@ -72,14 +74,17 @@ function formatContainerName(paper: PublicationSource) {
     return title || paper["event-title"]?.trim() || short;
 }
 
+export function formatAuthorName(author: PublicationSource["author"][number], lang: Locale) {
+    const { family, given, display } = author;
+    return display ?? (lang === "ja" ? family + given : `${given} ${family}`);
+}
+
 function toPublication(paper: PublicationSource) {
     const [year, month] = paper.issued["date-parts"][0];
     return {
         title: paper.title,
         locale: paper.locale,
-        author: paper.author.map(({ family, given }) =>
-            paper.locale === "ja" ? family + given : `${given} ${family}`,
-        ),
+        author: paper.author.map((author) => formatAuthorName(author, paper.locale)),
         abstract: paper.abstract,
         URL: paper.URL,
         DOI: paper.DOI,

@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import source from "../info.json" with { type: "json" };
-import { parseChangelogToml } from "../src/lib/changelogSchema.ts";
 import { parseInfoJson, publicationCategories } from "../src/lib/infoSchema.ts";
 import {
+    formatAuthorName,
     getFeaturedPublications,
     loadProfile,
     loadSiteChrome,
@@ -26,7 +25,7 @@ test("言語に応じてプロフィール・経歴・ポートフォリオ・�
     }
 });
 
-test("すべての業績分類に翻訳があり、日付と著者名を各言語の規則で表示できる", () => {
+test("すべての業績分類に翻訳があり、発表年月と掲載先を取得できる", () => {
     assert.deepEqual(publicationGroups.map((group) => group.category), publicationCategories);
     for (const { category, publications } of publicationGroups) {
         for (const locale of locales) {
@@ -37,11 +36,18 @@ test("すべての業績分類に翻訳があり、日付と著者名を各言�
             const raw = source[category][index];
             assert.deepEqual([paper.year, paper.month], raw.issued["date-parts"][0]);
             assert.ok(paper.container);
-            assert.deepEqual(paper.author, raw.author.map(({ given, family }) =>
-                raw.locale === "ja" ? family + given : `${given} ${family}`,
-            ));
+            assert.equal(paper.author.length, raw.author.length);
         }
     }
+});
+
+test("業績の掲載言語に応じた姓名の順序よりも著者の表示名を優先する", () => {
+    assert.equal(formatAuthorName({ family: "三戸", given: "圭史" }, "ja"), "三戸圭史");
+    assert.equal(formatAuthorName({ family: "Sando", given: "Keishi" }, "en"), "Keishi Sando");
+    assert.equal(formatAuthorName({ family: "Le", given: "Tam", display: "Tam Le" }, "ja"), "Tam Le");
+    const data = structuredClone(source);
+    data.journal_paper[0].author[0].display = "  ";
+    assert.throws(() => parseInfoJson(data), /author\.0\.display/);
 });
 
 test("主要業績は分類を横断して新しい年月順に並び、元の順序を保つ", () => {
@@ -68,15 +74,11 @@ test("業績の年月の範囲と要素数の誤りを入力ファイルと項�
     }
 });
 
-test("更新履歴の実データを解析し、構文エラーと無効な日付を区別する", async () => {
-    const toml = await readFile(new URL("../CHANGELOG.toml", import.meta.url), "utf8");
-    assert.ok(parseChangelogToml(toml).length > 0);
-    assert.throws(() => parseChangelogToml("[["), /TOML parse error in CHANGELOG\.toml/);
-    for (const date of ["2026-02-29", "2026-03-01xyz"]) {
-        const entry = `[[versions]]\nversion = "1"\ndate = "${date}"\nsummary = "update"`;
-        assert.throws(
-            () => parseChangelogToml(entry),
-            /CHANGELOG\.toml:[\s\S]*versions\.0\.date/,
-        );
-    }
+test("業績の掲載先がどの項目にもない場合は、該当する業績と入力候補を示す", () => {
+    const data = structuredClone(source);
+    const paper = data.journal_paper[0];
+    paper["container-title"] = " ";
+    delete paper["container-title-short"];
+    delete paper["event-title"];
+    assert.throws(() => parseInfoJson(data), /journal_paper\.0: .*container-title.*event-title/);
 });

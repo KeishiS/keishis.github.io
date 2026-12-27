@@ -1,10 +1,26 @@
 import { defaultLang } from "../i18n/ui.ts";
-import type { Locale } from "../i18n/utils.ts";
+import { locales, type Locale } from "../i18n/utils.ts";
 
 export const siteUrl = "https://www.keishis.me";
 
 export function homePath(lang: Locale): string {
     return lang === defaultLang ? "/" : `/${lang}/`;
+}
+
+// 固定ページの日本語版はルート直下、英語版は /en/ に置く。
+export function localizedPages() {
+    return locales.map((lang) => ({
+        params: { prefix: lang === defaultLang ? undefined : lang },
+        props: { lang },
+    }));
+}
+
+export function publicationsPath(lang: Locale) {
+    return `${homePath(lang)}publications/`;
+}
+
+export function portfolioPath(lang: Locale) {
+    return `${homePath(lang)}portfolio/`;
 }
 
 export function blogPath(lang: Locale) {
@@ -24,8 +40,4 @@ export type Category = (typeof categories)[number];
 
 export function categoryPath(lang: Locale, category: Category) {
     return `${blogPath(lang)}category/${category}/`;
-}
-
-export function archivePath(lang: Locale, year?: string, month?: string) {
-    return blogPath(lang) + ["archive", year, month].filter(Boolean).join("/") + "/";
 }

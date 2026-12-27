@@ -1,5 +1,6 @@
 ---
 import type { Publication } from "@/lib/siteData";
+import { publicationsPath } from "@/lib/site";
 import { useTranslations, type Locale } from "@/i18n/utils";
 import SectionHeading from "@/components/primitives/SectionHeading.astro";
 import PublicationCards from "@/components/patterns/PublicationCards.astro";
@@ -18,7 +19,7 @@ const t = useTranslations(lang);
         <section id="publications" class="section-shell">
             <SectionHeading
                 title={t("publications.selected_title")}
-                actionHref="/publications/"
+                actionHref={publicationsPath(lang)}
                 actionLabel={t("publications.view_all")}
             />
             <PublicationCards

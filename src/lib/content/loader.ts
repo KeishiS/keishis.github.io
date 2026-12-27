@@ -12,13 +12,15 @@ import {
     type Scope,
 } from "./articles.ts";
 
-async function loadEntry(article: Article, { logger, parseData, store }: LoaderContext) {
+async function loadEntry(article: Article, { logger, parseData, store, watcher }: LoaderContext) {
     const filePath = path.join(article.articleDir, "index.adoc");
     const content = await readFile(filePath, "utf8");
     if (content.startsWith("\0GITCRYPT\0")) {
         throw new Error("限定公開の原稿を git-crypt unlock で復号してください。");
     }
-    const { title, titleId, attributes, html, document } = await convertArticle(content, article, logger);
+    const { title, titleId, attributes, html, document } = await convertArticle(content, article, logger, {
+        dev: Boolean(watcher),
+    });
     const common = {
         title,
         titleId,

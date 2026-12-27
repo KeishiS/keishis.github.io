@@ -3,6 +3,7 @@ import test from "node:test";
 import { fromHtml } from "hast-util-from-html";
 import { convertArticle } from "../src/lib/asciidoc.ts";
 import { articleFromFile } from "../src/lib/content/articles.ts";
+import { children, elements, text } from "./html.mjs";
 
 const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
 
@@ -12,14 +13,6 @@ async function render(body) {
         warn: (message) => assert.match(message, /missing-source-language/),
     });
     return fromHtml(html, { fragment: true });
-}
-
-function children(node, tag) {
-    return node.children.filter((child) => child.tagName === tag);
-}
-
-function text(node) {
-    return node.type === "text" ? node.value : node.children.map(text).join("");
 }
 
 function sourceCode(figure) {
@@ -67,7 +60,7 @@ test("パスの文字を保ち、ディレクトリ名や拡張子が言語名�
         ".+python/pkg/_example.pyi+\n" + block("python", "def f(): ..."),
         ".Cargo.toml\n" + block("toml", "[package]"),
         ".`Cargo.toml` の設定例\n" + block("toml", "[package]"),
-        ".TypeScriptの例\n" + block("typescript", "const n = 1;"),
+        ".TypeScript の例\n" + block("typescript", "const n = 1;"),
     ].join("\n\n"));
     const captions = children(root, "figure").map((figure) => children(figure, "figcaption")[0]);
     const labels = captions.map((caption) => children(caption, "span"));
@@ -76,7 +69,7 @@ test("パスの文字を保ち、ディレクトリ名や拡張子が言語名�
         ["コード 2. python/pkg/_example.pyi", "Python"],
         ["コード 3. Cargo.toml", "TOML"],
         ["コード 4. Cargo.toml の設定例", "TOML"],
-        ["コード 5. TypeScriptの例"],
+        ["コード 5. TypeScript の例", "TypeScript"],
     ]);
     assert.equal(children(labels[0][0], "code").length, 0);
     assert.equal(children(labels[1][0], "code").length, 0);
@@ -106,5 +99,5 @@ test("未指定・未知の言語を安全に表示し、数式と詩はコー�
     assert.equal(figures.length, 2);
     for (const figure of figures) assert.equal(text(sourceCode(figure)), source + "\n");
     assert.equal(text(children(children(root, "div")[0], "pre")[0]), "one\ntwo");
-    assert.equal(text(children(children(root, "pre")[0], "code")[0]), "x^2\n");
+    assert.deepEqual(elements(root, "annotation").map(text), ["x^2"]);
 });

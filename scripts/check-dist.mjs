@@ -3,11 +3,13 @@ import { posix } from "node:path";
 import fg from "fast-glob";
 import { parse } from "parse5";
 import { siteUrl } from "../src/lib/site.ts";
+import { listArticles } from "../src/lib/content/articles.ts";
 
 const files = new Set(await fg("**/*", { cwd: "dist" }));
 if (!files.has("index.html")) throw new Error("先にサイトをビルドしてください。");
 
 const errors = new Set();
+const expectedArticles = new Set((await listArticles("blog")).map(({ url }) => url.slice(1) + "index.html"));
 let pages = 0;
 
 function checkLink(file, value) {
@@ -47,6 +49,7 @@ for (const file of files) {
         const ids = new Set();
         const anchors = new Set();
         visit(parse(text), file, ids, anchors);
+        if (ids.has("article-body")) expectedArticles.delete(file);
         for (const anchor of anchors) {
             if (!ids.has(anchor)) errors.add(`${file} に #${anchor} がありません。`);
         }
@@ -54,6 +57,9 @@ for (const file of files) {
         for (const entry of JSON.parse(text)) checkLink(file, entry.url);
     }
 }
+
+// リンク先に一覧ページが存在しても、記事本文がなければ URL の競合を検出する。
+for (const file of expectedArticles) errors.add(`${file} に公開記事の本文がありません。`);
 
 for (const error of errors) {
     console.error(error.replace(/\/private\/[a-f0-9]{20}/g, "/private/***"));

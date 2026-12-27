@@ -6,6 +6,10 @@ import { privatePageHash, privatePageSalt } from "./private.ts";
 
 export type Scope = "blog" | "private";
 
+// 一覧の URL と、各記事の配下に生成するファイル・ディレクトリ。
+const blogRoutes = new Set(["category", "tag", "search.json"]);
+const articleEntries = new Set(["assets", "og.png", "index.html"]);
+
 export function includePrivate(): boolean {
     return process.env.INCLUDE_PRIVATE === "true";
 }
@@ -25,6 +29,12 @@ export function articleFromFile(scope: Scope, filePath: string) {
     }
 
     const slug = parts.join("/");
+    if (scope === "blog" && (
+        blogRoutes.has(parts[0]) ||
+        parts.some((part) => articleEntries.has(part)) || /[%?#\\]/.test(slug)
+    )) {
+        throw new Error(`記事の URL に予約済みの名前または使用できない文字が含まれています。 ${relativePath}`);
+    }
     const routeSlug = scope === "private" ? privatePageHash(slug, privatePageSalt()) : slug;
     return {
         scope,

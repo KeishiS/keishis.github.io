@@ -130,7 +130,7 @@ console.log("Hidden code");
 
 == Code Block
 
-.TypeScript Example
+.Defining and using a user type
 [source,typescript]
 ----
 interface User {
@@ -169,7 +169,8 @@ See <<fig-astro-rose, the image above>> for details.
 
 For more on Astro, the tool used to build this site, see the official documentation <<astro>>.
 
-== Math (MathJax)
+[#_math_mathjax]
+== Math (KaTeX)
 
 Inline math: stem:[a^2 + b^2 = c^2]
 

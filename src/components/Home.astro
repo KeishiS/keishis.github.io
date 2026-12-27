@@ -3,13 +3,11 @@ import { homePath } from "@/lib/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { otherLocale, type Locale } from "@/i18n/utils";
 import { loadProfile, publicationGroups, getFeaturedPublications } from "@/lib/siteData";
-import { changelog } from "@/lib/changelog";
 import SelectedWritingSection from "./sections/SelectedWritingSection.astro";
 import HeroSection from "./sections/HeroSection.astro";
 import CareerSection from "./sections/CareerSection.astro";
 import SelectedPublicationsSection from "./sections/SelectedPublicationsSection.astro";
 import FeaturedPortfolioSection from "./sections/FeaturedPortfolioSection.astro";
-import ChangelogSection from "./sections/ChangelogSection.astro";
 
 interface Props {
     lang: Locale;
@@ -27,5 +25,4 @@ const featured = getFeaturedPublications(publicationGroups);
     <CareerSection lang={lang} profile={profile} />
     {lang === "en" && <SelectedWritingSection lang={lang} />}
     <FeaturedPortfolioSection lang={lang} profile={profile} />
-    <ChangelogSection lang={lang} entries={changelog} />
 </BaseLayout>

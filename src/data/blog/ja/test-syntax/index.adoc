@@ -137,7 +137,7 @@ console.log("Hidden code");
 
 == コードブロック
 
-.TypeScript の例
+.ユーザー型の定義と使用例
 [source,typescript]
 ----
 interface User {
@@ -177,7 +177,7 @@ image::https://docs.astro.build/assets/rose.webp[黒から赤紫に変化する�
 このサイトの構築に使った Astro については、公式ドキュメント <<astro>> を参照してください。
 
 [#_数式_mathjax]
-== 数式（MathJax）
+== 数式（KaTeX）
 
 インライン数式： stem:[a^2 + b^2 = c^2]
 

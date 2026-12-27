@@ -14,7 +14,7 @@
             "container-title": "Transactions on Machine Learning Research",
             "issued": { "date-parts": [[2025, 11]] },
             "URL": "https://openreview.net/forum?id=VwoSsFK22P",
-            "abstract": "The Wasserstein Weisfeiler-Lehman(WWL) graph kernel is a popular and efficient approach, utilized in various kernel-dependent machine learning frameworks for practical applications with graph data. It incorporates optimal transport geometry into the Weisfeiler-Lehman graph kernel, to mitigate the information loss inherent in aggregation strategies of graph kernels. While the WWL graph kernel demonstrates superior performance in many applications, it suffers a drawback in its computational complexity, i.e., at least $\\mathcal{O}(n_{1} n_{2})$, where $n_{1}, n_{2}$ denote the number of vertices in the input graphs. Consequently, it hinders the practical applicability of the WWL graph kernel, especially in large-scale settings. In this paper, we propose the \\emph{Tree Wasserstein Weisfeiler-Lehman}(TWWL) algorithm, which leverages a \\emph{tree structure} to scale up the exact computation of the WWL graph kernel for graph data with categorical node labels. In particular, the computational complexity of the TWWL algorithm is $\\mathcal{O}(n_{1} + n_{2})$, which enables its application to large-scale graphs. Numerical experiments demonstrate that the performance of the proposed algorithm compares favorably with baseline kernels, while its computation is several orders of magnitude faster than the classic WWL graph kernel. This paves the way for applications in large-scale datasets where the WWL kernel is computationally prohibitive."
+            "abstract": "The Wasserstein Weisfeiler-Lehman (WWL) graph kernel is a popular and efficient approach, utilized in various kernel-dependent machine learning frameworks for practical applications with graph data. It incorporates optimal transport geometry into the Weisfeiler-Lehman graph kernel, to mitigate the information loss inherent in aggregation strategies of graph kernels. While the WWL graph kernel demonstrates superior performance in many applications, it suffers a drawback in its computational complexity, i.e., at least \\(\\mathcal{O}(n_{1} n_{2})\\), where \\(n_{1}, n_{2}\\) denote the number of vertices in the input graphs. Consequently, it hinders the practical applicability of the WWL graph kernel, especially in large-scale settings. In this paper, we propose the Tree Wasserstein Weisfeiler-Lehman (TWWL) algorithm, which leverages a tree structure to scale up the exact computation of the WWL graph kernel for graph data with categorical node labels. In particular, the computational complexity of the TWWL algorithm is \\(\\mathcal{O}(n_{1} + n_{2})\\), which enables its application to large-scale graphs. Numerical experiments demonstrate that the performance of the proposed algorithm compares favorably with baseline kernels, while its computation is several orders of magnitude faster than the classic WWL graph kernel. This paves the way for applications in large-scale datasets where the WWL kernel is computationally prohibitive."
         },
         {
             "id": 3,
@@ -124,7 +124,7 @@
             "title": "木構造による Categorical Wasserstein Weisfeiler-Lehman Graph Kernel の高速化",
             "author": [
                 { "family": "三戸", "given": "圭史" },
-                { "family": "Le", "given": "Tam" },
+                { "family": "Le", "given": "Tam", "display": "Tam Le" },
                 { "family": "日野", "given": "英逸" }
             ],
             "container-title-short": "IBIS 2025",
@@ -185,7 +185,7 @@
             "issued": { "date-parts": [[2018, 3]] },
             "DOI": "",
             "URL": "https://ken.ieice.org/ken/paper/20180305u1cg/",
-            "abstract": "MLR（Modal Linear Regression、最頻値線形回帰）は、出力の最頻値が説明変数の線形予測子で表されるというモデルに基づく回帰手法である。線形回帰と異なり、パラメトリックな分布の仮定がないという意味で制約が緩いことが、MLR の特徴の1つである。一方、パラメトリックな分布の仮定がないことが、MLR を情報幾何学の枠組みで捉える際のモデル多様体、データ多様体の構成を非自明にする。本稿では、MLR を情報幾何学の枠組みで捉えるにあたり、一般に経験分布を構成するために用いる観測データを、モデル多様体を構成するために用いることを提案する。また MEM アルゴリズムの考察を通じて、MLR における誤差分布の最頻値の仮定を用いた経験分布の構成方法を提案する。本稿のモデル多様体、データ多様体における $em$ アルゴリズムが、MLR を EM アルゴリズムの枠組みで捉えた際の E-Step、M-Step の計算と等しくなるという結果を得た。"
+            "abstract": "MLR（Modal Linear Regression、最頻値線形回帰）は、出力の最頻値が説明変数の線形予測子で表されるというモデルに基づく回帰手法である。線形回帰と異なり、パラメトリックな分布の仮定がないという意味で制約が緩いことが、MLR の特徴の1つである。一方、パラメトリックな分布の仮定がないことが、MLR を情報幾何学の枠組みで捉える際のモデル多様体、データ多様体の構成を非自明にする。本稿では、MLR を情報幾何学の枠組みで捉えるにあたり、一般に経験分布を構成するために用いる観測データを、モデル多様体を構成するために用いることを提案する。また MEM アルゴリズムの考察を通じて、MLR における誤差分布の最頻値の仮定を用いた経験分布の構成方法を提案する。本稿のモデル多様体、データ多様体における \\(em\\) アルゴリズムが、MLR を EM アルゴリズムの枠組みで捉えた際の E-Step、M-Step の計算と等しくなるという結果を得た。"
         }
     ],
     "profile": {
@@ -193,7 +193,6 @@
         "name_en": "Keishi Sando",
         "bio_ja": "機械学習の数理を研究し、ソフトウェアを開発しています。\n研究や開発で考えたこと、読んだ本について綴ります。",
         "bio_en": "I study the mathematics of machine learning and build software. I write about my research, the tools I develop, and the books I read.",
-        "avatar": "/avatar.png",
         "focus_ja": "グラフデータ解析、最適輸送",
         "focus_en": "Graph Data Analysis, Optimal Transport",
         "base_ja": "東京",
@@ -315,10 +314,12 @@
         "certification": [
             {
                 "title": "簿記3級",
+                "title_en": "Bookkeeping, Level 3",
                 "date": "4th September 2024"
             },
             {
                 "title": "TOEIC 735点",
+                "title_en": "TOEIC score of 735",
                 "date": "18th December 2022"
             },
             {

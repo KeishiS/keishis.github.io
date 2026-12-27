@@ -4,6 +4,7 @@
 :tags: AsciiDoc, Template
 :published_at: 2025-11-29
 :revdate: 2025-12-02
+:stem: latexmath
 
 // カウンターの初期化
 :definition-num: 0

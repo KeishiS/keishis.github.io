@@ -25,7 +25,7 @@ function fixture(t) {
     mkdirSync(".astro", { recursive: true });
     const cwd = mkdtempSync(".astro/test-");
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
-    for (const name of ["src", "astro.config.mjs", "tsconfig.json", "info.json", "CHANGELOG.toml", "package.json"]) {
+    for (const name of ["src", ".adocweave.toml", "astro.config.mjs", "tsconfig.json", "info.json", "CHANGELOG.toml", "package.json"]) {
         cpSync(name, path.join(cwd, name), {
             recursive: true,
             filter: (file) => file !== path.join("src", "data"),
@@ -73,16 +73,29 @@ test("実在しない公開日はスキーマ検証で拒否する", (t) => {
     assert.match(stderr, /publishedAt/);
 });
 
-test("公開範囲、画像の補完、配信ファイル、再ビルド時の削除", (t) => {
+test("未知のカテゴリでは一覧や検索用データを生成しない", (t) => {
+    const { write, astro } = fixture(t);
+    write("blog/ja/sample/index.adoc", post.split("image::")[0].replace(":tags: Test", ":category: typo"));
+    const result = astro("sync");
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /category/);
+});
+
+test("公開範囲、記事の分類と移動、検索、添付ファイル、再ビルド時の削除", (t) => {
     const { cwd, write, astro } = fixture(t);
     const dist = path.join(cwd, "dist");
     const read = (file) => readFileSync(path.join(dist, file), "utf8");
     const unlisted = `ja/private/${hash}`;
-    write("blog/ja/sample/index.adoc", post);
+    write("blog/ja/sample/index.adoc", post + "\n<<_test,記事の先頭>>\n");
     write("blog/en/sample/index.adoc", post);
-    for (let n = 1; n <= 6; n++) {
-        write(`blog/ja/post-${n}/index.adoc`, post.split("image::")[0].replace(":tags: Test", ":tags: Local"));
-    }
+    const categories = ["diary", "review", "essay", "technical", "research", "review"];
+    categories.forEach((category, i) => {
+        const tags = category === "review" ? "Local, 読書" : "Local";
+        const article = post.split("image::")[0]
+            .replace(":tags: Test", `:category: ${category}\n:tags: ${tags}`)
+            .replace("2024-02-29", `2025-01-0${i + 1}`);
+        write(`blog/ja/post-${i + 1}/index.adoc`, article + "検索用の本文。\n");
+    });
     write("blog/ja/sample/assets/example.png", "fallback");
     write("blog/ja/sample/assets/other.png", "ja");
     write("blog/en/sample/assets/other.png", "en");
@@ -113,10 +126,35 @@ test("公開範囲、画像の補完、配信ファイル、再ビルド時の�
     for (const file of ["ja/blog/post-1/index.html", "ja/blog/tag/Local/index.html", "ja/blog/2/index.html"]) {
         assert.doesNotMatch(read(file), /hreflang="en"/);
     }
-    assert.match(read("ja/blog/sample/index.html"), /hreflang="en"/);
+    const sample = read("ja/blog/sample/index.html");
+    assert.match(sample, /hreflang="en"/);
+    assert.equal(sample.match(/<h1\b/g)?.length, 1);
+    assert.match(sample, /<h1 id="_test"/);
+    assert.match(sample, /href="#_test"/);
     assert.ok(read("en/blog/sample/index.html").includes("/en/blog/sample/assets/example.png"));
     assert.equal(read("en/blog/sample/assets/example.png"), "fallback");
     assert.equal(read("en/blog/sample/assets/other.png"), "en");
+
+    const index = JSON.parse(read("ja/blog/search.json"));
+    assert.equal(index.length, 7);
+    assert.ok(index[0].text.includes("検索用の本文"));
+    assert.equal(JSON.parse(read("en/blog/search.json")).length, 1);
+    for (const file of ["ja/blog/search.json", "en/blog/search.json", "ja/blog/archive/index.html"]) {
+        assert.ok(!read(file).includes(hash));
+        assert.doesNotMatch(read(file), /Unlisted|private\//);
+    }
+    const review = read("ja/blog/category/review/index.html");
+    assert.ok(review.includes("/ja/blog/post-2/") && review.includes("/ja/blog/post-6/"));
+    assert.ok(!review.includes("/ja/blog/post-1/"));
+    assert.doesNotMatch(review, /hreflang="en"/);
+    assert.ok(read("ja/blog/tag/読書/index.html").includes("/ja/blog/post-6/"));
+    assert.ok(read("ja/blog/archive/2025/01/index.html").includes("/ja/blog/post-6/"));
+    assert.ok(!read("ja/blog/archive/2025/index.html").includes("/ja/blog/sample/"));
+    const page = read("ja/blog/post-3/index.html");
+    assert.ok(page.includes('href="/ja/blog/post-2/" rel="prev"'));
+    assert.ok(page.includes('href="/ja/blog/post-4/" rel="next"'));
+    assert.ok(page.includes('href="/ja/blog/post-6/"'));
+    assert.doesNotMatch(page, /class="article-toc"/);
 
     const publicOnly = astro("build");
     assert.equal(publicOnly.status, 0, publicOnly.stderr);

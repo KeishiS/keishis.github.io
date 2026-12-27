@@ -24,23 +24,34 @@ function checkLink(file, value) {
     }
 }
 
-function visit(node, file) {
+function visit(node, file, ids, anchors) {
     const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
-    if (attrs.href) checkLink(file, attrs.href);
+    if (attrs.id) ids.add(attrs.id);
+    if (attrs.href?.startsWith("#") && attrs.href !== "#") {
+        anchors.add(decodeURIComponent(attrs.href.slice(1)));
+    } else if (attrs.href) checkLink(file, attrs.href);
+    if (attrs["data-index"]) checkLink(file, attrs["data-index"]);
     if (attrs.src) checkLink(file, attrs.src);
     if (["og:image", "twitter:image"].includes(attrs.property)) checkLink(file, attrs.content);
-    for (const child of node.childNodes ?? []) visit(child, file);
+    for (const child of node.childNodes ?? []) visit(child, file, ids, anchors);
 }
 
 for (const file of files) {
-    if (!/\.(html|xml)$/.test(file)) continue;
+    if (!/\.(html|xml)$/.test(file) && !file.endsWith("/search.json")) continue;
     const text = await readFile("dist/" + file, "utf8");
     if (!file.includes("/private/") && /\/private\/[a-f0-9]{20}/.test(text)) {
         errors.add(`${file} に限定公開 URL が含まれています。`);
     }
     if (file.endsWith(".html")) {
         pages++;
-        visit(parse(text), file);
+        const ids = new Set();
+        const anchors = new Set();
+        visit(parse(text), file, ids, anchors);
+        for (const anchor of anchors) {
+            if (!ids.has(anchor)) errors.add(`${file} に #${anchor} がありません。`);
+        }
+    } else if (file.endsWith("/search.json")) {
+        for (const entry of JSON.parse(text)) checkLink(file, entry.url);
     }
 }
 
@@ -48,4 +59,4 @@ for (const error of errors) {
     console.error(error.replace(/\/private\/[a-f0-9]{20}/g, "/private/***"));
 }
 if (errors.size) process.exitCode = 1;
-else console.log(`${pages} ページの内部リンクと共有画像を確認しました。`);
+else console.log(`${pages} ページの内部リンク、ページ内リンク、共有画像と検索データを確認しました。`);

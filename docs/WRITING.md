@@ -1,0 +1,137 @@
+# 記事の書き方
+
+[開発環境の準備](../README.md#ローカルでの起動) が済んだら、公開範囲に合わせて原稿の置き場所を選びます。
+どちらも AsciiDoc で書き、ファイル名は `index.adoc` にします。
+
+| 公開範囲 | 日本語の原稿例 | 閲覧方法 |
+|---|---|---|
+| [公開記事](#公開記事) | `src/data/blog/ja/reading-notes/index.adoc` | 一覧、検索、RSS などから閲覧 |
+| [限定公開ページ](#限定公開ページ) | `src/data/private/ja/<pageId>/index.adoc` | URL を知る人が認証なしで閲覧 |
+
+**`blog/` に置いた記事はすべて公開されます。** `restricted` 属性や未来の公開日を指定しても非公開にはなりません。
+
+## 公開記事
+
+次の例を `src/data/blog/ja/reading-notes/index.adoc` に保存します。
+`pnpm dev` で起動したサイトの `/ja/blog/reading-notes/` を開きます。
+
+```asciidoc
+= 読書ノート
+:description: 今月読んだ統計学の本を振り返ります。
+:author: 著者名
+:published_at: 2026-04-12
+:revdate: 2026-04-12
+:category: review
+:tags: 統計学, 読書
+
+[.lead]
+一番印象に残ったのは、最初の章にある問いでした。
+
+[#question]
+== 最初の問い
+
+ここに本文を書きます。
+```
+
+タイトルから最初の空行までが文書ヘッダーです。タイトル、概要（`description`）、
+著者（`author`）、公開日（`published_at`）、最終更新日（`revdate`）は必須です。
+本文でこれらの属性を変更しても、記事の情報にはヘッダーの値を使います。
+
+`category` は次の表から 1 つ選びます。省略時は `technical` です。
+話題を表す `tags` は任意で、複数あれば半角コンマで区切ります。
+
+| 技術 | 研究 | 書評 | 日記 | 随筆 |
+|---|---|---|---|---|
+| `technical` | `research` | `review` | `diary` | `essay` |
+
+英語版は `src/data/blog/en/reading-notes/index.adoc` に置きます。
+言語の後のパスをそろえると、両方の記事に言語切り替えが表示されます。
+
+## 本文の記法
+
+| 原稿の見本 | 開発サーバーでの表示先 |
+|---|---|
+| [日本語の基本記法](../src/data/blog/ja/test-syntax/index.adoc) | `/ja/blog/test-syntax/` |
+| [英語の基本記法](../src/data/blog/en/test-syntax/index.adoc) | `/en/blog/test-syntax/` |
+| [数式と定理](../src/data/blog/ja/test-math-theorem/index.adoc) | `/ja/blog/test-math-theorem/` |
+
+- 導入文を強調するには、段落の直前に `[.lead]` を置きます。
+- 通常の見出し（`==` と `===`）が合計 3 件以上あると、目次が付きます。
+  見出しを変えてもリンクを保つには、直前に `[#question]` のような固定 ID を置きます。
+- LaTeX の数式には `latexmath:[x^2]` を使います。`stem:[...]` や `[stem]` を使う場合は、
+  ヘッダーに `:stem: latexmath` を指定します。未指定の場合は AsciiMath と解釈されます。
+
+### 引用と参考文献
+
+長い引用は `____` で囲みます。著者名に続けて書名やページを指定します。
+半角コンマを含む項目は二重引用符で囲みます。
+
+```asciidoc
+[quote, 著者名, "『書名』出版社、2025年、42–43頁"]
+____
+引用文の最初の段落です。
+
+空行を挟むと次の段落になります。
+____
+```
+
+日記なら `[quote, 4月12日の日記]` のように日付だけを添えられます。
+改行を残す場合は `quote` を `verse` に替えます。短い引用に脚注を付けるときは、
+`「引用文」 footnote:[出典]` のように `footnote:` の前に半角スペースを入れます。
+
+参考文献をまとめる場合は、本文と文末の一覧で同じ ID を使います。
+次の例では `astro` が ID、`1` が表示ラベルです。
+
+```asciidoc
+詳しくは公式ドキュメント <<astro>> を参照してください。
+
+[bibliography]
+== 参考文献
+
+* [[[astro,1]]] Astro. https://docs.astro.build/ja/[Astro ドキュメント]
+```
+
+### 画像と PDF
+
+`index.adoc` と同じ場所に `assets/` を作ります。
+次の例では `assets/chart.png` と `assets/handout.typ` を用意します。
+
+```asciidoc
+.実験結果
+image::assets/chart.png[条件別の測定値]
+
+link:assets/handout.pdf[配布資料]
+```
+
+PDF は Typst が `.typ` から生成します。手元の PDF を置いても配信されません。
+`assets/` 内の画像・音声・動画など、[配信対象の形式](../src/lib/content/assets.ts)は、
+本文から参照していなくても配信されます。配布するものだけを置いてください。
+英語の公開記事で添付ファイルが足りない場合は、対応する日本語記事から補います。
+
+## 限定公開ページ
+
+ブログ一覧、全文検索、RSS、サイトマップには掲載しません。**URL を知る人は誰でも閲覧できます。**
+
+1. 鍵のある環境で `git-crypt unlock` を実行します。鍵ファイルを使う場合は引数にそのパスを指定します。
+2. [設定例](../.env.example) を参考に、リポジトリ直下の `.env` または環境変数に
+   `PRIVATE_PAGE_SALT` を設定します。本番と同じ URL を使うには本番と同じ値が必要です。
+3. `src/data/private/ja/<pageId>/index.adoc` に原稿を作ります。
+   `<pageId>` は 1 階層のディレクトリ名です。タイトルと `description` は必須で、
+   `author` と `published_at` は任意です。
+4. `pnpm dev:private` で起動します。別のターミナルで `pnpm private:urls` を実行し、
+   表示された URL のパスを開発サーバーで開きます。
+
+`pageId` や `PRIVATE_PAGE_SALT` を変えると、配布済みの URL が変わります。
+URL 一覧は共有ログに残さないでください。
+
+限定公開ページを含めてビルド結果を確認する場合は、次の順に実行します。
+`pnpm preview` は直前の `dist/` を配信するため、途中で `pnpm build` や
+`pnpm run verify` を実行すると、公開分だけに戻ります。
+
+```sh
+pnpm build:private
+pnpm check:dist
+pnpm preview
+```
+
+[公開分の検査と本番への反映](../README.md#変更の確認)

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Loader, LoaderContext } from "astro/loaders";
+import { articleHeadings, readingMinutes } from "./metadata.ts";
 import { convertArticle } from "../asciidoc.ts";
 import {
     articleFromFile,
@@ -17,19 +18,27 @@ async function loadEntry(article: Article, { logger, parseData, store }: LoaderC
     if (content.startsWith("\0GITCRYPT\0")) {
         throw new Error("限定公開の原稿を git-crypt unlock で復号してください。");
     }
-    const { title, attributes, html } = await convertArticle(content, article, logger);
+    const { title, titleId, attributes, html, document } = await convertArticle(content, article, logger);
     const common = {
         title,
+        titleId,
         lang: article.lang,
         description: attributes.get("description"),
         author: attributes.get("author"),
         publishedAt: attributes.get("published_at"),
         bodyHtml: html,
+        headings: articleHeadings(document),
     };
     const data = article.scope === "blog"
         ? {
               ...common,
               slug: article.slug,
+              category: attributes.get("category"),
+              readingMinutes: readingMinutes(document.searchableText.segments),
+              searchText: document.searchableText.segments
+                  .filter(({ sourceRange }) => sourceRange.start !== document.title?.sourceRange.start)
+                  .map(({ text }) => text)
+                  .join(" "),
               updatedAt: attributes.get("revdate"),
               tags: (attributes.get("tags") ?? "")
                   .split(",")

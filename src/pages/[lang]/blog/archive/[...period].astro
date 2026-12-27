@@ -1,0 +1,50 @@
+---
+import BlogListing from "@/components/blog/BlogListing.astro";
+import { otherLocale, useTranslations } from "@/i18n/utils";
+import { archiveLabel, loadBlogByLocale } from "@/lib/blog";
+import { archivePath } from "@/lib/site";
+
+export async function getStaticPaths() {
+    const groups = await loadBlogByLocale();
+    return groups.flatMap(({ lang, navigation }) => {
+        const other = otherLocale(lang);
+        const translated = groups.find((group) => group.lang === other)?.navigation.years;
+
+        const periods = navigation.years.flatMap(({ year, months, posts }) => {
+            const otherYear = translated?.find((entry) => entry.year === year);
+            return [
+                { year, month: undefined, posts, hasTranslation: Boolean(otherYear) },
+                ...months.map(({ month, posts }) => ({
+                    year, month, posts,
+                    hasTranslation: otherYear?.months.some((entry) => entry.month === month),
+                })),
+            ];
+        });
+
+        return [
+            {
+                params: { lang, period: undefined },
+                props: { lang, navigation, alternatePath: archivePath(other) },
+            },
+            ...periods.map(({ year, month, posts, hasTranslation }) => ({
+                params: { lang, period: month ? `${year}/${month}` : year },
+                props: {
+                    lang, navigation, posts, year, month,
+                    alternatePath: hasTranslation ? archivePath(other, year, month) : undefined,
+                },
+            })),
+        ];
+    });
+}
+
+const { lang, year, month, ...listing } = Astro.props;
+const t = useTranslations(lang);
+const title = year ? archiveLabel(lang, year, month) : t("blog.archive");
+---
+
+<BlogListing
+    {...listing}
+    lang={lang}
+    title={title}
+    description={year ? t("blog.period_description", { period: title }) : t("blog.archive_description")}
+/>

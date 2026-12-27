@@ -19,7 +19,7 @@
         "format:adoc:check": "adocweave format --check src/data/blog"
     },
     "dependencies": {
-        "@adocweave/wasm": "^0.48.0",
+        "@adocweave/wasm": "^0.56.0",
         "@astrojs/rss": "^4.0.14",
         "@astrojs/sitemap": "^3.6.0",
         "@expo-google-fonts/noto-sans-jp": "0.4.4",

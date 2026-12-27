@@ -1,0 +1,35 @@
+---
+import BlogListing from "@/components/blog/BlogListing.astro";
+import { otherLocale, useTranslations } from "@/i18n/utils";
+import { loadBlogByLocale } from "@/lib/blog";
+import { categoryPath } from "@/lib/site";
+
+export async function getStaticPaths() {
+    const groups = await loadBlogByLocale();
+    return groups.flatMap(({ lang, posts, navigation }) => {
+        const other = otherLocale(lang);
+        const translated = groups.find((group) => group.lang === other)?.navigation.categories;
+        return navigation.categories.map((category) => ({
+            params: { lang, category },
+            props: {
+                lang,
+                category,
+                navigation,
+                posts: posts.filter(({ data }) => data.category === category),
+                alternatePath: translated?.includes(category) ? categoryPath(other, category) : undefined,
+            },
+        }));
+    });
+}
+
+const { lang, category, ...listing } = Astro.props;
+const t = useTranslations(lang);
+const label = t(`category.${category}`);
+---
+
+<BlogListing
+    {...listing}
+    lang={lang}
+    title={label}
+    description={t("blog.category_description", { category: label })}
+/>

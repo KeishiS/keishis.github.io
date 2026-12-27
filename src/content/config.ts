@@ -1,4 +1,5 @@
 import { defineCollection, z } from "astro:content";
+import { categories } from "@/lib/site";
 import { locales } from "@/i18n/utils";
 import { asciidocLoader } from "@/lib/content/loader";
 
@@ -10,8 +11,10 @@ const date = z.union([
 const article = z.object({
     lang: z.enum(locales),
     title: text,
+    titleId: text,
     description: text,
     bodyHtml: z.string(),
+    headings: z.array(z.object({ id: text, level: z.number(), text })),
 });
 
 export const collections = {
@@ -19,6 +22,9 @@ export const collections = {
         loader: asciidocLoader("blog"),
         schema: article.extend({
             slug: text,
+            category: z.enum(categories).default("technical"),
+            readingMinutes: z.number().int().positive(),
+            searchText: z.string(),
             publishedAt: date,
             updatedAt: date,
             author: text,

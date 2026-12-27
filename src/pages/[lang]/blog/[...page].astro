@@ -1,17 +1,14 @@
 ---
-import { homePath, tagPath } from "@/lib/site";
 import type { GetStaticPaths } from "astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import PostCard from "@/components/patterns/PostCard.astro";
-import Tag from "@/components/primitives/Tag.astro";
+import BlogListing from "@/components/blog/BlogListing.astro";
 import Pagination from "@/components/patterns/Pagination.astro";
 import { useTranslations } from "@/i18n/utils";
 import { loadBlogByLocale } from "@/lib/blog";
 
 export const getStaticPaths = (async ({ paginate }) => {
     const groups = await loadBlogByLocale();
-    const pages = groups.flatMap(({ lang, posts, tags }) =>
-        paginate(posts, { pageSize: 6, params: { lang }, props: { lang, tags } }),
+    const pages = groups.flatMap(({ lang, posts, navigation }) =>
+        paginate(posts, { pageSize: 6, params: { lang }, props: { lang, navigation } }),
     );
 
     // 翻訳記事の件数によって、言語ごとのページ数は異なる。
@@ -26,74 +23,26 @@ export const getStaticPaths = (async ({ paginate }) => {
     });
 }) satisfies GetStaticPaths;
 
-const { page, lang, tags, alternatePath } = Astro.props;
+const { page, lang, navigation, alternatePath } = Astro.props;
 const t = useTranslations(lang);
-const title = t("blog.list_title");
-const description = t("blog.list_description");
 ---
 
-<BaseLayout subtitle={title} description={description} lang={lang} alternatePath={alternatePath}>
-    <section class="py-16 bg-bg transition-colors duration-300">
-        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <header class="mb-10 text-center md:text-left">
-                <h1
-                    class="text-3xl font-bold tracking-tight text-fg sm:text-4xl mb-4"
-                >
-                    {title}
-                </h1>
-                <p class="text-lg text-fg-subtle">
-                    {description}
-                </p>
-            </header>
-
-            <!-- タグクラウド -->
-            {
-                tags.length > 0 && (
-                    <div class="mb-12 flex flex-wrap gap-2">
-                        {tags.map((tag) => (
-                            <Tag text={tag} href={tagPath(lang, tag)} />
-                        ))}
-                    </div>
-                )
-            }
-
-            <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-                {
-                    page.data.length > 0 ? (
-                        page.data.map((post) => (
-                            <PostCard post={post} />
-                        ))
-                    ) : (
-                        <div class="col-span-full text-center py-12">
-                            <p class="text-muted text-lg">
-                                {t("blog.no_posts")}
-                            </p>
-                        </div>
-                    )
-                }
-            </div>
-
-            <!-- ページネーション -->
-            {
-                page.lastPage > 1 && (
-                    <Pagination
-                        prevUrl={page.url.prev}
-                        nextUrl={page.url.next}
-                        currentPage={page.currentPage}
-                        lastPage={page.lastPage}
-                        lang={lang}
-                    />
-                )
-            }
-
-            <div class="mt-12 pt-8 border-t border-border">
-                <a
-                    href={homePath(lang)}
-                    class="text-sm font-semibold text-accent hover:text-accent-strong"
-                >
-                    &larr; {t("blog.back_to_home")}
-                </a>
-            </div>
-        </div>
-    </section>
-</BaseLayout>
+<BlogListing
+    lang={lang}
+    navigation={navigation}
+    posts={page.data}
+    title={t("blog.list_title")}
+    description={t("blog.list_description")}
+    alternatePath={alternatePath}
+    allPosts
+>
+    {page.lastPage > 1 && (
+        <Pagination
+            prevUrl={page.url.prev}
+            nextUrl={page.url.next}
+            currentPage={page.currentPage}
+            lastPage={page.lastPage}
+            lang={lang}
+        />
+    )}
+</BlogListing>

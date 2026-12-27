@@ -1,3 +1,6 @@
 allowBuilds:
   esbuild: true
   sharp: true
+# 公開直後に署名と出所を確認した版のみ。次回の更新で削除する。
+minimumReleaseAgeExclude:
+  - '@adocweave/wasm@0.56.0'

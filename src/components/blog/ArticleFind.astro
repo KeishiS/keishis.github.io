@@ -1,0 +1,144 @@
+---
+import { useTranslations, type Locale } from "@/i18n/utils";
+
+interface Props {
+    lang: Locale;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<search id="article-find" hidden class="mb-4 text-end print:hidden">
+    <button type="button" aria-expanded="false" aria-controls="find-bar"
+        class="inline-flex cursor-pointer items-center gap-2 rounded-card px-2 py-1 text-sm text-fg-subtle hover:bg-surface-soft">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15l6 6" />
+        </svg>
+        {t("search.article")}
+    </button>
+    <div id="find-bar" hidden>
+        <input type="search" aria-label={t("search.article")} placeholder={t("search.article")}
+            class="min-w-0 flex-1 rounded-chip bg-bg px-2 py-1 text-base" />
+        <output class="text-sm whitespace-nowrap tabular-nums" aria-live="polite"></output>
+        <button type="button" aria-label={t("search.previous")} title={t("search.previous")}>↑</button>
+        <button type="button" aria-label={t("search.next")} title={t("search.next")}>↓</button>
+        <button type="button" aria-label={t("post.close")} title={t("post.close")}>×</button>
+    </div>
+</search>
+
+<script>
+    import { findInArticle } from "@/lib/findInArticle";
+
+    const body = document.getElementById("article-body")!;
+    const search = document.getElementById("article-find")!;
+    const bar = document.getElementById("find-bar")!;
+    const input = bar.querySelector("input")!;
+    const count = bar.querySelector("output")!;
+    const [toggle, previous, next, close] = search.querySelectorAll("button");
+    let matches: Range[] = [];
+    let index = 0;
+
+    function showMatch(change: number) {
+        if (!matches.length) return;
+        index = (index + change + matches.length) % matches.length;
+        const range = matches[index];
+        count.value = `${index + 1} / ${matches.length}`;
+        const parent = range.startContainer.parentElement!;
+        for (let el = parent.closest("details"); el; el = el.parentElement?.closest("details") ?? null) {
+            el.open = true;
+        }
+        if (CSS.highlights) {
+            CSS.highlights.set("current-match", new Highlight(range));
+        } else {
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+        }
+        const rect = range.getBoundingClientRect();
+        // 横に長い表やコードの中でも、一致箇所を見える位置に移す。
+        for (let el: HTMLElement | null = parent; el && el !== body; el = el.parentElement) {
+            if (el.scrollWidth <= el.clientWidth) continue;
+            const box = el.getBoundingClientRect();
+            if (rect.left < box.left || rect.right > box.right) {
+                el.scrollLeft += rect.left - box.left - el.clientWidth / 3;
+            }
+        }
+        window.scrollBy({ top: rect.top - window.innerHeight / 2, behavior: "instant" });
+    }
+
+    function update() {
+        matches = findInArticle(body, input.value.trim());
+        index = 0;
+        previous.disabled = next.disabled = !matches.length;
+        count.value = input.value.trim() ? "0 / 0" : "";
+        CSS.highlights?.delete("current-match");
+        if (CSS.highlights) CSS.highlights.set("article-match", new Highlight(...matches));
+        else window.getSelection()?.removeAllRanges();
+        showMatch(0);
+    }
+
+    function setOpen(open: boolean) {
+        bar.hidden = !open;
+        toggle.setAttribute("aria-expanded", String(open));
+        if (!open) {
+            input.value = "";
+            toggle.focus({ preventScroll: true });
+        } else {
+            input.focus();
+        }
+        update();
+    }
+
+    search.hidden = false;
+    toggle.addEventListener("click", () => setOpen(bar.hidden));
+    close.addEventListener("click", () => setOpen(false));
+    previous.addEventListener("click", () => showMatch(-1));
+    next.addEventListener("click", () => showMatch(1));
+    input.addEventListener("input", update);
+    bar.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            setOpen(false);
+        } else if (event.target === input && event.key === "Enter") {
+            event.preventDefault();
+            showMatch(event.shiftKey ? -1 : 1);
+        }
+    });
+</script>
+
+<style>
+    #find-bar:not([hidden]) {
+        display: flex;
+        position: fixed;
+        z-index: 45;
+        top: calc(var(--spacing-section) + var(--spacing-gap-sm));
+        inset-inline: var(--spacing-gap-sm);
+        max-width: 30rem;
+        margin-inline: auto;
+        align-items: center;
+        gap: 0.25rem;
+        padding: var(--spacing-gap-sm);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-card);
+    }
+    #find-bar button {
+        cursor: pointer;
+        min-width: 2rem;
+        min-height: 2rem;
+        border-radius: var(--radius-chip);
+    }
+    #find-bar button:hover { background: var(--color-surface-soft); }
+    #find-bar button:disabled { color: var(--color-muted); cursor: default; }
+    :global(::highlight(article-match)) {
+        background-color: var(--color-highlight-bg);
+        color: var(--color-fg);
+    }
+    :global(::highlight(current-match)) {
+        background-color: var(--color-warning);
+        color: var(--color-slate-950);
+    }
+</style>

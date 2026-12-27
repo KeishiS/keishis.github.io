@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@adocweave/wasm':
-        specifier: ^0.48.0
-        version: 0.48.0
+        specifier: ^0.56.0
+        version: 0.56.0
       '@astrojs/rss':
         specifier: ^4.0.14
         version: 4.0.14
@@ -66,8 +66,8 @@ importers:
 
 packages:
 
-  '@adocweave/wasm@0.48.0':
-    resolution: {integrity: sha512-vhBf35ClNB6J1pW2tNr6gr8IqeqhaRCko+sRf3RKzJjk38oPBtZNIfxw7gksrhAdh28BJhCRlFF2E613UeJUhg==}
+  '@adocweave/wasm@0.56.0':
+    resolution: {integrity: sha512-Enk6zyLbFRWym48Z0bjen0P5yS541TS1ZZy0Qm0o7JNsWGkjVTP0CNR5xIaPFnnfg0G8WY6uYKGtFT95oVQmuQ==}
 
   '@astrojs/astro2tsx@0.1.6':
     resolution: {integrity: sha512-dbGUIf6YyX7Rba7pdspLMfixXGz0+0jlcs490FJjeupJHKjACC4kFBpPPSBAUbpCNVuZomr9u1/4F0vNCrHmZQ==}
@@ -2404,7 +2404,7 @@ packages:
 
 snapshots:
 
-  '@adocweave/wasm@0.48.0': {}
+  '@adocweave/wasm@0.56.0': {}
 
   '@astrojs/astro2tsx@0.1.6':
     dependencies:

@@ -1,6 +1,7 @@
 = 全研究者に役立つAIエージェントの用途
 :author: KeishiS
 :description: 研究者に有用なAIエージェントの活用方法として個人ページの作成を紹介します．
+:category: research
 :tags: Research, AI
 :published_at: 2025-12-02
 :revdate: 2025-12-02

@@ -105,17 +105,6 @@
     --color-proof-title: var(--color-fg-muted);
     --color-proof-text: var(--color-fg-subtle);
 
-    /* Quote & Verse (Light) */
-    --color-quote-border: var(--color-border);
-    --color-quote-bg: var(--color-surface-soft);
-    --color-quote-text: inherit;
-    --color-quote-attribution: var(--color-fg-muted);
-    --color-quote-icon: var(--color-muted);
-
-    --color-verse-border: var(--color-border);
-    --color-verse-bg: var(--color-surface-soft);
-    --color-verse-text: var(--color-fg-subtle);
-
     /* Code Block (Light/Dark Common but define here for consistency) */
     --color-code-bg: var(--color-surface-strong);
     --color-code-border: var(--color-border-strong);
@@ -124,7 +113,7 @@
         var(--color-surface-strong) 80%,
         #000000 20%
     );
-    --color-code-title-text: var(--color-fg-muted);
+    --color-code-title-text: var(--color-fg);
 
     /* Definition List (Light) */
     --color-dl-dt: var(--color-fg);
@@ -241,17 +230,6 @@
     --color-proof-border: var(--color-border-strong);
     --color-proof-title: var(--color-fg-muted);
     --color-proof-text: var(--color-fg-subtle);
-
-    /* Quote & Verse (Dark) */
-    --color-quote-border: var(--color-border);
-    --color-quote-bg: color-mix(in srgb, var(--color-surface) 86%, #ffffff 14%);
-    --color-quote-text: var(--color-fg);
-    --color-quote-attribution: var(--color-fg-muted);
-    --color-quote-icon: var(--color-muted);
-
-    --color-verse-border: var(--color-border);
-    --color-verse-bg: color-mix(in srgb, var(--color-surface) 86%, #ffffff 14%);
-    --color-verse-text: var(--color-fg-subtle);
 
     /* Definition List (Dark) */
     --color-dl-dt: var(--color-fg);

@@ -1,4 +1,4 @@
-# adocweave check / format の設定。HTML 変換時の設定は src/lib/asciidoc.ts と揃えます。
+# CLI と記事の HTML 変換で共有する設定。
 schema-version = 2
 
 [lint.rules.line-too-long]
@@ -9,4 +9,5 @@ enabled = true
 severity = "warning"
 
 [html]
+bibliography-labels = true
 roles = ["definition", "theorem", "lemma", "proposition", "corollary", "proof", "lead"]

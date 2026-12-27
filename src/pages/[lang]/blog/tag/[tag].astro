@@ -1,21 +1,20 @@
 ---
-import { blogPath, tagPath } from "@/lib/site";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import PostCard from "@/components/patterns/PostCard.astro";
+import BlogListing from "@/components/blog/BlogListing.astro";
 import { otherLocale, useTranslations } from "@/i18n/utils";
 import { loadBlogByLocale } from "@/lib/blog";
+import { tagPath } from "@/lib/site";
 
 export async function getStaticPaths() {
     const groups = await loadBlogByLocale();
-    return groups.flatMap(({ lang, posts, tags }) => {
+    return groups.flatMap(({ lang, posts, navigation }) => {
         const other = otherLocale(lang);
-        const otherTags = groups.find((group) => group.lang === other)?.tags;
-
-        return tags.map((tag) => ({
+        const otherTags = groups.find((group) => group.lang === other)?.navigation.tags;
+        return navigation.tags.map((tag) => ({
             params: { lang, tag },
             props: {
                 lang,
                 tag,
+                navigation,
                 posts: posts.filter(({ data }) => data.tags.includes(tag)),
                 alternatePath: otherTags?.includes(tag) ? tagPath(other, tag) : undefined,
             },
@@ -23,37 +22,13 @@ export async function getStaticPaths() {
     });
 }
 
-const { lang, tag, posts, alternatePath } = Astro.props;
+const { lang, tag, ...listing } = Astro.props;
 const t = useTranslations(lang);
-const title = `${t("blog.tag_title")}#${tag}`;
-const description = t("blog.tag_description", { tag });
 ---
 
-<BaseLayout subtitle={title} description={description} lang={lang} alternatePath={alternatePath}>
-    <section class="py-16 bg-bg transition-colors duration-300">
-        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <header class="mb-12 text-center md:text-left">
-                <div class="mb-4">
-                    <a
-                        href={blogPath(lang)}
-                        class="text-sm font-medium text-accent hover:text-accent-strong"
-                    >
-                        &larr; {t("blog.all_posts")}
-                    </a>
-                </div>
-                <h1
-                    class="text-3xl font-bold tracking-tight text-fg sm:text-4xl mb-4"
-                >
-                    {title}
-                </h1>
-                <p class="text-lg text-fg-subtle">
-                    {description}
-                </p>
-            </header>
-
-            <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-                {posts.map((post) => <PostCard post={post} />)}
-            </div>
-        </div>
-    </section>
-</BaseLayout>
+<BlogListing
+    {...listing}
+    lang={lang}
+    title={`${t("blog.tag_title")}#${tag}`}
+    description={t("blog.tag_description", { tag })}
+/>

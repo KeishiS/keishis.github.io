@@ -1,0 +1,97 @@
+---
+import { useTranslations, type Locale } from "@/i18n/utils";
+import { blogPath } from "@/lib/site";
+
+interface Props {
+    lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<search
+    hidden
+    id="blog-search"
+    class="mb-8 text-start print:hidden"
+    data-index={blogPath(lang) + "search.json"}
+    data-loading={t("search.loading")}
+    data-error={t("search.error")}
+    data-empty={t("search.empty")}
+    data-count={t("search.count")}
+>
+    <label class="mb-2 block text-sm font-semibold text-fg" for="blog-query">
+        {t("search.blog")}
+    </label>
+    <input
+        id="blog-query"
+        type="search"
+        autocomplete="off"
+        placeholder={t("search.placeholder")}
+        class="w-full rounded-card border border-border-strong bg-surface px-4 py-3 text-fg placeholder:text-fg-subtle focus:outline-2 focus:outline-accent-strong"
+    />
+    <p role="status" class="text-sm text-fg-subtle not-empty:mt-3"></p>
+    <ul class="divide-y divide-border"></ul>
+</search>
+
+<script>
+    import { searchPosts, type SearchEntry } from "@/lib/search";
+
+    const search = document.querySelector<HTMLElement>("#blog-search")!;
+    const input = search.querySelector("input")!;
+    const status = search.querySelector("p")!;
+    const results = search.querySelector("ul")!;
+    const labels = search.dataset;
+    let index: Promise<SearchEntry[]> | undefined;
+    let revision = 0;
+
+    async function loadIndex(): Promise<SearchEntry[]> {
+        const response = await fetch(labels.index!);
+        if (!response.ok) throw new Error(response.statusText);
+        return response.json();
+    }
+
+    async function update() {
+        const current = ++revision;
+        const query = input.value.trim();
+        results.replaceChildren();
+        status.textContent = "";
+        if (!query) return;
+        if (!index) status.textContent = labels.loading!;
+
+        try {
+            const entries = await (index ??= loadIndex());
+            if (current !== revision) return;
+            const matches = searchPosts(entries, query);
+            status.textContent = matches.length
+                ? labels.count!.replace("#{count}", String(matches.length))
+                : labels.empty!;
+            for (const { url, title, excerpt } of matches) {
+                const item = document.createElement("li");
+                const link = document.createElement("a");
+                link.href = url;
+                link.className = "block wrap-anywhere py-3 font-semibold text-fg hover:underline";
+                link.textContent = title;
+                const summary = document.createElement("span");
+                summary.className = "mt-1 block text-sm font-normal text-fg-subtle wrap-anywhere";
+                summary.textContent = excerpt;
+                link.append(summary);
+                item.append(link);
+                results.append(item);
+            }
+        } catch {
+            index = undefined;
+            if (current === revision) status.textContent = labels.error!;
+        }
+    }
+
+    search.hidden = false;
+    input.addEventListener("input", update);
+    input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.isComposing) {
+            if (results.firstChild) results.querySelector("a")?.focus();
+            else update();
+        }
+    });
+    if (input.value) update();
+</script>

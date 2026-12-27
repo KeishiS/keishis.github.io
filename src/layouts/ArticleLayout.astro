@@ -1,6 +1,9 @@
 ---
-import { homePath, postPath, tagPath } from "@/lib/site";
+import { categoryPath, homePath, postPath, tagPath } from "@/lib/site";
 import type { CollectionEntry } from "astro:content";
+import ArticleActions from "@/components/blog/ArticleActions.astro";
+import ArticleFind from "@/components/blog/ArticleFind.astro";
+import ArticleToc from "@/components/blog/ArticleToc.astro";
 import Tag from "@/components/primitives/Tag.astro";
 import { useTranslations } from "@/i18n/utils";
 import BaseLayout from "./BaseLayout.astro";
@@ -13,6 +16,7 @@ interface Props {
 const { article, alternatePath } = Astro.props;
 const { lang, title, description, author, publishedAt, bodyHtml } = article;
 const post = "slug" in article ? article : undefined;
+const hasToc = article.headings.length >= 3;
 const t = useTranslations(lang);
 const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" });
 const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.format(post.publishedAt);
@@ -56,14 +60,17 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
         </script>
     </Fragment>
     <article class="py-16 bg-bg transition-colors duration-300">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <header class="mb-12 border-b border-border pb-8 text-center">
-                {post && post.tags.length > 0 && (
-                    <div class="mb-6 flex flex-wrap justify-center gap-2">
+        <div class:list={["mx-auto px-4 sm:px-6 lg:px-8", hasToc ? "max-w-7xl" : "max-w-4xl"]}>
+            <header class="mx-auto mb-8 max-w-4xl border-b border-border pb-8 text-center">
+                {post && (
+                    <div class="mb-6 flex wrap-anywhere flex-wrap items-center justify-center gap-2">
+                        <a href={categoryPath(lang, post.category)} class="mr-2 text-sm font-semibold text-fg-subtle hover:underline">
+                            {t(`category.${post.category}`)}
+                        </a>
                         {post.tags.map((tag) => <Tag text={tag} href={tagPath(lang, tag)} />)}
                     </div>
                 )}
-                <h1 class="text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+                <h1 id={article.titleId} class="scroll-mt-20 wrap-anywhere text-3xl font-bold tracking-tight text-fg sm:text-4xl">
                     {title}
                 </h1>
                 {!post && <p class="mt-4 text-lg text-fg-subtle">{description}</p>}
@@ -82,21 +89,34 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
                             </span>
                         )}
                         {author && <span>{t("post.author")} {author}</span>}
+                        {post && <span>{t("blog.reading_time", { minutes: String(post.readingMinutes) })}</span>}
                     </div>
                 )}
             </header>
 
-            <div class="prose prose-slate prose-lg max-w-none mx-auto dark:prose-invert prose-theme">
-                <div set:html={bodyHtml} />
+            <div class:list={{ "article-grid": hasToc }}>
+                {hasToc && <ArticleToc headings={article.headings} lang={lang} />}
+                <div class="mx-auto w-full min-w-0 max-w-4xl">
+                    <ArticleFind lang={lang} />
+                    <div
+                        id="article-body"
+                        class="prose prose-slate prose-lg max-w-none dark:prose-invert prose-theme"
+                        set:html={bodyHtml}
+                    />
+                    <ArticleActions lang={lang} />
+                </div>
             </div>
 
-            {post && (
-                <div class="mt-16 border-t border-border pt-8">
-                    <a href={homePath(lang)} class="text-sm font-semibold text-accent hover:text-accent-strong">
-                        &larr; {t("blog.back_to_home")}
-                    </a>
-                </div>
-            )}
+            <div class="mx-auto max-w-4xl print:hidden">
+                <slot />
+                {post && (
+                    <div class="mt-16 border-t border-border pt-8">
+                        <a href={homePath(lang)} class="text-sm font-semibold text-accent hover:text-accent-strong">
+                            &larr; {t("blog.back_to_home")}
+                        </a>
+                    </div>
+                )}
+            </div>
         </div>
     </article>
 
@@ -108,6 +128,16 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
         </button>
     </dialog>
 </BaseLayout>
+
+<style>
+    @media screen and (min-width: 64rem) {
+        .article-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 16rem;
+            gap: var(--spacing-gap-xl);
+        }
+    }
+</style>
 
 <script>
     const dialog = document.querySelector<HTMLDialogElement>("#image-lightbox");

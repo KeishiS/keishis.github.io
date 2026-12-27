@@ -3,8 +3,13 @@
 :description: AsciiDoc の基本的な記法とレンダリング結果を確認するためのテンプレートです．
 :tags: AsciiDoc, Template
 :published_at: 2025-11-29
-:revdate: 2025-12-02
+:revdate: 2026-12-25
+:stem: latexmath
 :experimental:
+
+[.lead]
+このページでは、AsciiDoc で書いた文章や表、コードが記事の中でどのように表示されるかを確認できます。
+冒頭のこの段落は、記事の要点を伝えるリード文の例です。
 
 == テキストフォーマット
 
@@ -50,19 +55,25 @@ AsciiDoc:: 軽量マークアップ言語のひとつ
 
 == 引用 (Blockquote)
 
-[quote, アインシュタイン, アルバート]
+書籍から複数の段落を引用する例です。著者名、書名、引用文は架空のものです。
+
+[quote, 朝野 澪, "『雨の日の手帖』青葉書房、2025年、42–43頁"]
 ____
-何かを学ぶためには、自分で体験する以上にいい方法はない。
+図書館で借りた本のあいだから、去年の十月のバスの切符が落ちた。
+
+その日の帰りは、切符に印刷された停留所で降りてみた。
 ____
 
-[quote, 作者不明]
+日記の一節を引くときは、日付だけを添えることもできます。
+
+[quote, 4月12日の日記]
 ____
-引用文のみのパターン。
+駅前の桜はもう葉桜だった。
 ____
 
 == Verse Block (詩など)
 
-[verse, 松尾芭蕉, 奥の細道]
+[verse, 松尾芭蕉]
 ____
 古池や
 蛙飛びこむ
@@ -158,6 +169,8 @@ image::https://docs.astro.build/assets/rose.webp[Astro Rose, 300, 200]
 
 詳細は <<fig-astro-rose, 上記の画像>> を参照してください。
 
+このサイトの構築に使った Astro については、公式ドキュメント <<astro>> を参照してください。
+
 == 数式 (MathJax)
 
 インライン数式: stem:[a^2 + b^2 = c^2]
@@ -177,3 +190,8 @@ image::https://docs.astro.build/assets/rose.webp[Astro Rose, 300, 200]
 '''
 
 ここまでがテストです。
+
+[bibliography]
+== 参考文献
+
+* [[[astro,1]]] Astro. https://docs.astro.build/ja/[Astro ドキュメント]

@@ -30,3 +30,13 @@ export const privateSchema = article.extend({
     author: text.optional(),
     publishedAt: date.optional(),
 });
+
+export const searchIndexSchema = z.array(z.object({
+    url: text,
+    title: text,
+    description: text,
+    keywords: z.string(),
+    text: z.string(),
+}));
+
+export type SearchEntry = z.infer<typeof searchIndexSchema>[number];

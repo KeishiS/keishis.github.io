@@ -13,7 +13,7 @@ export const ui = {
         "hero.role": "機械学習エンジニア",
         "hero.degree": "博士（統計科学）",
         "hero.focus_label": "研究分野",
-        "writing.title": "代表記事",
+        "writing.title": "ピックアップ記事",
         "writing.more": "記事一覧へ",
 
         "career.title": "経歴",
@@ -104,8 +104,8 @@ export const ui = {
         "hero.role": "Machine Learning Engineer",
         "hero.degree": "Ph.D. in Statistical Science",
         "hero.focus_label": "Research interests",
-        "writing.title": "Selected writing",
-        "writing.more": "All writing",
+        "writing.title": "Featured Posts",
+        "writing.more": "View all posts",
 
         "career.title": "Career",
         "career.education": "Education",

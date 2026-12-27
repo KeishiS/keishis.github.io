@@ -45,7 +45,8 @@ const t = useTranslations(lang);
 </search>
 
 <script>
-    import { searchPosts, type SearchEntry } from "@/lib/search";
+    import type { SearchEntry } from "@/lib/content/schema";
+    import { searchPosts } from "@/lib/search";
 
     const search = document.querySelector<HTMLElement>("#blog-search")!;
     const input = search.querySelector("input")!;

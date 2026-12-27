@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fromHtml } from "hast-util-from-html";
-import { articleFromFile } from "../src/lib/content/articles.ts";
-import { articleHeadings } from "../src/lib/content/metadata.ts";
-import { convertArticle } from "../src/lib/asciidoc.ts";
-import { searchPosts } from "../src/lib/search.ts";
-import { children, elements, text } from "./html.mjs";
+import { articleFromFile } from "../../src/lib/content/articles.ts";
+import { articleHeadings } from "../../src/lib/content/metadata.ts";
+import { convertArticle } from "../../src/lib/asciidoc.ts";
+import { searchPosts } from "../../src/lib/search.ts";
+import { children, elements, hasClass, text } from "../../src/lib/html.ts";
+
+const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
 
 test("目次と参考文献のリンクが、明示した見出し ID と文献ラベルに一致する", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
     const { html, document, titleId } = await convertArticle(`= テスト
 :topic: 研究
 
@@ -41,15 +42,17 @@ test("目次と参考文献のリンクが、明示した見出し ID と文献�
     assert.equal(headings[0].id, "intro");
     for (const heading of headings) {
         const target = elements(root, `h${heading.level}`).find((el) => el.properties.id === heading.id);
+        assert.ok(target, heading.id);
         assert.equal(text(target), heading.text);
     }
 
-    const [label] = elements(root, "span").filter((el) => el.properties.className?.includes("bibliography-anchor"));
+    const label = elements(root, "span").find((el) => hasClass(el, "bibliography-anchor"));
+    assert.ok(label);
     assert.equal(label.properties.id, "ref");
     assert.equal(text(label), "[Smith & Lee 2025]");
     const links = elements(root, "a");
     const references = links.filter((link) => link.properties.href === "#ref");
-    const backrefs = links.filter((link) => link.properties.className?.includes("bibliography-backref"));
+    const backrefs = links.filter((link) => hasClass(link, "bibliography-backref"));
     assert.deepEqual(references.map(text), [text(label), "別名"]);
     assert.deepEqual(backrefs.map((link) => link.properties.href), references.map((link) => "#" + link.properties.id));
 });
@@ -79,7 +82,6 @@ test("和文と英単語の境界に空白のない検索でも、表記を整�
 });
 
 test("和文と英字のリンクの間に半角スペースを保ち、句読点の直後には補わない", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
     const { html } = await convertArticle(`= テスト
 
 これは https://example.org/[GitHub] の例です。
@@ -96,7 +98,6 @@ test("和文と英字のリンクの間に半角スペースを保ち、句読�
 });
 
 test("本文で属性が変わっても記事情報にはヘッダー末尾の展開済みの値を使う", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
     const { attributes, html } = await convertArticle(`= 読書記録
 :category: diary
 :subject: 本
@@ -114,7 +115,6 @@ test("本文で属性が変わっても記事情報にはヘッダー末尾の�
 });
 
 test("LaTeX の指定を数式に反映し、タイトル付きの段落で role と ID を維持する", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
     const { html } = await convertArticle(`= 数式
 :stem: latexmath
 
@@ -130,8 +130,8 @@ x^2
     const root = fromHtml(html, { fragment: true });
     const [lead] = children(root, "div");
     assert.equal(lead.properties.id, "lead");
-    assert.ok(lead.properties.className.includes("titled-block"));
-    assert.ok(lead.properties.className.includes("role-lead"));
+    assert.ok(hasClass(lead, "titled-block"));
+    assert.ok(hasClass(lead, "role-lead"));
     const formulas = elements(root, "math");
     assert.equal(formulas.length, 2);
     assert.equal(formulas[1].properties.display, "block");
@@ -140,18 +140,16 @@ x^2
 });
 
 test("日本語と絵文字を含む診断を1始まりの行と UTF-16 列で一度だけ報告する", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
-    const warnings = [];
+    const warnings: string[] = [];
     await convertArticle("= T\r\n\r\nあ😀 <<missing>>\r\n", article, {
         ...console,
-        warn: (message) => warnings.push(message),
+        warn: (message: string) => warnings.push(message),
     });
     assert.equal(warnings.length, 1);
     assert.ok(warnings[0].startsWith("ja/example/index.adoc:3:7: [unresolved-cross-reference]"));
 });
 
 test("ショートカットの段落だけに kbd を使い、タイトルのコードと数式を保つ", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
     const { html, document } = await convertArticle(`= 操作
 :stem: latexmath
 
@@ -170,8 +168,7 @@ test("ショートカットの段落だけに kbd を使い、タイトルのコ
 });
 
 test("ドル記号とコードはそのまま表示し、不正な LaTeX は変換時に拒否する", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
-    const render = (body) => convertArticle("= Test\n\n" + body + "\n", article, console);
+    const render = (body: string) => convertArticle("= Test\n\n" + body + "\n", article, console);
     const { html } = await render("$HOME と $PATH と `$x$`。\n\n[source,text]\n----\n$y$\n----");
     const root = fromHtml(html, { fragment: true });
     assert.equal(elements(root, "math").length, 0);
@@ -181,7 +178,6 @@ test("ドル記号とコードはそのまま表示し、不正な LaTeX は変�
 });
 
 test("画像の追加前でも開発時は URL を出力し、ビルドでは不足を報告する", async () => {
-    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
     const source = "= Test\n\nimage::assets/missing.png[Example]\n";
     const { html } = await convertArticle(source, article, console, { dev: true });
     const [image] = elements(fromHtml(html, { fragment: true }), "img");
@@ -193,8 +189,8 @@ test("画像の追加前でも開発時は URL を出力し、ビルドでは不
 
 test("チェックリストの状態に日英の読み上げ用ラベルを付ける", async () => {
     for (const [lang, done, todo] of [["ja", "完了", "未完了"], ["en", "Completed", "Not completed"]]) {
-        const article = articleFromFile("blog", `src/data/blog/${lang}/example/index.adoc`);
-        const { html } = await convertArticle("= Tasks\n\n* [x] A\n* [ ] B\n", article, console);
+        const localized = articleFromFile("blog", `src/data/blog/${lang}/example/index.adoc`);
+        const { html } = await convertArticle("= Tasks\n\n* [x] A\n* [ ] B\n", localized, console);
         const items = elements(fromHtml(html, { fragment: true }), "li");
         assert.deepEqual(items.map((item) => text(item).trim()), ["A", "B"]);
         const markers = items.map((item) => children(item, "span")[0].properties);

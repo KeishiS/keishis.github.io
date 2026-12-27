@@ -1,27 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { Element } from "hast";
 import { fromHtml } from "hast-util-from-html";
-import { convertArticle } from "../src/lib/asciidoc.ts";
-import { articleFromFile } from "../src/lib/content/articles.ts";
-import { children, elements, text } from "./html.mjs";
+import { convertArticle } from "../../src/lib/asciidoc.ts";
+import { articleFromFile } from "../../src/lib/content/articles.ts";
+import { children, elements, hasClass, text } from "../../src/lib/html.ts";
 
 const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
 
-async function render(body) {
+async function render(body: string) {
     const { html } = await convertArticle(`= サンプル\n:stem: latexmath\n\n${body}\n`, article, {
         ...console,
-        warn: (message) => assert.match(message, /missing-source-language/),
+        warn: (message: string) => assert.match(message, /missing-source-language/),
     });
     return fromHtml(html, { fragment: true });
 }
 
-function sourceCode(figure) {
-    assert.ok(figure.properties.className.includes("source-block"));
+function sourceCode(figure: Element) {
+    assert.ok(hasClass(figure, "source-block"));
     const [pre] = children(figure, "pre");
     return children(pre, "code")[0];
 }
 
-function block(language, source) {
+function block(language: string, source: string) {
     return `[source${language ? "," + language : ""}]\n----\n${source}\n----`;
 }
 
@@ -35,11 +36,12 @@ test("コードの ID、タイトル、本文を保ち、指定した番号か�
     assert.deepEqual(children(captions[0], "span").map(text), ["コード 1. main.rs", "Rust"]);
 
     const code = sourceCode(figure);
-    assert.ok(code.properties.className.includes("language-rust"));
+    assert.ok(hasClass(code, "language-rust"));
     assert.equal(text(code), source + "\n");
-    const lines = children(code, "span").filter((span) => span.properties.className.includes("line"));
+    const lines = children(code, "span").filter((span) => hasClass(span, "line"));
     assert.deepEqual(lines.map((line) => line.properties.dataLine), ["8", "9", "10", "11"]);
-    assert.ok(children(lines[1], "span").some((token) => token.properties.style?.includes("comment")));
+    assert.ok(children(lines[1], "span").some(({ properties: { style } }) =>
+        typeof style === "string" && style.includes("comment")));
 });
 
 test("標準では行番号を付けず、無題の1行にはヘッダーを付けない", async () => {
@@ -83,6 +85,7 @@ test("無題の抜粋で行番号の桁が増えても、本文を保ち番号�
     const code = sourceCode(figure);
     assert.equal(text(code), source + "\n");
     assert.deepEqual(children(code, "span").map((line) => line.properties.dataLine), ["999", "1000"]);
+    assert.ok(typeof code.properties.style === "string");
     assert.match(code.properties.style, /--line-number-width:\s*4ch/);
     assert.deepEqual(children(figure, "figcaption").map(text), ["Python"]);
 });

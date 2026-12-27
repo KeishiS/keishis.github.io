@@ -4,59 +4,39 @@ import {
     cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
+import type { Element, Parents, Root } from "hast";
 import { fromHtml } from "hast-util-from-html";
-import { articleFromFile } from "../src/lib/content/articles.ts";
-import { privatePageHash } from "../src/lib/content/private.ts";
-import { elements, text } from "./html.mjs";
+import source from "../../info.json" with { type: "json" };
+import { privatePageHash } from "../../src/lib/content/private.ts";
+import { searchIndexSchema } from "../../src/lib/content/schema.ts";
+import { parseInfoJson } from "../../src/lib/infoSchema.ts";
+import { elements, hasClass, text } from "../../src/lib/html.ts";
 
-const hash = "5f1ad945afbfa6e0af3c";
 const salt = "-test-salt";
+const hash = privatePageHash("sample", salt);
 const unlisted = `ja/private/${hash}`;
-
-test("発行済みの限定公開 URL と同じ規則でハッシュを生成する", () => {
-    assert.equal(privatePageHash("sample", salt), hash);
-});
-
-test("未対応の言語と限定公開記事の階層の誤りを拒否する", () => {
-    assert.throws(() => articleFromFile("blog", "src/data/blog/fr/sample/index.adoc"));
-    assert.throws(() => articleFromFile("private", "src/data/private/ja/a/b/index.adoc"));
-});
-
-test("一覧、検索データ、添付ファイルと URL が競合する公開記事を拒否する", () => {
-    const post = (slug) => articleFromFile("blog", `src/data/blog/ja/${slug}/index.adoc`);
-    for (const slug of [
-        "tag/test", "category/review", "search.json",
-        "guide/assets/photo", "guide/og.png", "guide/index.html",
-    ]) {
-        assert.throws(() => post(slug), slug);
-    }
-    assert.equal(post("2").url, "/ja/blog/2/");
-    assert.equal(post("archive/2025").url, "/ja/blog/archive/2025/");
-    assert.equal(post("guide/part-2").url, "/ja/blog/guide/part-2/");
-    assert.equal(post("2025/sample").url, "/ja/blog/2025/sample/");
-});
+const typst = spawnSync("typst", ["--version"]).status === 0;
 
 // 実際の原稿、.env、ビルド結果を使わずに本番と同じ設定で試す。
-function fixture(t) {
+function fixture(t: TestContext) {
     mkdirSync(".astro", { recursive: true });
     const cwd = mkdtempSync(".astro/test-");
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
-    for (const name of ["src", ".adocweave.toml", "astro.config.mjs", "tsconfig.json", "info.json", "package.json"]) {
+    for (const name of ["src", ".adocweave.toml", "astro.config.ts", "tsconfig.json", "package.json"]) {
         cpSync(name, path.join(cwd, name), {
             recursive: true,
             filter: (file) => file !== path.join("src", "data"),
         });
     }
 
-    function write(name, content) {
-        const file = path.join(cwd, "src/data", name);
-        mkdirSync(path.dirname(file), { recursive: true });
-        writeFileSync(file, content);
-    }
+    writeArticles(cwd);
 
-    function astro(command, includePrivate = false) {
-        return spawnSync(process.execPath, [path.resolve("node_modules/astro/astro.js"), command, "--silent"], {
+    function build({ includePrivate = false, youtube = "" } = {}) {
+        const info = parseInfoJson(source);
+        info.profile.social.youtube = youtube;
+        writeFileSync(path.join(cwd, "info.json"), JSON.stringify(info));
+        const result = spawnSync(process.execPath, [path.resolve("node_modules/astro/astro.js"), "build", "--silent"], {
             cwd,
             env: {
                 ...process.env,
@@ -66,19 +46,14 @@ function fixture(t) {
             },
             encoding: "utf8",
         });
-    }
-
-    function setYoutube(url) {
-        const file = path.join(cwd, "info.json");
-        const info = JSON.parse(readFileSync(file, "utf8"));
-        info.profile.social.youtube = url;
-        writeFileSync(file, JSON.stringify(info));
+        assert.equal(result.status, 0, result.stderr);
+        return result.stdout + result.stderr;
     }
 
     const dist = path.join(cwd, "dist");
-    const read = (file) => readFileSync(path.join(dist, file), "utf8");
+    const read = (file: string) => readFileSync(path.join(dist, file), "utf8");
     const page = (dir = "") => fromHtml(read(path.join(dir, "index.html")));
-    return { cwd, dist, write, astro, setYoutube, read, page };
+    return { cwd, dist, build, read, page };
 }
 
 const post = `= Test
@@ -90,7 +65,13 @@ const post = `= Test
 
 `;
 
-function writeArticles(write) {
+function writeArticles(cwd: string) {
+    function write(name: string, content: string) {
+        const file = path.join(cwd, "src/data", name);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, content);
+    }
+
     const image = "image::assets/example.png[Example]\n";
     const sections = `
 == Intro
@@ -109,7 +90,7 @@ print(42)
     write("blog/ja/sample/index.adoc", post + image + "\n<<_test,記事の先頭>>\n" + sections);
     write("blog/en/sample/index.adoc", post + image);
 
-    // 以前はページが分かれていた 7 件を、2 年分に分けて表示する。
+    // 一覧の年別表示と絞り込みを確認するため、2 年分の記事を用意する。
     const categories = ["diary", "review", "essay", "technical", "research", "review"];
     categories.forEach((category, i) => {
         const tags = category === "review" ? "Local, 読書" : "Local";
@@ -127,48 +108,55 @@ print(42)
     write("private/ja/sample/assets/notes.txt", "unpublished");
     write("private/ja/sample/assets/stale.pdf", "old");
     write("private/ja/sample/assets/image.png", "private");
+    if (typst) write("private/ja/sample/assets/index.typ", '#set text(font: "Noto Sans JP")\n日本語の資料');
 }
 
-function hasId(root, id) {
+function hasId(root: Root, id: string) {
     return elements(root).some((node) => node.properties.id === id);
 }
 
-function hasLink(root, href, rel) {
-    return elements(root, "a").some(({ properties }) =>
-        properties.href === href && (!rel || properties.rel?.includes(rel)));
+function hasRel(node: Element, rel: string) {
+    const values = node.properties.rel;
+    return Array.isArray(values) && values.includes(rel);
 }
 
-function englishVersion(root) {
-    const link = elements(root, "link").find(({ properties }) =>
-        properties.rel?.includes("alternate") && properties.hrefLang === "en");
-    return link && new URL(link.properties.href).pathname.replace(/\/$/, "");
+function hasLink(root: Parents, href: string, rel?: string) {
+    return elements(root, "a").some((link) =>
+        link.properties.href === href && (!rel || hasRel(link, rel)));
 }
 
-function hasFormula(root) {
+function englishVersion(root: Root) {
+    const link = elements(root, "link").find((el) =>
+        hasRel(el, "alternate") && el.properties.hrefLang === "en");
+    if (!link) return undefined;
+    assert.ok(typeof link.properties.href === "string");
+    return new URL(link.properties.href).pathname.replace(/\/$/, "");
+}
+
+function hasFormula(root: Root) {
     return elements(root, "math").length > 0;
 }
 
 test("公開記事と限定公開記事を含むサイトの生成", async (t) => {
-    const { cwd, dist, write, astro, setYoutube, read, page } = fixture(t);
+    const { cwd, dist, build, read, page } = fixture(t);
     const youtube = "https://www.youtube.com/@example";
-    writeArticles(write);
-    setYoutube(youtube);
-    const typst = spawnSync("typst", ["--version"]).status === 0;
-    if (typst) write("private/ja/sample/assets/index.typ", '#set text(font: "Noto Sans JP")\n日本語の資料');
-
-    const full = astro("build", true);
-    assert.equal(full.status, 0, full.stderr);
+    const buildLog = build({ includePrivate: true, youtube });
     const sample = page("ja/blog/sample");
     const english = page("en/blog/sample");
     const privatePage = page(unlisted);
 
-    await t.test("ホームで選択した代表記事と設定済みの YouTube を表示する", () => {
+    await t.test("ホームでは経歴の後にピックアップ記事を置き、指定のない言語では省く", () => {
         const home = page();
-        assert.ok(hasId(home, "writing"));
+        assert.deepEqual(elements(home, "h2").map(text), [
+            "主要業績", "経歴", "ピックアップ記事", "ポートフォリオ",
+        ]);
         assert.ok(hasLink(home, "/ja/blog/post-1/"));
         assert.ok(!hasLink(home, "/ja/blog/post-2/"));
         assert.ok(!hasId(page("en"), "writing"));
-        assert.ok(hasLink(home, youtube));
+    });
+
+    await t.test("ホームに設定済みの YouTube を表示する", () => {
+        assert.ok(hasLink(page(), youtube));
     });
 
     await t.test("日英のホームに更新履歴を表示しない", () => {
@@ -176,19 +164,25 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
         assert.ok(!hasId(page("en"), "changelog"));
     });
 
-    await t.test("CI のマスク登録では限定公開の URL や原稿名を出力しない", () => {
-        const script = path.resolve("scripts/print-private-urls.mjs");
-        const result = spawnSync(process.execPath, [script, "--mask"], {
-            cwd, env: { ...process.env, PRIVATE_PAGE_SALT: salt }, encoding: "utf8",
-        });
-        assert.equal(result.status, 0, result.stderr);
-        assert.equal(result.stdout.trim(), "::add-mask::" + hash);
+    await t.test("限定公開の URL 一覧と CI のマスク登録を切り替える", () => {
+        const script = path.resolve("scripts/print-private-urls.ts");
+        const site = "https://example.org";
+        function output(...args: string[]) {
+            const result = spawnSync(process.execPath, [script, ...args], {
+                cwd, env: { ...process.env, PRIVATE_PAGE_SALT: salt, SITE_URL: site }, encoding: "utf8",
+            });
+            assert.equal(result.status, 0, result.stderr);
+            assert.equal(result.stderr, "");
+            return result.stdout.trim();
+        }
+        assert.equal(output(), `ja/sample  ${site}/${unlisted}/`);
+        assert.equal(output("--mask"), "::add-mask::" + hash);
     });
 
     await t.test("限定公開記事を検索対象から外し、公開用ファイルとログに URL を残さない", () => {
         const robots = elements(privatePage, "meta").find((el) => el.properties.name === "robots");
-        assert.equal(robots.properties.content, "noindex, nofollow");
-        assert.ok(!(full.stdout + full.stderr).includes(hash));
+        assert.equal(robots?.properties.content, "noindex, nofollow");
+        assert.ok(!buildLog.includes(hash));
         for (const file of [
             "index.html", "sitemap-0.xml", "ja/rss.xml", "ja/blog/index.html",
             "ja/blog/search.json", "en/blog/search.json",
@@ -232,12 +226,14 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
         assert.ok(hasLink(sample, "#_test"));
         for (const doc of [sample, privatePage]) {
             const summary = elements(doc, "h2").find((el) => el.properties.id === "_summary");
+            assert.ok(summary);
             assert.equal(text(summary).trim(), "Summary");
-            const toc = elements(doc, "nav").find((el) => el.properties.className?.includes("article-toc"));
+            const toc = elements(doc, "nav").find((el) => hasClass(el, "article-toc"));
+            assert.ok(toc);
             assert.ok(hasLink(toc, "#_details"));
             assert.ok(hasId(doc, "heading-actions"));
         }
-        assert.ok(!elements(english, "nav").some((el) => el.properties.className?.includes("article-toc")));
+        assert.ok(!elements(english, "nav").some((el) => hasClass(el, "article-toc")));
     });
 
     await t.test("公開範囲にかかわらず数式を生成済みの HTML に含める", () => {
@@ -268,9 +264,10 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
         for (const doc of [sample, privatePage]) {
             const spans = elements(doc, "span");
             assert.ok(spans.some((el) => el.properties.dataLine === "1"));
-            assert.ok(spans.some((el) => el.properties.style?.includes("--shiki-token-constant")));
+            assert.ok(spans.some(({ properties: { style } }) =>
+                typeof style === "string" && style.includes("--shiki-token-constant")));
             for (const el of elements(doc)) {
-                assert.doesNotMatch(el.properties.src ?? el.properties.href ?? "", /highlight\.js|highlightjs-line-numbers/);
+                assert.doesNotMatch(String(el.properties.src ?? el.properties.href ?? ""), /highlight\.js|highlightjs-line-numbers/);
             }
         }
     });
@@ -281,15 +278,16 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
             assert.ok(!hasId(doc, "find-bar"));
         }
         assert.ok(hasId(page("ja/blog"), "blog-search"));
-        const index = JSON.parse(read("ja/blog/search.json"));
+        const index = searchIndexSchema.parse(JSON.parse(read("ja/blog/search.json")));
         assert.equal(index.length, 7);
         assert.ok(index[0].text.includes("検索用の本文"));
-        assert.equal(JSON.parse(read("en/blog/search.json")).length, 1);
+        assert.equal(searchIndexSchema.parse(JSON.parse(read("en/blog/search.json"))).length, 1);
     });
 
     await t.test("公開年ごとに全記事を表示し、月別ページやページ送りを生成しない", () => {
         const blog = page("ja/blog");
-        const years = elements(blog, "h2").filter((el) => el.properties.id?.startsWith("year-"));
+        const years = elements(blog, "h2").filter(({ properties: { id } }) =>
+            typeof id === "string" && id.startsWith("year-"));
         assert.deepEqual(years.map((el) => el.properties.id), ["year-2025", "year-2024"]);
         assert.equal(elements(blog, "article").length, 7);
         assert.ok(hasLink(blog, "/ja/blog/sample/"));
@@ -316,9 +314,7 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
     });
 
     await t.test("公開分だけを再生成すると限定公開記事と未設定の YouTube が残らない", () => {
-        setYoutube("");
-        const publicOnly = astro("build");
-        assert.equal(publicOnly.status, 0, publicOnly.stderr);
+        build();
         assert.doesNotMatch(read("index.html"), /youtube\.com/);
         assert.ok(!existsSync(path.join(dist, "ja/private")));
     });

@@ -1,18 +1,21 @@
 import { readFile } from "node:fs/promises";
 import { posix } from "node:path";
 import fg from "fast-glob";
-import { parse } from "parse5";
+import { fromHtml } from "hast-util-from-html";
+import { elements } from "../src/lib/html.ts";
 import { siteUrl } from "../src/lib/site.ts";
 import { listArticles } from "../src/lib/content/articles.ts";
+import { searchIndexSchema } from "../src/lib/content/schema.ts";
+import { validateData } from "../src/lib/validateData.ts";
 
 const files = new Set(await fg("**/*", { cwd: "dist" }));
 if (!files.has("index.html")) throw new Error("先にサイトをビルドしてください。");
 
-const errors = new Set();
+const errors = new Set<string>();
 const expectedArticles = new Set((await listArticles("blog")).map(({ url }) => url.slice(1) + "index.html"));
 let pages = 0;
 
-function checkLink(file, value) {
+function checkLink(file: string, value: string) {
     const url = new URL(value, new URL("/" + file, siteUrl));
     if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
         errors.add(`${file} に開発環境へのリンクがあります。`);
@@ -26,35 +29,43 @@ function checkLink(file, value) {
     }
 }
 
-function visit(node, file, ids, anchors) {
-    const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
-    if (attrs.id) ids.add(attrs.id);
-    if (attrs.href?.startsWith("#") && attrs.href !== "#") {
-        anchors.add(decodeURIComponent(attrs.href.slice(1)));
-    } else if (attrs.href) checkLink(file, attrs.href);
-    if (attrs["data-index"]) checkLink(file, attrs["data-index"]);
-    if (attrs.src) checkLink(file, attrs.src);
-    if (["og:image", "twitter:image"].includes(attrs.property)) checkLink(file, attrs.content);
-    for (const child of node.childNodes ?? []) visit(child, file, ids, anchors);
+function checkHtml(file: string, html: string) {
+    const ids = new Set<string>();
+    const anchors = new Set<string>();
+    for (const { properties } of elements(fromHtml(html))) {
+        const { id, dataIndex, src, property, content } = properties;
+        if (typeof id === "string") ids.add(id);
+        for (const href of [properties.href, properties.xLinkHref]) {
+            if (typeof href !== "string" || href === "#") continue;
+            if (href.startsWith("#")) anchors.add(decodeURIComponent(href.slice(1)));
+            else checkLink(file, href);
+        }
+        if (typeof dataIndex === "string") checkLink(file, dataIndex);
+        if (typeof src === "string") checkLink(file, src);
+        if (property === "og:image" || property === "twitter:image") {
+            if (typeof content === "string" && content) checkLink(file, content);
+            else errors.add(`${file} に ${property} の URL がありません。`);
+        }
+    }
+    if (ids.has("article-body")) expectedArticles.delete(file);
+    for (const anchor of anchors) {
+        if (!ids.has(anchor)) errors.add(`${file} に #${anchor} がありません。`);
+    }
 }
 
 for (const file of files) {
-    if (!/\.(html|xml)$/.test(file) && !file.endsWith("/search.json")) continue;
+    const searchIndex = posix.basename(file) === "search.json";
+    if (!/\.(html|xml)$/.test(file) && !searchIndex) continue;
     const text = await readFile("dist/" + file, "utf8");
     if (!file.includes("/private/") && /\/private\/[a-f0-9]{20}/.test(text)) {
         errors.add(`${file} に限定公開 URL が含まれています。`);
     }
     if (file.endsWith(".html")) {
         pages++;
-        const ids = new Set();
-        const anchors = new Set();
-        visit(parse(text), file, ids, anchors);
-        if (ids.has("article-body")) expectedArticles.delete(file);
-        for (const anchor of anchors) {
-            if (!ids.has(anchor)) errors.add(`${file} に #${anchor} がありません。`);
-        }
-    } else if (file.endsWith("/search.json")) {
-        for (const entry of JSON.parse(text)) checkLink(file, entry.url);
+        checkHtml(file, text);
+    } else if (searchIndex) {
+        const entries = validateData(file, searchIndexSchema, JSON.parse(text));
+        for (const entry of entries) checkLink(file, entry.url);
     }
 }
 

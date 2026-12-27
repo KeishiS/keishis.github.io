@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export function GET({ site, props }: APIContext<Props>) {
-    if (!site) throw new Error("RSS requires site in astro.config.mjs");
+    if (!site) throw new Error("RSS requires site in astro.config.ts");
     const { lang, posts } = props;
     const t = useTranslations(lang);
 

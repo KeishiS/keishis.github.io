@@ -62,7 +62,7 @@ YouTube のチャンネルの URL は `profile.social.youtube` に入力しま�
 式はビルド時に KaTeX で組版します。資格名の英語表記は `title_en` で指定できます。
 
 ホームにも載せる業績や制作物には `"featured": true` を付けます。
-ホームの xref:docs/WRITING.adoc#ホームの代表記事[代表記事] は原稿ごとに選べます。
+ホームの xref:docs/WRITING.adoc#ホームのピックアップ記事[ピックアップ記事] は原稿ごとに選べます。
 
 == 機能と変更の記録
 
@@ -94,13 +94,31 @@ pnpm run verify
 文書ではリポジトリ内のリンク先のファイルが存在することも確認します。
 書式を自動で整えるには `pnpm format:adoc` を実行します。
 
-`pnpm run verify` は型検査とテストを実行し、公開分をビルドしてリンク、共有画像、検索データを検査します。
+`pnpm run verify` は型検査とテストを実行し、公開分をビルドして
+link:scripts/check-dist.ts[リンク、共有画像、検索データを検査] します。
 生成したサイトは `pnpm preview` で確認できます。ビルドだけをやり直す場合は `pnpm build` を使います。
 
 [#ローカルでのテスト]
 == ローカルでのテスト
 
-通常の環境では `pnpm test:watch` でビルドを伴わないテストを監視できます。
+`pnpm test` は Node.js 標準の `node:test` で単体テストと結合テストを実行します。
+`pnpm test:watch` では単体テストだけを監視し、編集時にサイト全体のビルドを省きます。
+Node.js は TypeScript の型を取り除いて実行します。型の誤りは `pnpm check` で確認します。
+
+[%header,cols="2,3"]
+|===
+| テストの置き場所 | 検証対象
+
+| `tests/unit/*.test.ts`
+| 記事の変換、入力値の検証、検索、業績の並べ替えなどの個別の処理
+
+| `tests/integration/*.test.ts`
+| テスト用の原稿から生成したサイトの表示内容、公開範囲、添付ファイル、配信前の検査
+
+| `tests/browser/*.spec.ts`
+| Playwright によるブラウザー操作、アクセシビリティ、画面表示
+|===
+
 ブラウザーで操作や見た目を確認するには、リポジトリのルートで次を実行します。
 
 [source,sh]

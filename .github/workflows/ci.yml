@@ -37,7 +37,7 @@ jobs:
                   PRIVATE_PAGE_SALT: ${{ secrets.PRIVATE_PAGE_SALT }}
               run: |
                   # アップロード処理もファイル名を出力するため、ジョブ全体で URL の識別子を隠す。
-                  node scripts/print-private-urls.mjs --mask
+                  node scripts/print-private-urls.ts --mask
                   # 原稿断片を含む可能性のある診断は公開ログに出さない。
                   if ! (adocweave format --check src/data/private &&
                         adocweave check --fail-on warning src/data/private &&

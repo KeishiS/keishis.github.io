@@ -1,7 +1,7 @@
 import type { APIContext, InferGetStaticPropsType } from "astro";
 import { useTranslations } from "@/i18n/utils";
 import { loadBlogByLocale } from "@/lib/blog";
-import type { SearchEntry } from "@/lib/search";
+import type { SearchEntry } from "@/lib/content/schema";
 import { postPath } from "@/lib/site";
 
 export async function getStaticPaths() {

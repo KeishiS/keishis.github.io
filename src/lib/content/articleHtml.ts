@@ -2,13 +2,9 @@ import type { Element, Root, RootContent } from "hast";
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 import { useTranslations, type Locale } from "../../i18n/utils.ts";
+import { hasClass } from "../html.ts";
 import { renderMath } from "../math.ts";
 import { renderCodeBlock } from "./codeBlocks.ts";
-
-function hasClass(node: Element, name: string) {
-    const classes = node.properties.className;
-    return Array.isArray(classes) && classes.includes(name);
-}
 
 // AdocWeave が和文の直後のリンクから取り除く空白を、表示名が英字で始まるときだけ補う。
 function restoreLinkSpace(link: Element, previous: RootContent | undefined) {

@@ -1,10 +1,4 @@
-export interface SearchEntry {
-    url: string;
-    title: string;
-    description: string;
-    keywords: string;
-    text: string;
-}
+import type { SearchEntry } from "./content/schema.ts";
 
 const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
 

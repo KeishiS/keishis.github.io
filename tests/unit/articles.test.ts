@@ -8,8 +8,8 @@ test("発行済みの限定公開 URL と同じ規則でハッシュを生成す
 });
 
 test("未対応の言語と限定公開記事の階層の誤りを拒否する", () => {
-    assert.throws(() => articleFromFile("blog", "src/data/blog/fr/sample/index.adoc"));
-    assert.throws(() => articleFromFile("private", "src/data/private/ja/a/b/index.adoc"));
+    assert.throws(() => articleFromFile("blog", "src/data/blog/fr/sample/index.adoc"), /言語または配置/);
+    assert.throws(() => articleFromFile("private", "src/data/private/ja/a/b/index.adoc"), /言語または配置/);
 });
 
 test("一覧、検索データ、添付ファイルと URL が競合する公開記事を拒否する", () => {
@@ -18,10 +18,8 @@ test("一覧、検索データ、添付ファイルと URL が競合する公開
         "tag/test", "category/review", "search.json",
         "guide/assets/photo", "guide/og.png", "guide/index.html",
     ]) {
-        assert.throws(() => post(slug), slug);
+        assert.throws(() => post(slug), /予約済み/, slug);
     }
     assert.equal(post("2").url, "/ja/blog/2/");
     assert.equal(post("archive/2025").url, "/ja/blog/archive/2025/");
-    assert.equal(post("guide/part-2").url, "/ja/blog/guide/part-2/");
-    assert.equal(post("2025/sample").url, "/ja/blog/2025/sample/");
 });

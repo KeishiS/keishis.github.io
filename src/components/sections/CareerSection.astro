@@ -13,8 +13,8 @@ interface Props {
 const { lang, profile } = Astro.props;
 const t = useTranslations(lang);
 const groups = [
-    { title: t("career.education"), items: profile.educations },
     { title: t("career.experience"), items: profile.experiences },
+    { title: t("career.education"), items: profile.educations },
 ];
 ---
 

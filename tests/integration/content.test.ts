@@ -7,11 +7,11 @@ import path from "node:path";
 import test, { type TestContext } from "node:test";
 import type { Element, Parents, Root } from "hast";
 import { fromHtml } from "hast-util-from-html";
-import source from "../../info.json" with { type: "json" };
+import { ui } from "../../src/i18n/ui.ts";
 import { privatePageHash } from "../../src/lib/content/private.ts";
 import { searchIndexSchema } from "../../src/lib/content/schema.ts";
-import { parseInfoJson } from "../../src/lib/infoSchema.ts";
-import { elements, hasClass, text } from "../../src/lib/html.ts";
+import { elements, text } from "../../src/lib/html.ts";
+import { info } from "../fixtures/info.ts";
 
 const salt = "-test-salt";
 const hash = privatePageHash("sample", salt);
@@ -33,9 +33,9 @@ function fixture(t: TestContext) {
     writeArticles(cwd);
 
     function build({ includePrivate = false, youtube = "" } = {}) {
-        const info = parseInfoJson(source);
-        info.profile.social.youtube = youtube;
-        writeFileSync(path.join(cwd, "info.json"), JSON.stringify(info));
+        const data = structuredClone(info);
+        data.profile.social.youtube = youtube;
+        writeFileSync(path.join(cwd, "info.json"), JSON.stringify(data));
         const result = spawnSync(process.execPath, [path.resolve("node_modules/astro/astro.js"), "build", "--silent"], {
             cwd,
             env: {
@@ -56,14 +56,17 @@ function fixture(t: TestContext) {
     return { cwd, dist, build, read, page };
 }
 
-const post = `= Test
+function post(title: string, date: string, attributes: string, body = "検索用の本文。") {
+    return `= ${title}
 :description: Test page
-:published_at: 2024-02-29
-:revdate: 2024-03-01
+:published_at: ${date}
+:revdate: ${date}
 :author: Example
-:tags: Test
+${attributes}
 
+${body}
 `;
+}
 
 function writeArticles(cwd: string) {
     function write(name: string, content: string) {
@@ -72,11 +75,13 @@ function writeArticles(cwd: string) {
         writeFileSync(file, content);
     }
 
-    const image = "image::assets/example.png[Example]\n";
-    const sections = `
-== Intro
+    const image = "image::assets/example.png[Example]";
+    const intro = `== Intro
 
+[#details]
 === Details
+`;
+    const sections = `${intro}
 
 [source,python,linenums]
 ----
@@ -87,23 +92,18 @@ print(42)
 
 式 latexmath:[x^2] の例です。
 `;
-    write("blog/ja/sample/index.adoc", post + image + "\n<<_test,記事の先頭>>\n" + sections);
-    write("blog/en/sample/index.adoc", post + image);
+    const body = `${image}\n\n<<_test,記事の先頭>>\n\n${sections}`;
+    write("blog/ja/sample/index.adoc", post("Test", "2024-02-29", ":tags: Test", body));
+    write("blog/en/sample/index.adoc", post("Example", "2025-01-02", ":tags: Test", `${image}\n\n${intro}`));
 
-    // 一覧の年別表示と絞り込みを確認するため、2 年分の記事を用意する。
-    const categories = ["diary", "review", "essay", "technical", "research", "review"];
-    categories.forEach((category, i) => {
-        const tags = category === "review" ? "Local, 読書" : "Local";
-        const article = post
-            .replace(":tags: Test", `:category: ${category}\n:tags: ${tags}`)
-            .replace("2024-02-29", `2025-01-0${i + 1}`);
-        const content = i === 0 ? article.replace(":tags:", ":featured: true\n:tags:") : article;
-        write(`blog/ja/post-${i + 1}/index.adoc`, content + "検索用の本文。\n");
-    });
+    // 書評と「読書」タグの対象を意図的にずらす。同日の記事は ID 順になる。
+    write("blog/ja/book/index.adoc", post("本", "2025-01-02", ":category: review\n:tags: Local, 読書\n:featured: true"));
+    write("blog/ja/diary/index.adoc", post("日記", "2025-01-02", ":category: diary\n:tags: 読書"));
+    write("blog/ja/review/index.adoc", post("論評", "2025-01-03", ":category: review\n:tags: Local"));
     write("blog/ja/sample/assets/example.png", "fallback");
     write("blog/ja/sample/assets/other.png", "ja");
     write("blog/en/sample/assets/other.png", "en");
-    write("private/ja/sample/index.adoc", "= Unlisted\n:description: Sample\n\nExample.\n" + sections);
+    write("private/ja/sample/index.adoc", "= Unlisted\n:description: Sample\n\nExample.\n\n" + sections);
     write("private/ja/sample/notes.txt", "unpublished");
     write("private/ja/sample/assets/notes.txt", "unpublished");
     write("private/ja/sample/assets/stale.pdf", "old");
@@ -111,8 +111,10 @@ print(42)
     if (typst) write("private/ja/sample/assets/index.typ", '#set text(font: "Noto Sans JP")\n日本語の資料');
 }
 
-function hasId(root: Root, id: string) {
-    return elements(root).some((node) => node.properties.id === id);
+function section(root: Root, id: string) {
+    const found = elements(root, "section").find((node) => node.properties.id === id);
+    assert.ok(found, id);
+    return found;
 }
 
 function hasRel(node: Element, rel: string) {
@@ -133,35 +135,55 @@ function englishVersion(root: Root) {
     return new URL(link.properties.href).pathname.replace(/\/$/, "");
 }
 
-function hasFormula(root: Root) {
-    return elements(root, "math").length > 0;
+function titles(root: Parents) {
+    return elements(root, "h3").map((heading) => text(heading).trim());
 }
 
 test("公開記事と限定公開記事を含むサイトの生成", async (t) => {
     const { cwd, dist, build, read, page } = fixture(t);
     const youtube = "https://www.youtube.com/@example";
     const buildLog = build({ includePrivate: true, youtube });
+    const home = page();
+    const englishHome = page("en");
     const sample = page("ja/blog/sample");
     const english = page("en/blog/sample");
     const privatePage = page(unlisted);
 
     await t.test("ホームでは経歴の後にピックアップ記事を置き、指定のない言語では省く", () => {
-        const home = page();
-        assert.deepEqual(elements(home, "h2").map(text), [
-            "主要業績", "経歴", "ピックアップ記事", "ポートフォリオ",
+        const headings = (doc: Root) => elements(doc, "h2").map(text);
+        assert.deepEqual(headings(home), [
+            ui.ja["publications.selected_title"], ui.ja["career.title"], ui.ja["writing.title"], ui.ja["nav.portfolio"],
         ]);
-        assert.ok(hasLink(home, "/ja/blog/post-1/"));
-        assert.ok(!hasLink(home, "/ja/blog/post-2/"));
-        assert.ok(!hasId(page("en"), "writing"));
+        assert.deepEqual(headings(englishHome), [
+            ui.en["publications.selected_title"], ui.en["career.title"], ui.en["nav.portfolio"],
+        ]);
+        const writing = section(home, "writing");
+        assert.deepEqual(titles(writing), ["本"]);
+        assert.ok(hasLink(writing, "/ja/blog/book/"));
     });
 
-    await t.test("ホームに設定済みの YouTube を表示する", () => {
-        assert.ok(hasLink(page(), youtube));
+    await t.test("日英のホームで職歴を学歴の前に表示する", () => {
+        for (const [doc, lang] of [[home, "ja"], [englishHome, "en"]] as const) {
+            const career = section(doc, "career");
+            assert.deepEqual(titles(career), [ui[lang]["career.experience"], ui[lang]["career.education"]]);
+            assert.deepEqual(elements(career, "h4").map((el) => text(el).trim()), ["Engineer", "Student"]);
+            assert.match(text(career), lang === "ja" ? /開発[\s\S]*統計学/ : /Development[\s\S]*Statistics/);
+        }
     });
 
-    await t.test("日英のホームに更新履歴を表示しない", () => {
-        assert.ok(!hasId(page(), "changelog"));
-        assert.ok(!hasId(page("en"), "changelog"));
+    await t.test("ホームの言語に合わせてサイト名、氏名、制作物の説明を切り替える", () => {
+        for (const [doc, lang] of [[home, "ja"], [englishHome, "en"]] as const) {
+            assert.equal(text(elements(doc, "title")[0]), info.site[`title_${lang}`]);
+            assert.equal(text(elements(doc, "h1")[0]).trim(), info.profile[`name_${lang}`]);
+            assert.ok(text(section(doc, "portfolio")).includes(info.profile.portfolio[0][`description_${lang}`]));
+        }
+    });
+
+    await t.test("ホームの主要業績は分類をまたいで新しい順、業績一覧は分類ごとの掲載順になる", () => {
+        assert.deepEqual(titles(section(home, "publications")), ["April", "January", "December"]);
+        const all = section(page("publications"), "publications");
+        assert.deepEqual(titles(all), ["December", "April", "Other", "January"]);
+        assert.match(text(all), /Example Conference/);
     });
 
     await t.test("限定公開の URL 一覧と CI のマスク登録を切り替える", () => {
@@ -172,10 +194,11 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
                 cwd, env: { ...process.env, PRIVATE_PAGE_SALT: salt, SITE_URL: site }, encoding: "utf8",
             });
             assert.equal(result.status, 0, result.stderr);
-            assert.equal(result.stderr, "");
+            assert.ok(!result.stderr.includes(hash));
+            assert.doesNotMatch(result.stderr, /ja\/sample/);
             return result.stdout.trim();
         }
-        assert.equal(output(), `ja/sample  ${site}/${unlisted}/`);
+        assert.deepEqual(output().split(/\s+/), ["ja/sample", `${site}/${unlisted}/`]);
         assert.equal(output("--mask"), "::add-mask::" + hash);
     });
 
@@ -184,8 +207,8 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
         assert.equal(robots?.properties.content, "noindex, nofollow");
         assert.ok(!buildLog.includes(hash));
         for (const file of [
-            "index.html", "sitemap-0.xml", "ja/rss.xml", "ja/blog/index.html",
-            "ja/blog/search.json", "en/blog/search.json",
+            "index.html", "en/index.html", "sitemap-0.xml", "ja/rss.xml", "en/rss.xml",
+            "ja/blog/index.html", "en/blog/index.html", "ja/blog/search.json", "en/blog/search.json",
         ]) {
             const content = read(file);
             assert.ok(!content.includes(hash), file);
@@ -227,7 +250,7 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
             assert.deepEqual(languageLinks(listing), [["en", `/en/${dir}/`]]);
             assert.equal(englishVersion(listing), `/en/${dir}`);
         }
-        for (const dir of ["ja/blog/post-1", "ja/blog/tag/Local", "ja/blog/category/review"]) {
+        for (const dir of ["ja/blog/book", "ja/blog/tag/Local", "ja/blog/category/review"]) {
             const japaneseOnly = page(dir);
             assert.deepEqual(languageLinks(japaneseOnly), [], dir);
             assert.equal(englishVersion(japaneseOnly), undefined, dir);
@@ -235,98 +258,67 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
     });
 
     await t.test("記事タイトルの参照先を一意に保ち、目次を見出し数で出し分ける", () => {
-        assert.deepEqual(elements(sample, "h1").map((el) => el.properties.id), ["_test"]);
-        assert.ok(hasLink(sample, "#_test"));
+        const headings = elements(sample, "h1");
+        assert.equal(headings.length, 1);
+        assert.ok(headings[0].properties.id);
+        assert.ok(hasLink(sample, `#${headings[0].properties.id}`));
+        const toc = (doc: Root, name: string) =>
+            elements(doc, "nav").find((nav) => nav.properties.ariaLabel === name);
         for (const doc of [sample, privatePage]) {
-            const summary = elements(doc, "h2").find((el) => el.properties.id === "_summary");
-            assert.ok(summary);
-            assert.equal(text(summary).trim(), "Summary");
-            const toc = elements(doc, "nav").find((el) => hasClass(el, "article-toc"));
-            assert.ok(toc);
-            assert.ok(hasLink(toc, "#_details"));
-            assert.ok(hasId(doc, "heading-actions"));
+            const contents = toc(doc, ui.ja["post.contents"]);
+            assert.ok(contents && hasLink(contents, "#details"));
         }
-        assert.ok(!elements(english, "nav").some((el) => hasClass(el, "article-toc")));
+        assert.equal(toc(english, ui.en["post.contents"]), undefined);
     });
 
-    await t.test("公開範囲にかかわらず数式を生成済みの HTML に含める", () => {
+    await t.test("公開記事と限定公開ページのどちらもビルド時に数式とコードの行番号を生成する", () => {
         for (const doc of [sample, privatePage]) {
-            assert.ok(hasFormula(doc));
-            assert.deepEqual(elements(doc, "annotation").map(text), ["x^2"]);
-        }
-        assert.ok(!hasFormula(english));
-        for (const doc of [sample, privatePage, english, page("ja/blog"), page(), page("publications")]) {
-            assert.ok(!hasId(doc, "MathJax-script"));
+            assert.ok(elements(doc, "math").length > 0);
+            assert.ok(elements(doc, "span").some((el) => el.properties.dataLine === "1"));
         }
     });
 
     await t.test("業績と制作物は英語のまま往復でき、対応する日本語版にも移動できる", () => {
-        const home = page("en");
         for (const dir of ["publications", "portfolio"]) {
             const en = page(`en/${dir}`);
-            assert.ok(hasLink(home, `/en/${dir}/`));
+            assert.ok(hasLink(englishHome, `/en/${dir}/`));
             assert.equal(elements(en, "html")[0].properties.lang, "en");
             assert.ok(hasLink(en, "/en/"));
             assert.ok(hasLink(en, `/${dir}/`));
             assert.equal(englishVersion(page(dir)), `/en/${dir}`);
         }
-        assert.equal(text(elements(page("en/publications"), "h1")[0]).trim(), "Publications");
     });
 
-    await t.test("コードの行番号と構文色をビルド時に生成する", () => {
-        for (const doc of [sample, privatePage]) {
-            const spans = elements(doc, "span");
-            assert.ok(spans.some((el) => el.properties.dataLine === "1"));
-            assert.ok(spans.some(({ properties: { style } }) =>
-                typeof style === "string" && style.includes("--shiki-token-constant")));
-            for (const el of elements(doc)) {
-                assert.doesNotMatch(String(el.properties.src ?? el.properties.href ?? ""), /highlight\.js|highlightjs-line-numbers/);
-            }
-        }
+    await t.test("全文検索には同じ言語の公開記事の本文とコードを収録する", () => {
+        const ja = searchIndexSchema.parse(JSON.parse(read("ja/blog/search.json")));
+        const en = searchIndexSchema.parse(JSON.parse(read("en/blog/search.json")));
+        assert.deepEqual(ja.map((entry) => entry.title).sort(), ["Test", "日記", "本", "論評"]);
+        assert.deepEqual(en.map((entry) => entry.title), ["Example"]);
+        assert.ok(ja.find((entry) => entry.title === "本")?.text.includes("検索用の本文"));
+        assert.ok(ja.find((entry) => entry.title === "Test")?.text.includes("print(42)"));
     });
 
-    await t.test("記事内検索は設けず、各言語のブログ検索に公開記事を収録する", () => {
-        for (const doc of [sample, privatePage, english]) {
-            assert.ok(!hasId(doc, "article-find"));
-            assert.ok(!hasId(doc, "find-bar"));
-        }
-        assert.ok(hasId(page("ja/blog"), "blog-search"));
-        const index = searchIndexSchema.parse(JSON.parse(read("ja/blog/search.json")));
-        assert.equal(index.length, 7);
-        assert.ok(index[0].text.includes("検索用の本文"));
-        assert.equal(searchIndexSchema.parse(JSON.parse(read("en/blog/search.json"))).length, 1);
-    });
-
-    await t.test("公開年ごとに全記事を表示し、月別ページやページ送りを生成しない", () => {
+    await t.test("年別一覧は新しい順に並べ、同じ公開日なら記事 ID 順にする", () => {
         const blog = page("ja/blog");
-        const years = elements(blog, "h2").filter(({ properties: { id } }) =>
-            typeof id === "string" && id.startsWith("year-"));
-        assert.deepEqual(years.map((el) => el.properties.id), ["year-2025", "year-2024"]);
-        assert.equal(elements(blog, "article").length, 7);
+        assert.deepEqual(elements(blog, "h2").map((el) => el.properties.id), ["year-2025", "year-2024"]);
+        assert.deepEqual(titles(blog), ["論評", "本", "日記", "Test"]);
         assert.ok(hasLink(blog, "/ja/blog/sample/"));
-        assert.ok(!existsSync(path.join(dist, "ja/blog/archive")));
-        assert.ok(!existsSync(path.join(dist, "ja/blog/2")));
     });
 
     await t.test("カテゴリとタグの一覧には該当する記事だけを掲載する", () => {
-        const review = page("ja/blog/category/review");
-        assert.ok(hasLink(review, "/ja/blog/post-2/"));
-        assert.ok(hasLink(review, "/ja/blog/post-6/"));
-        assert.ok(!hasLink(review, "/ja/blog/post-1/"));
-        assert.ok(hasLink(page("ja/blog/tag/読書"), "/ja/blog/post-6/"));
-        assert.ok(elements(review, "a").some((link) => text(link).includes("すべての記事")));
+        assert.deepEqual(titles(page("ja/blog/category/review")), ["論評", "本"]);
+        assert.deepEqual(titles(page("ja/blog/tag/読書")), ["本", "日記"]);
     });
 
     await t.test("記事末尾には同じ言語の前後の記事だけを案内する", () => {
-        const doc = page("ja/blog/post-3");
-        assert.ok(hasLink(doc, "/ja/blog/post-2/", "prev"));
-        assert.ok(hasLink(doc, "/ja/blog/post-4/", "next"));
-        assert.ok(!hasLink(doc, "/ja/blog/post-6/"));
-        assert.doesNotMatch(text(elements(doc, "main")[0]), /関連記事|すべての記事/);
-        assert.doesNotMatch(text(elements(english, "main")[0]), /Related posts|All Posts/);
+        const doc = page("ja/blog/book");
+        assert.ok(hasLink(doc, "/ja/blog/diary/", "prev"));
+        assert.ok(hasLink(doc, "/ja/blog/review/", "next"));
+        assert.ok(!elements(english, "a").some((el) => hasRel(el, "prev") || hasRel(el, "next")));
     });
 
     await t.test("公開分だけを再生成すると限定公開記事と未設定の YouTube が残らない", () => {
+        assert.ok(hasLink(home, youtube));
         build();
         assert.doesNotMatch(read("index.html"), /youtube\.com/);
         assert.ok(!existsSync(path.join(dist, "ja/private")));

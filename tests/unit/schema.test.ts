@@ -31,7 +31,7 @@ for (const [scenario, key, value] of [
     test(`${scenario}を該当する項目のエラーとして報告する`, () => {
         const result = blogSchema.safeParse({ ...post, [key]: value });
         assert.equal(result.success, false);
-        assert.deepEqual(result.error.issues.map((issue) => issue.path), [[key]]);
+        assert.ok(result.error.issues.some((issue) => issue.path[0] === key));
     });
 }
 

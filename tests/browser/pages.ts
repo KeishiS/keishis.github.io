@@ -1,11 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 
+// 横に長いコード、拡大できるローカル画像、短い最終節のある記事を選ぶ。
+export const technicalArticle = "/ja/blog/rust-with-julia-and-python/";
+
 export const pages = [
     ["ホーム", "/"],
     ["記事一覧", "/ja/blog/"],
     ["基本記法", "/ja/blog/test-syntax/"],
     ["数式と定理", "/ja/blog/test-math-theorem/"],
-    ["技術記事", "/ja/blog/rust-with-julia-and-python/"],
+    ["技術記事", technicalArticle],
     ["研究業績", "/publications/"],
     ["制作物", "/portfolio/"],
 ] as const;

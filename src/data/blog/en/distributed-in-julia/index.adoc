@@ -1,7 +1,6 @@
 = Tutorial on Distributed Computing in Julia
 :author: KeishiS
 :description: Tips on distributed processing using Distributed.jl
-:featured: true
 :tags: Julialang
 :published_at: 2024-08-10
 :revdate: 2025-08-10

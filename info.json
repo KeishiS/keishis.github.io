@@ -191,8 +191,8 @@
     "profile": {
         "name_ja": "三戸圭史",
         "name_en": "Keishi Sando",
-        "bio_ja": "機械学習の数理を研究し、ソフトウェアを開発しています。\n研究や開発で考えたこと、読んだ本について綴ります。",
-        "bio_en": "I study the mathematics of machine learning and build software. I write about my research, the tools I develop, and the books I read.",
+        "bio_ja": "機械学習の研究と、それらをシステムへ\n組み込むためのエンジニアリングに関心があります。",
+        "bio_en": "I am interested in machine learning research and the engineering required to integrate it into systems.",
         "focus_ja": "グラフデータ解析、最適輸送",
         "focus_en": "Graph Data Analysis, Optimal Transport",
         "base_ja": "東京",

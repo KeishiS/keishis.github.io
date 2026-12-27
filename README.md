@@ -20,6 +20,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+開発中はヘッダーの A・B・C で[配色を比較](docs/STYLING.md#配色の比較)できます。
+月と太陽のボタンで、各案のライトモードとダークモードを切り替えます。
+
 ## 内容の更新
 
 | 更新する内容 | 編集先 |
@@ -33,6 +36,10 @@ pnpm dev
 業績の発表年月は `"issued": { "date-parts": [[2026, 4]] }` のように
 年と月（1〜12）で指定します。
 ホームにも載せる業績や制作物には `"featured": true` を付けます。
+ホームの[代表記事](docs/WRITING.md#ホームの代表記事)は原稿ごとに選べます。
+
+YouTube は `info.json` の `profile.social.youtube` にチャンネルの URL を
+入力します。空欄の間は、自己紹介にもフッターにもリンクを表示しません。
 
 更新履歴はファイルの先頭に `[[versions]]` を追加し、
 `version`、`date`（例 `"2026-04-01"`）、`summary` を記入します。

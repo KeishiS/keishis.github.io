@@ -4,14 +4,30 @@
 引用の色を変える場合は[引用の変更例](#引用の変更例)、本文を狭くする場合は
 [日本語の行幅の変更例](#日本語の行幅の変更例)から試せます。
 
+## 配色の比較
+
+`pnpm dev` と `pnpm dev:private` でのみ、ヘッダーに配色の切り替えボタンが現れます。
+選んだ案はブラウザーに保存され、ページを移動しても維持されます。明暗は独立して切り替えられます。
+
+| ボタン | 配色 | ライトモードの背景 | リンク |
+|---|---|---|---|
+| A | 生成りと青緑 | `#FAF8F3` | `#216257` |
+| B | 白藍と紺 | `#F3F6FA` | `#305B97` |
+| C | 砂色と赤茶 | `#FBF2E9` | `#97482C` |
+
+比較中の公開用ビルドと `pnpm preview` では A を使います。
+A は [global.css](../src/styles/global.css)、B と C は
+[preview.css](../src/styles/preview.css) に定義しています。
+切り替えボタンは [PaletteSwitcher.astro](../src/components/PaletteSwitcher.astro) にあります。
+
 ## 変更箇所の早見表
 
 | 変更したいもの | 編集先 | 探す箇所 |
 |---|---|---|
 | サイト全体の配色・書体・余白 | [global.css](../src/styles/global.css) | `@theme`、`:root`、`.dark` |
-| 共通のカード・ボタン・セクション | [global.css](../src/styles/global.css) | `.card`、`.btn`、`.section-shell` |
+| 共通の表示幅・セクションと見出し | [global.css](../src/styles/global.css) | `.page-width`、`.section-shell`、`.section-header` |
 | ホームの氏名・自己紹介 | [HeroSection.astro](../src/components/sections/HeroSection.astro) | `.hero-title`、`.hero-lead` |
-| ブログ一覧の列数・記事カード | [BlogListing.astro](../src/components/blog/BlogListing.astro)、[PostCard.astro](../src/components/patterns/PostCard.astro) | `grid-cols-`、`<article>` の `class` |
+| ブログ一覧の配置・記事の余白 | [BlogListing.astro](../src/components/blog/BlogListing.astro)、[PostCard.astro](../src/components/patterns/PostCard.astro) | `.post-listing`、`<article>` の `class` |
 | 記事タイトル・本文と目次の配置 | [ArticleLayout.astro](../src/layouts/ArticleLayout.astro) | `<h1>`、`.article-grid`、`max-w-4xl` |
 | 目次の追従・現在の節の強調 | [ArticleToc.astro](../src/components/blog/ArticleToc.astro) | `.article-toc`、`a[aria-current]` |
 | 記事の文字サイズ・行幅・行間 | [asciidoc.css](../src/styles/asciidoc.css) | `--article-size`、`--article-measure`、`line-height` |
@@ -21,10 +37,10 @@
 ## Tailwind CSS と通常の CSS の使い分け
 
 **部品の余白や配置**は、まず `.astro` の `class` を確認します。
-例えば記事カードだけの内側の余白を変えるには、`PostCard.astro` の `p-5` を
-`p-4 md:p-6` に置き換えます。狭い画面では余白が小さくなり、幅 48rem 以上では広がります。
+例えば記事一覧の上下の余白は `PostCard.astro` の `py-8 md:py-10` で指定します。
+幅 48rem 以上で余白をさらに広げるには `md:py-10` を `md:py-12` に替えます。
 部品固有の複雑な指定は、同じファイルの `<style>` にまとめます。
-複数の部品で使う `.card` のようなクラスは、`global.css` に置きます。
+複数の部品で使う `.section-shell` のようなクラスは、`global.css` に置きます。
 
 **記事の本文**は AdocWeave が原稿から HTML に変換し、Astro が `set:html` で挿入します。
 部品の `<style>` は通常、その部品に直接書いた要素にだけ適用されます。
@@ -86,7 +102,7 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 
 引用の背景と左線は `.quote`、文章の書体は `blockquote`、出典は `.attribution` で調整します。
 引用と詩の両方を変えるには `asciidoc.css` の `.prose :is(.quote, .verse)` を編集します。
-引用だけを緑系に変える場合は、その規則の後に次を追加します。
+引用だけに各配色のアクセント色を使う場合は、その規則の後に次を追加します。
 
 ```css
 .prose .quote {

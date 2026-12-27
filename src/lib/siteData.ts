@@ -44,6 +44,7 @@ export function loadProfile(locale: Locale = "ja") {
         focus: profile[`focus_${locale}`],
         base: profile[`base_${locale}`],
         email: profile.email,
+        social: profile.social,
         educations: profile.education.map(affiliation),
         experiences: profile.experience.map(affiliation),
         certifications: profile.certification,

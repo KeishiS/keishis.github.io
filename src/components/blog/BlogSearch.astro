@@ -13,24 +13,34 @@ const t = useTranslations(lang);
 <search
     hidden
     id="blog-search"
-    class="mb-8 text-start print:hidden"
+    class="mb-6 text-start lg:mb-9 print:hidden"
     data-index={blogPath(lang) + "search.json"}
     data-loading={t("search.loading")}
     data-error={t("search.error")}
     data-empty={t("search.empty")}
     data-count={t("search.count")}
 >
-    <label class="mb-2 block text-sm font-semibold text-fg" for="blog-query">
+    <label class="mb-2 block font-display font-semibold" for="blog-query">
         {t("search.blog")}
     </label>
-    <input
-        id="blog-query"
-        type="search"
-        autocomplete="off"
-        placeholder={t("search.placeholder")}
-        class="w-full rounded-card border border-border-strong bg-surface px-4 py-3 text-fg placeholder:text-fg-subtle focus:outline-2 focus:outline-accent-strong"
-    />
-    <p role="status" class="text-sm text-fg-subtle not-empty:mt-3"></p>
+    <div class="relative">
+        <svg
+            class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-accent"
+            viewBox="0 0 24 24" width="18" height="18" fill="none"
+            stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"
+        >
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 6 6" />
+        </svg>
+        <input
+            id="blog-query"
+            type="search"
+            autocomplete="off"
+            placeholder={t("search.placeholder")}
+            class="w-full rounded-none border-b border-border-strong bg-transparent py-2.5 pl-7 text-fg placeholder:text-fg-muted focus:outline-2 focus:outline-offset-4 focus:outline-accent lg:text-sm"
+        />
+    </div>
+    <p role="status" class="text-sm text-fg-subtle not-empty:mt-5"></p>
     <ul class="divide-y divide-border"></ul>
 </search>
 
@@ -70,10 +80,10 @@ const t = useTranslations(lang);
                 const item = document.createElement("li");
                 const link = document.createElement("a");
                 link.href = url;
-                link.className = "block wrap-anywhere py-3 font-semibold text-fg hover:underline";
+                link.className = "block wrap-anywhere py-4 font-display leading-relaxed font-semibold text-accent hover:underline underline-offset-4";
                 link.textContent = title;
                 const summary = document.createElement("span");
-                summary.className = "mt-1 block text-sm font-normal text-fg-subtle wrap-anywhere";
+                summary.className = "mt-1.5 block font-sans text-sm leading-relaxed font-normal text-fg-subtle";
                 summary.textContent = excerpt;
                 link.append(summary);
                 item.append(link);

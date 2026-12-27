@@ -34,6 +34,7 @@ async function loadEntry(article: Article, { logger, parseData, store }: LoaderC
               ...common,
               slug: article.slug,
               category: attributes.get("category"),
+              featured: attributes.get("featured"),
               readingMinutes: readingMinutes(document.searchableText.segments),
               searchText: document.searchableText.segments
                   .filter(({ sourceRange }) => sourceRange.start !== document.title?.sourceRange.start)

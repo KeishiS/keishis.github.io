@@ -48,26 +48,10 @@ export function archiveLabel(lang: Locale, year: string, month?: string) {
     });
 }
 
-// 同じ言語の記事を新しい順に受け取り、前後へのリンクと重複しない関連記事を選ぶ。
+// 記事は公開日時の降順なので、次の要素がひとつ前の記事になる。
 export function postNavigation(posts: BlogPost[], index: number) {
-    const current = posts[index].data;
-    const tags = new Set(current.tags);
-    const related = posts
-        .filter((_, i) => Math.abs(i - index) > 1)
-        .map((post) => ({
-            post,
-            sharedTags: post.data.tags.filter((tag) => tags.has(tag)).length,
-            sameCategory: post.data.category === current.category,
-        }))
-        .filter(({ sharedTags, sameCategory }) => sharedTags > 0 || sameCategory)
-        // 同点の場合は元の公開日順を維持する。
-        .sort((a, b) => b.sharedTags - a.sharedTags || Number(b.sameCategory) - Number(a.sameCategory))
-        .slice(0, 3)
-        .map(({ post }) => post.data);
-
     return {
         previous: posts[index + 1]?.data,
         next: posts[index - 1]?.data,
-        related,
     };
 }

@@ -2,6 +2,7 @@
 :author: KeishiS
 :description: 研究者に有用なAIエージェントの活用方法として個人ページの作成を紹介します．
 :category: research
+:featured: true
 :tags: Research, AI
 :published_at: 2025-12-02
 :revdate: 2025-12-02

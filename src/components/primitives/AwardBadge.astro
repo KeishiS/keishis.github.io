@@ -1,31 +1,12 @@
 ---
 interface Props {
     award: string;
-    class?: string;
 }
 
-const { award, class: className } = Astro.props;
+const { award } = Astro.props;
 ---
 
-<p class:list={["award-badge", className]}>
-    <span aria-hidden="true">🏆</span>
-    <span>{award}</span>
+<p class="mt-3 flex items-baseline gap-2 text-sm font-medium leading-relaxed text-accent">
+    <span class="text-xs" aria-hidden="true">✧</span>
+    {award}
 </p>
-
-<style>
-    .award-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        justify-self: start;
-        width: fit-content;
-        max-width: 100%;
-        border-radius: 9999px;
-        background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-        padding: 0.25rem 0.75rem;
-        color: var(--color-accent);
-        font-size: var(--text-caption);
-        font-weight: 600;
-        line-height: 1.4;
-    }
-</style>

@@ -11,10 +11,11 @@ export const ui = {
         "nav.certification": "資格",
         "nav.changelog": "更新履歴",
 
-        "hero.role": "Ph.D. in Statistical Science",
-        "hero.eyebrow": "About Me",
-        "hero.focus_label": "専門",
-        "hero.base_label": "拠点",
+        "hero.role": "機械学習エンジニア",
+        "hero.degree": "博士（統計科学）",
+        "hero.focus_label": "研究分野",
+        "writing.title": "代表記事",
+        "writing.more": "記事一覧へ",
 
         "career.title": "経歴",
         "career.education": "学歴",
@@ -22,9 +23,8 @@ export const ui = {
 
         "publications.title": "研究業績",
         "publications.selected_title": "主要業績",
-        "publications.eyebrow": "研究",
-        "publications.view_all": "すべての業績を見る",
-        "publications.show_abstract": "概要を表示",
+        "publications.view_all": "業績一覧へ",
+        "publications.show_abstract": "概要",
         "publications.open_link": "外部リンク",
         "publications.category.journal_paper": "Journal Papers",
         "publications.category.refereed_international_conference":
@@ -62,7 +62,6 @@ export const ui = {
         "blog.neighbors": "前後の記事",
         "blog.previous": "前の記事",
         "blog.next": "次の記事",
-        "blog.related": "関連記事",
         "blog.back_to_home": "ホームに戻る",
         "blog.all_posts": "すべての記事",
         "blog.tag_title": "タグ: ",
@@ -80,7 +79,7 @@ export const ui = {
         "post.copy_error": "コピーできませんでした。ブラウザーのクリップボード設定をご確認ください。",
 
         "portfolio.no_entries": "ポートフォリオ情報はありません。",
-        "portfolio.view_all": "すべてのポートフォリオを見る",
+        "portfolio.view_all": "制作物一覧へ",
         "portfolio.open_link": "Open",
         "portfolio.stack": "技術スタック",
         "portfolio.stack.algorithm": "Algorithm",
@@ -113,10 +112,11 @@ export const ui = {
         "nav.certification": "Certifications",
         "nav.changelog": "Changelog",
 
-        "hero.role": "Ph.D. in Statistical Science",
-        "hero.eyebrow": "About Me",
-        "hero.focus_label": "Focus",
-        "hero.base_label": "Base",
+        "hero.role": "Machine Learning Engineer",
+        "hero.degree": "Ph.D. in Statistical Science",
+        "hero.focus_label": "Research interests",
+        "writing.title": "Selected writing",
+        "writing.more": "All writing",
 
         "career.title": "Career",
         "career.education": "Education",
@@ -124,9 +124,8 @@ export const ui = {
 
         "publications.title": "Publications",
         "publications.selected_title": "Selected Publications",
-        "publications.eyebrow": "Research",
         "publications.view_all": "View all publications",
-        "publications.show_abstract": "Show abstract",
+        "publications.show_abstract": "Abstract",
         "publications.open_link": "Open external link",
         "publications.category.journal_paper": "Journal Papers",
         "publications.category.refereed_international_conference":
@@ -164,7 +163,6 @@ export const ui = {
         "blog.neighbors": "Adjacent posts",
         "blog.previous": "Previous post",
         "blog.next": "Next post",
-        "blog.related": "Related posts",
         "blog.back_to_home": "Back to Home",
         "blog.all_posts": "All Posts",
         "blog.tag_title": "Tag: ",

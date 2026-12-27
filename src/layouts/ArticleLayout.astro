@@ -58,23 +58,23 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
             });
         </script>
     </Fragment>
-    <article class="@container py-16 bg-bg transition-colors duration-300">
+    <article class="@container bg-bg py-12 md:py-16">
         <div class={column}>
-            <header class="mb-8 border-b border-border pb-8 text-center">
+            <header class="mb-10 border-b border-border-strong pb-8 text-center md:mb-14 md:pb-10">
                 {post && (
-                    <div class="mb-6 flex wrap-anywhere flex-wrap items-center justify-center gap-2">
-                        <a href={categoryPath(lang, post.category)} class="mr-2 text-sm font-semibold text-fg-subtle hover:underline">
+                    <div class="mb-5 flex flex-wrap items-baseline justify-center gap-x-4 gap-y-2">
+                        <a href={categoryPath(lang, post.category)} class="text-sm font-medium text-accent underline-offset-4 hover:underline">
                             {t(`category.${post.category}`)}
                         </a>
                         {post.tags.map((tag) => <Tag text={tag} href={tagPath(lang, tag)} />)}
                     </div>
                 )}
-                <h1 id={article.titleId} class="scroll-mt-20 wrap-anywhere text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+                <h1 id={article.titleId} class="scroll-mt-20 font-display text-2xl leading-relaxed font-semibold text-balance wrap-anywhere sm:text-4xl sm:leading-normal">
                     {title}
                 </h1>
-                {!post && <p class="mt-4 text-lg text-fg-subtle">{description}</p>}
+                {!post && <p class="mx-auto mt-4 max-w-prose leading-8 text-fg-subtle">{description}</p>}
                 {(publishedAt || author) && (
-                    <div class="mt-6 flex flex-wrap justify-center gap-4 text-sm text-fg-muted">
+                    <div class="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-fg-muted tabular-nums">
                         {publishedAt && (
                             <span>
                                 {t("post.published_at")}{" "}
@@ -114,7 +114,7 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
             <slot />
             {post && (
                 <div class="mt-16 border-t border-border pt-8">
-                    <a href={homePath(lang)} class="text-sm font-semibold text-accent hover:text-accent-strong">
+                    <a href={homePath(lang)} class="text-sm text-accent underline-offset-4 hover:underline">
                         &larr; {t("blog.back_to_home")}
                     </a>
                 </div>

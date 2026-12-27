@@ -95,7 +95,8 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
         const article = post.split("image::")[0]
             .replace(":tags: Test", `:category: ${category}\n:tags: ${tags}`)
             .replace("2024-02-29", `2025-01-0${i + 1}`);
-        write(`blog/ja/post-${i + 1}/index.adoc`, article + "検索用の本文。\n");
+        const content = i === 0 ? article.replace(":tags:", ":featured: true\n:tags:") : article;
+        write(`blog/ja/post-${i + 1}/index.adoc`, content + "検索用の本文。\n");
     });
     write("blog/ja/sample/assets/example.png", "fallback");
     write("blog/ja/sample/assets/other.png", "ja");
@@ -109,9 +110,21 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     if (!typst) t.diagnostic("Typst がないため PDF の検査を省略します。");
     if (typst) write("private/ja/sample/assets/index.typ", "Sample");
 
+    const profileFile = path.join(cwd, "info.json");
+    const info = JSON.parse(readFileSync(profileFile, "utf8"));
+    info.profile.social.youtube = "https://www.youtube.com/@example";
+    writeFileSync(profileFile, JSON.stringify(info));
+
     const full = astro("build", true);
     assert.equal(full.status, 0, full.stderr);
     assert.ok(!(full.stdout + full.stderr).includes(hash));
+    const home = read("index.html");
+    assert.match(home, /id="writing"/);
+    assert.ok(home.includes('href="/ja/blog/post-1/"'));
+    assert.ok(!home.includes('href="/ja/blog/post-2/"'));
+    assert.doesNotMatch(read("en/index.html"), /id="writing"/);
+    assert.ok(home.includes('href="https://www.youtube.com/@example"'));
+    assert.doesNotMatch(home, /Unlisted|palette-switcher|preview-palette|data-palette=/);
     assert.match(read(unlisted + "/index.html"), /noindex, nofollow/);
     assert.equal(read(unlisted + "/assets/image.png"), "private");
     for (const file of ["index.adoc", "notes.txt", "assets/index.typ", "assets/notes.txt", "assets/stale.pdf"]) {
@@ -163,9 +176,15 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     const page = read("ja/blog/post-3/index.html");
     assert.ok(page.includes('href="/ja/blog/post-2/" rel="prev"'));
     assert.ok(page.includes('href="/ja/blog/post-4/" rel="next"'));
-    assert.ok(page.includes('href="/ja/blog/post-6/"'));
+    assert.ok(!page.includes('href="/ja/blog/post-6/"'));
+    assert.doesNotMatch(page, /関連記事|すべての記事/);
+    assert.doesNotMatch(read("en/blog/sample/index.html"), /Related posts|All Posts/);
+    assert.match(review, /すべての記事/);
 
+    info.profile.social.youtube = "";
+    writeFileSync(profileFile, JSON.stringify(info));
     const publicOnly = astro("build");
     assert.equal(publicOnly.status, 0, publicOnly.stderr);
+    assert.doesNotMatch(read("index.html"), /youtube.com|palette-switcher|preview-palette|data-palette=/);
     assert.ok(!existsSync(path.join(dist, "ja/private")));
 });

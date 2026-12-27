@@ -2,6 +2,7 @@
 :author: KeishiS
 :description: Introducing the creation of a personal website as a useful application of AI agents for researchers.
 :category: research
+:featured: true
 :tags: Research, AI
 :published_at: 2025-12-02
 :revdate: 2025-12-02

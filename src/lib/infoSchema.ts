@@ -105,6 +105,7 @@ const ProfileSchema = v.object({
         github: v.optional(v.string()),
         bluesky: v.optional(v.string()),
         x: v.optional(v.string()),
+        youtube: v.optional(v.string()),
     }),
     education: v.array(AffiliationSchema),
     experience: v.array(AffiliationSchema),

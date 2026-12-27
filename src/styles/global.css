@@ -1,446 +1,186 @@
+/* フォントのライセンスは public/font-licenses.txt に収録。 */
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-jp";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/noto-serif-jp";
 @plugin "@tailwindcss/typography";
 @import "./asciidoc.css";
 
 @variant dark (&:where(.dark, .dark *));
 
-/* セマンティックカラー定義 (Tailwind v4 @theme) */
+/* 公開サイトの配色。開発中の比較用の色は preview.css に置く。 */
 @theme {
-    --color-bg: #f5f7fb;
-    --color-surface: #ffffff;
-    --color-surface-soft: #eef2ff;
-    --color-surface-strong: #dfe4ff;
-    --color-border: #e4e8f0;
-    --color-border-strong: #c7d0e2;
-    --color-fg: #0f172a;
-    --color-fg-subtle: #3c4a65;
-    --color-fg-muted: #6b7385;
-    --color-muted: #94a3b8;
-    --color-accent: #22c55e;
-    --color-accent-strong: #16a34a;
-    --color-accent-soft: #e9f7ef;
-    --color-danger: #ef4444;
-    --color-warning: #f59e0b;
-    --color-info: #0ea5e9;
-}
+    --color-bg: #faf8f3;
+    --color-surface: #fffefa;
+    --color-fg: #222c29;
+    --color-accent: #216257;
+    --color-accent-strong: #124c43;
+    --color-danger: #ad3c34;
+    --color-warning: #d59536;
+    --color-info: #336595;
 
-/* セマンティックカラー変数の定義 */
-:root {
-    /* Highlight (Mark) Colors (Light) */
-    --color-highlight-bg: color-mix(
-        in srgb,
-        var(--color-warning) 20%,
-        var(--color-surface)
-    );
-    --color-highlight-border: color-mix(
-        in srgb,
-        var(--color-warning) 40%,
-        var(--color-border)
-    );
-    --color-highlight-text: var(--color-fg);
+    --color-fg-subtle: color-mix(in srgb, var(--color-fg) 87%, var(--color-bg));
+    --color-fg-muted: color-mix(in srgb, var(--color-fg) 72%, var(--color-bg));
+    --color-muted: var(--color-fg-muted);
+    --color-border: color-mix(in srgb, var(--color-fg) 17%, var(--color-bg));
+    --color-border-strong: color-mix(in srgb, var(--color-fg) 34%, var(--color-bg));
+    --color-surface-soft: color-mix(in srgb, var(--color-fg) 4%, var(--color-bg));
+    --color-surface-strong: color-mix(in srgb, var(--color-fg) 9%, var(--color-bg));
+    --color-accent-soft: color-mix(in srgb, var(--color-accent) 9%, var(--color-bg));
 
-    /* Admonition Colors (Light) */
-    --color-note-border: var(--color-info);
-    --color-note-bg: color-mix(
-        in srgb,
-        var(--color-info) 12%,
-        var(--color-surface)
-    );
-    --color-note-icon: color-mix(in srgb, var(--color-info) 75%, #000000);
+    --font-sans: "Inter Variable", "Noto Sans JP Variable", "Hiragino Sans", Meiryo, sans-serif;
+    --font-serif: "Source Serif 4 Variable", "Noto Serif JP Variable", "Yu Mincho", "Hiragino Mincho ProN", serif;
+    --font-display: var(--font-serif);
 
-    --color-tip-border: var(--color-accent);
-    --color-tip-bg: color-mix(
-        in srgb,
-        var(--color-accent) 12%,
-        var(--color-surface)
-    );
-    --color-tip-icon: color-mix(in srgb, var(--color-accent) 75%, #000000);
-
-    --color-important-border: var(--color-accent-strong);
-    --color-important-bg: color-mix(
-        in srgb,
-        var(--color-accent-strong) 10%,
-        var(--color-surface)
-    );
-    --color-important-icon: color-mix(
-        in srgb,
-        var(--color-accent-strong) 75%,
-        #000000
-    );
-
-    --color-warning-border: var(--color-warning);
-    --color-warning-bg: color-mix(
-        in srgb,
-        var(--color-warning) 12%,
-        var(--color-surface)
-    );
-    --color-warning-icon: color-mix(in srgb, var(--color-warning) 75%, #000000);
-
-    --color-caution-border: var(--color-danger);
-    --color-caution-bg: color-mix(
-        in srgb,
-        var(--color-danger) 12%,
-        var(--color-surface)
-    );
-    --color-caution-icon: color-mix(in srgb, var(--color-danger) 75%, #000000);
-
-    /* Math / Theorem Colors (Light) */
-    --color-definition-border: var(--color-info);
-    --color-definition-bg: color-mix(in srgb, var(--color-info) 12%, #ffffff);
-    --color-definition-title: color-mix(
-        in srgb,
-        var(--color-info) 75%,
-        #000000
-    );
-
-    --color-theorem-border: var(--color-accent);
-    --color-theorem-bg: color-mix(in srgb, var(--color-accent) 12%, #ffffff);
-    --color-theorem-title: color-mix(in srgb, var(--color-accent) 75%, #000000);
-
-    --color-lemma-border: var(--color-info);
-    --color-lemma-bg: color-mix(in srgb, var(--color-info) 12%, #ffffff);
-    --color-lemma-title: color-mix(in srgb, var(--color-info) 75%, #000000);
-
-    --color-proof-border: var(--color-border-strong);
-    --color-proof-title: var(--color-fg-muted);
-    --color-proof-text: var(--color-fg-subtle);
-
-    /* Code Block (Light/Dark Common but define here for consistency) */
-    --color-code-bg: var(--color-surface-strong);
-    --color-code-border: var(--color-border-strong);
-    --color-code-title-bg: color-mix(
-        in srgb,
-        var(--color-surface-strong) 80%,
-        #000000 20%
-    );
-    --color-code-title-text: var(--color-fg);
-
-    /* Definition List (Light) */
-    --color-dl-dt: var(--color-fg);
-    --color-dl-border: var(--color-border);
-    --color-dl-dd-border: var(--color-border-strong);
-    --color-dl-dd-text: var(--color-fg-subtle);
-}
-
-.dark {
-    --color-bg: #0b1220;
-    --color-surface: #0f172a;
-    --color-surface-soft: #111827;
-    --color-surface-strong: #1b2540;
-    --color-border: #1f2a3d;
-    --color-border-strong: #2c3c5d;
-    --color-fg: #e5edff;
-    --color-fg-subtle: #cdd7f3;
-    --color-fg-muted: #9bacd1;
-    --color-muted: #7c8fb2;
-    --color-accent: #34d399;
-    --color-accent-strong: #22c55e;
-    --color-accent-soft: #0f2416;
-    --color-danger: #f87171;
-    --color-warning: #fbbf24;
-    --color-info: #38bdf8;
-
-    /* Highlight (Mark) Colors (Dark) */
-    --color-highlight-bg: color-mix(
-        in srgb,
-        var(--color-warning) 25%,
-        var(--color-surface)
-    );
-    --color-highlight-border: color-mix(
-        in srgb,
-        var(--color-warning) 50%,
-        var(--color-border)
-    );
-    --color-highlight-text: var(--color-fg);
-
-    /* Admonition Colors (Dark) */
-    --color-note-border: var(--color-info);
-    --color-note-bg: color-mix(
-        in srgb,
-        var(--color-info) 18%,
-        var(--color-surface)
-    );
-    --color-note-icon: color-mix(in srgb, var(--color-info) 80%, #ffffff);
-
-    --color-tip-border: var(--color-accent);
-    --color-tip-bg: color-mix(
-        in srgb,
-        var(--color-accent) 18%,
-        var(--color-surface)
-    );
-    --color-tip-icon: color-mix(in srgb, var(--color-accent) 80%, #ffffff);
-
-    --color-important-border: var(--color-accent-strong);
-    --color-important-bg: color-mix(
-        in srgb,
-        var(--color-accent-strong) 16%,
-        var(--color-surface)
-    );
-    --color-important-icon: color-mix(
-        in srgb,
-        var(--color-accent-strong) 80%,
-        #ffffff
-    );
-
-    --color-warning-border: var(--color-warning);
-    --color-warning-bg: color-mix(
-        in srgb,
-        var(--color-warning) 18%,
-        var(--color-surface)
-    );
-    --color-warning-icon: color-mix(in srgb, var(--color-warning) 80%, #ffffff);
-
-    --color-caution-border: var(--color-danger);
-    --color-caution-bg: color-mix(
-        in srgb,
-        var(--color-danger) 18%,
-        var(--color-surface)
-    );
-    --color-caution-icon: color-mix(in srgb, var(--color-danger) 80%, #ffffff);
-
-    /* Math / Theorem Colors (Dark) */
-    --color-definition-border: var(--color-info);
-    --color-definition-bg: color-mix(
-        in srgb,
-        var(--color-info) 18%,
-        var(--color-surface)
-    );
-    --color-definition-title: color-mix(
-        in srgb,
-        var(--color-info) 80%,
-        #ffffff
-    );
-
-    --color-theorem-border: var(--color-accent);
-    --color-theorem-bg: color-mix(
-        in srgb,
-        var(--color-accent) 18%,
-        var(--color-surface)
-    );
-    --color-theorem-title: color-mix(in srgb, var(--color-accent) 80%, #ffffff);
-
-    --color-lemma-border: var(--color-info);
-    --color-lemma-bg: color-mix(
-        in srgb,
-        var(--color-info) 18%,
-        var(--color-surface)
-    );
-    --color-lemma-title: color-mix(in srgb, var(--color-info) 80%, #ffffff);
-
-    --color-proof-border: var(--color-border-strong);
-    --color-proof-title: var(--color-fg-muted);
-    --color-proof-text: var(--color-fg-subtle);
-
-    /* Definition List (Dark) */
-    --color-dl-dt: var(--color-fg);
-    --color-dl-border: var(--color-border);
-    --color-dl-dd-border: var(--color-border-strong);
-    --color-dl-dd-text: var(--color-fg-subtle);
-}
-
-@theme {
-    --font-sans:
-        "Inter", "Noto Sans JP", "Helvetica Neue", "Arial",
-        "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
-    --font-display:
-        "Space Grotesk", "Inter", "Noto Sans JP", "Helvetica Neue", "Arial",
-        "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
-    --font-serif:
-        "Merriweather", "Noto Serif JP", "Times New Roman",
-        "Hiragino Mincho ProN", serif;
-}
-
-@theme {
-    /* Spacing */
     --spacing-section: 4rem;
-    --spacing-section-sm: 3rem;
-    --spacing-section-x: 1.5rem;
-    --spacing-section-x-alt: 2rem;
-    --spacing-content-max: 1100px;
-    --spacing-card-list: 880px;
+    --spacing-content-max: 64rem;
     --spacing-gap-xl: 3rem;
     --spacing-gap-lg: 1.5rem;
     --spacing-gap-md: 1rem;
     --spacing-gap-sm: 0.5rem;
 
-    /* Typography scale */
     --text-display: clamp(2rem, 4vw, 3rem);
-    --text-heading: clamp(1.75rem, 2.5vw, 2.25rem);
+    --text-heading: clamp(1.625rem, 2.5vw, 2rem);
     --text-subheading: clamp(1.25rem, 2vw, 1.5rem);
     --text-body: 1rem;
     --text-caption: 0.75rem;
-    --tracking-display: -0.02em;
-    --tracking-eyebrow: 0.2em;
-
-    /* Border radius */
-    --radius-card: 8px;
-    --radius-section: 12px;
-    --radius-pill: 9999px;
-    --radius-chip: 6px;
-
-    /* Shadow */
-    --shadow-card: none;
-    --shadow-card-hover: none;
-    --shadow-btn-primary: 0 10px 30px rgba(16, 185, 129, 0.28);
-    --shadow-btn-soft: 0 10px 30px rgba(16, 185, 129, 0.15);
-
-    /* Motion */
-    --duration-fast: 100ms;
+    --radius-card: 4px;
+    --radius-chip: 3px;
     --duration-base: 150ms;
-    --duration-slow: 300ms;
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark {
+    color-scheme: dark;
+    --color-bg: #191e1c;
+    --color-surface: #202724;
+    --color-fg: #eeece5;
+    --color-accent: #87c6b5;
+    --color-accent-strong: #b2e3d5;
+    --color-danger: #f4a49a;
+    --color-warning: #efbd63;
+    --color-info: #95c4ed;
+}
+
+:root {
+    --page-gutter: 1.25rem;
+    --color-highlight-bg: color-mix(in srgb, var(--color-warning) 20%, var(--color-bg));
+    --color-highlight-border: color-mix(in srgb, var(--color-warning) 48%, var(--color-bg));
+    --color-highlight-text: var(--color-fg);
+
+    --color-note-border: var(--color-info);
+    --color-note-bg: color-mix(in srgb, var(--color-info) 9%, var(--color-bg));
+    --color-note-icon: var(--color-info);
+    --color-tip-border: var(--color-accent);
+    --color-tip-bg: var(--color-accent-soft);
+    --color-tip-icon: var(--color-accent-strong);
+    --color-important-border: var(--color-accent-strong);
+    --color-important-bg: var(--color-accent-soft);
+    --color-important-icon: var(--color-accent-strong);
+    --color-warning-border: var(--color-warning);
+    --color-warning-bg: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg));
+    --color-warning-icon: color-mix(in srgb, var(--color-warning) 40%, var(--color-fg));
+    --color-caution-border: var(--color-danger);
+    --color-caution-bg: color-mix(in srgb, var(--color-danger) 9%, var(--color-bg));
+    --color-caution-icon: var(--color-danger);
+
+    --color-definition-border: var(--color-info);
+    --color-definition-bg: var(--color-note-bg);
+    --color-definition-title: var(--color-info);
+    --color-theorem-border: var(--color-accent);
+    --color-theorem-bg: var(--color-accent-soft);
+    --color-theorem-title: var(--color-accent-strong);
+    --color-lemma-border: var(--color-info);
+    --color-lemma-bg: var(--color-note-bg);
+    --color-lemma-title: var(--color-info);
+    --color-proof-border: var(--color-border-strong);
+    --color-proof-title: var(--color-fg-muted);
+    --color-proof-text: var(--color-fg-subtle);
+
+    --color-code-bg: var(--color-surface-soft);
+    --color-code-border: var(--color-border);
+    --color-code-title-bg: var(--color-surface-strong);
+    --color-code-title-text: var(--color-fg);
+    --color-dl-dt: var(--color-fg);
+    --color-dl-border: var(--color-border);
+    --color-dl-dd-border: var(--color-border-strong);
+    --color-dl-dd-text: var(--color-fg-subtle);
 }
 
 body {
     @apply bg-bg text-fg font-sans antialiased;
 }
 
-/* Landing sections */
-.section-shell {
-    padding: var(--spacing-section) var(--spacing-section-x);
+::selection {
+    background-color: color-mix(in srgb, var(--color-accent) 25%, var(--color-bg));
+    color: var(--color-fg);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+}
+
+button, summary {
+    cursor: pointer;
+}
+
+.page-width, .section-shell {
+    width: 100%;
     max-width: var(--spacing-content-max);
-    margin: 0 auto;
+    padding-inline: var(--page-gutter);
+    margin-inline: auto;
+}
+@media (min-width: 48rem) {
+    :root {
+        --page-gutter: 2rem;
+    }
+}
+
+.section-shell {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-gap-lg);
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    margin-block: clamp(3rem, 6vw, 5rem);
 }
-.section-shell.alt {
-    border-radius: var(--radius-section);
-    padding: var(--spacing-section) var(--spacing-section-x-alt);
-}
-.section-shell.with-gap {
-    margin-bottom: var(--spacing-gap-xl);
-}
+
 .section-header {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    align-items: center;
-    gap: var(--spacing-gap-md);
     flex-wrap: wrap;
+    gap: var(--spacing-gap-sm) var(--spacing-gap-md);
+    border-top: 1px solid var(--color-accent);
+    padding-block-start: clamp(1.25rem, 2.5vw, 1.75rem);
 }
+
 .section-title {
     font-family: var(--font-display);
+    font-weight: 550;
     font-size: var(--text-heading);
-    letter-spacing: var(--tracking-display);
-    font-weight: 700;
-}
-.eyebrow {
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-muted);
-    font-size: var(--text-caption);
-    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 0.045em;
 }
 
-/* Mobile tweaks */
-@media (max-width: 768px) {
-    .section-shell {
-        padding: var(--spacing-section-sm) var(--spacing-section-x);
-    }
-    .section-shell.alt {
-        padding: var(--spacing-section-sm) var(--spacing-section-x);
-    }
+h1.section-title {
+    font-size: var(--text-display);
 }
 
-/* UI Primitives -------------------------------------------------- */
-.card-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-gap-md);
-    max-width: var(--spacing-card-list);
-    margin-inline: auto;
-    width: 100%;
+.section-title:lang(en) {
+    letter-spacing: -0.02em;
 }
 
 .card {
-    background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
 }
-
-details.card {
-    transition: border-color var(--duration-base) var(--ease-standard);
-}
-details.card:hover {
+.card:hover {
     border-color: var(--color-border-strong);
 }
-details.card > summary {
-    cursor: pointer;
-    list-style: none;
-}
-details.card > summary::-webkit-details-marker {
-    display: none;
-}
 
-.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-gap-sm);
-    font-weight: 600;
-    border-radius: var(--radius-pill);
-    padding: 0.65rem 1.1rem;
-    line-height: 1.1;
-    transition:
-        background-color var(--duration-base) var(--ease-standard),
-        color var(--duration-base) var(--ease-standard),
-        box-shadow var(--duration-base) var(--ease-standard),
-        transform var(--duration-base) var(--ease-standard);
-    text-decoration: none;
-    border: 1px solid transparent;
-}
-
-.btn-primary {
-    background-color: var(--color-accent);
-    color: #fff;
-    border-color: color-mix(in srgb, var(--color-accent) 92%, #000 8%);
-    box-shadow: var(--shadow-btn-primary);
-}
-
-.btn-primary-soft {
-    background-color: var(--color-accent-soft);
-    color: var(--color-accent-strong);
-    border-color: color-mix(in srgb, var(--color-accent) 40%, #000 6%);
-    box-shadow: var(--shadow-btn-soft);
-}
-
-.btn-primary:hover {
-    background-color: var(--color-accent-strong);
-}
-.btn-primary-soft:hover {
-    background-color: color-mix(
-        in srgb,
-        var(--color-accent) 16%,
-        var(--color-surface)
-    );
-}
-.btn-primary:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-}
-.btn-primary-soft:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-}
-
-.btn-ghost {
-    background-color: var(--color-surface);
-    color: var(--color-fg);
-    border-color: var(--color-border);
-}
-
-.btn-ghost:hover {
-    background-color: var(--color-surface-soft);
-}
-.btn-ghost:focus-visible {
-    outline: 2px solid var(--color-border-strong);
-    outline-offset: 3px;
-}
-
-.chip {
-    align-items: center;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--color-accent);
+@media (prefers-reduced-motion: reduce) {
+    html.scroll-smooth {
+        scroll-behavior: auto;
+    }
 }

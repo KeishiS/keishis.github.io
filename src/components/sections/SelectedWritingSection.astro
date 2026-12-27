@@ -1,0 +1,66 @@
+---
+import { useTranslations, type Locale } from "@/i18n/utils";
+import { loadBlogPosts } from "@/lib/blog";
+import { blogPath, postPath } from "@/lib/site";
+import SectionHeading from "@/components/primitives/SectionHeading.astro";
+
+interface Props {
+    lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = (await loadBlogPosts()).filter(({ data }) => data.lang === lang && data.featured);
+const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" });
+---
+
+{posts.length > 0 && (
+    <section id="writing" class="section-shell">
+        <SectionHeading
+            title={t("writing.title")}
+            actionHref={blogPath(lang)}
+            actionLabel={t("writing.more")}
+        />
+        <ul class="divide-y divide-border">
+            {posts.map(({ data }) => (
+                <li>
+                    <a class="writing-link group" href={postPath(lang, data.slug)}>
+                        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm md:flex-col">
+                            <span class="font-medium text-accent">{t(`category.${data.category}`)}</span>
+                            <time class="tabular-nums text-fg-muted" datetime={data.publishedAt.toISOString()}>
+                                {date.format(data.publishedAt)}
+                            </time>
+                        </div>
+                        <h3 class="font-display text-xl leading-relaxed font-semibold wrap-anywhere text-balance group-hover:text-accent md:text-[1.375rem]">
+                            {data.title}
+                        </h3>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.4" class="text-accent transition-transform group-hover:translate-x-1" aria-hidden="true">
+                            <path d="M3 12h17m-7-7 7 7-7 7" />
+                        </svg>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </section>
+)}
+
+<style>
+    .writing-link {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 1fr auto;
+        gap: 0.5rem 1.25rem;
+        padding-block: 1.75rem;
+    }
+    li:first-child a { padding-block-start: 0; }
+    li:last-child a { padding-block-end: 0; }
+    .writing-link svg { grid-area: 1 / 2 / 3 / 3; }
+    @media (min-width: 48rem) {
+        .writing-link {
+            grid-template-columns: 8rem minmax(0, 1fr) auto;
+            column-gap: 2rem;
+        }
+        .writing-link svg { grid-area: auto; }
+    }
+</style>

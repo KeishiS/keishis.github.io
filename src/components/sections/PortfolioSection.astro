@@ -7,84 +7,68 @@ import SectionHeading from "@/components/primitives/SectionHeading.astro";
 interface Props {
     lang: Locale;
     portfolios: Portfolio[];
+    as?: "h1" | "h2";
     actionHref?: string;
     actionLabel?: string;
 }
 
-const { lang, portfolios, actionHref, actionLabel } = Astro.props;
+const { lang, portfolios, as = "h2", actionHref, actionLabel } = Astro.props;
 const t = useTranslations(lang);
+const Title = as === "h1" ? "h2" : "h3";
 ---
 
-<section id="portfolio" class="section-shell alt with-gap">
+<section id="portfolio" class="section-shell">
     <SectionHeading
+        as={as}
         title={t("nav.portfolio")}
         actionHref={actionHref}
         actionLabel={actionLabel}
     />
-    {
-        portfolios.length === 0 ? (
-            <p class="text-muted">{t("portfolio.no_entries")}</p>
-        ) : (
-            <div class="card-stack">
-                {portfolios.map((portfolio) => (
-                    <details class="card group p-4 md:p-5">
-                        <summary class="grid gap-3">
-                            <div class="flex items-start justify-between gap-4">
-                                <div class="space-y-1">
-                                    <h3 class="font-bold md:text-lg">{portfolio.title}</h3>
-                                    <p class="text-sm tracking-wider text-muted uppercase">
-                                        {portfolio.category}
-                                    </p>
-                                </div>
-                                <DisclosureIcon />
+    {portfolios.length === 0 ? (
+        <p class="text-fg-muted">{t("portfolio.no_entries")}</p>
+    ) : (
+        <ul class="divide-y divide-border">
+            {portfolios.map((portfolio) => (
+                <li class="py-9 first:pt-0 last:pb-0">
+                    <details class="group wrap-anywhere">
+                        <summary class="flex cursor-pointer list-none items-start justify-between gap-5 [&::-webkit-details-marker]:hidden">
+                            <div class="max-w-prose">
+                                <p class="text-sm tracking-wide text-fg-muted">{portfolio.category}</p>
+                                <Title class="mt-2 font-display text-2xl leading-snug font-medium text-balance group-hover:text-accent md:text-3xl">
+                                    {portfolio.title}
+                                </Title>
+                                <p class="mt-3 leading-loose text-fg-subtle">{portfolio.description}</p>
                             </div>
-                            <p class="leading-relaxed text-fg-subtle">{portfolio.description}</p>
+                            <DisclosureIcon />
                         </summary>
-                        <a
-                            href={portfolio.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="mt-3 inline-flex items-center gap-1.5 rounded-chip border border-border bg-bg p-2 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft hover:text-accent-strong"
-                        >
-                            <svg
-                                class="size-5"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
+                        <div class="mt-5 max-w-prose">
+                            <a
+                                href={portfolio.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="font-medium text-accent underline underline-offset-4 hover:text-accent-strong"
                             >
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                                <polyline points="15 3 21 3 21 9" />
-                                <line x1="10" y1="14" x2="21" y2="3" />
-                            </svg>
-                            {t("portfolio.open_link")}
-                            <span class="sr-only">{portfolio.title}</span>
-                        </a>
-                        {portfolio.techStack.length > 0 && (
-                            <div class="mt-2 grid gap-3 border-t border-border pt-2">
-                                <h4 class="text-sm font-bold">{t("portfolio.stack")}</h4>
-                                {portfolio.techStack.map(({ category, items }) => (
-                                    <div class="grid gap-1.5">
-                                        <p class="text-caption font-bold tracking-wider text-muted uppercase">
-                                            {t(`portfolio.stack.${category}`)}
-                                        </p>
-                                        <ul class="flex flex-wrap gap-2">
-                                            {items.map((item) => (
-                                                <li class="rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-caption font-semibold text-fg-subtle">
-                                                    {item}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                                {t("portfolio.open_link")}
+                                <span class="sr-only">{portfolio.title}</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                            {portfolio.techStack.length > 0 && (
+                                <div class="mt-7">
+                                    <p class="mb-3 font-medium">{t("portfolio.stack")}</p>
+                                    <dl class="space-y-3 text-sm leading-relaxed">
+                                        {portfolio.techStack.map(({ category, items }) => (
+                                            <div class="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                                                <dt class="text-fg-muted">{t(`portfolio.stack.${category}`)}</dt>
+                                                <dd class="text-fg-subtle">{items.join(" · ")}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                </div>
+                            )}
+                        </div>
                     </details>
-                ))}
-            </div>
-        )
-    }
+                </li>
+            ))}
+        </ul>
+    )}
 </section>

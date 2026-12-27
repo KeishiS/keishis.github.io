@@ -1,0 +1,27 @@
+---
+// 二つの山を持つ曲面を斜め上から見た格子。色はページの配色に追従する。
+const steps = 28;
+const axis = Array.from({ length: steps + 1 }, (_, i) => 2 * i / steps - 1);
+function project(u: number, v: number) {
+    const height =
+        134 * Math.exp(-5 * (u - 0.33) ** 2 - 6 * (v + 0.15) ** 2) +
+        83 * Math.exp(-8 * (u + 0.5) ** 2 - 6 * (v - 0.04) ** 2);
+    const x = 220 + 141 * u - 70 * v;
+    const y = 196 - 47 * u + 63 * v - height;
+    return [x.toFixed(1), y.toFixed(1)].join(",");
+}
+const rows = axis.map((v) => axis.map((u) => project(u, v)));
+const columns = axis.map((_, i) => rows.map((row) => row[i]));
+const nodes = [[7, 15], [19, 12], [13, 20], [23, 19], [4, 7], [10, 24], [24, 5]];
+---
+
+<svg viewBox="0 0 440 320" aria-hidden="true" fill="none" class="w-full text-accent">
+    <g stroke="currentColor" stroke-width="0.8" stroke-linejoin="round">
+        {[rows, columns].map((lines) => lines.map((line, i) => (
+            <polyline points={line.join(" ")} opacity={i % 4 === 0 ? 0.8 : 0.45} />
+        )))}
+    </g>
+    {nodes.map(([x, y]) => (
+        <circle transform={`translate(${rows[y][x]})`} r="3.4" fill="currentColor" stroke="var(--color-bg)" stroke-width="1" />
+    ))}
+</svg>

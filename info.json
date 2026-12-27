@@ -191,15 +191,16 @@
     "profile": {
         "name_ja": "三戸圭史",
         "name_en": "Keishi Sando",
-        "bio_ja": "コンピュータサイエンスと機械学習を生業とする研究者・エンジニアです．",
-        "bio_en": "A researcher and engineer specializing in computer science and machine learning.",
+        "bio_ja": "機械学習の数理を研究し、ソフトウェアを開発しています。\n研究や開発で考えたこと、読んだ本について綴ります。",
+        "bio_en": "I study the mathematics of machine learning and build software. I write about my research, the tools I develop, and the books I read.",
         "avatar": "/avatar.png",
-        "focus_ja": "グラフデータ解析, 最適輸送",
+        "focus_ja": "グラフデータ解析、最適輸送",
         "focus_en": "Graph Data Analysis, Optimal Transport",
         "base_ja": "東京",
         "base_en": "Tokyo",
         "email": "sando.keishi.sp@alumni.tsukuba.ac.jp",
         "social": {
+            "youtube": "",
             "keybase": "https://keybase.io/keishis",
             "orcid": "https://orcid.org/0009-0003-1849-5486",
             "github": "https://github.com/KeishiS",
@@ -327,10 +328,10 @@
         ]
     },
     "site": {
-        "title_ja": "KeishiS.github.io",
-        "title_en": "KeishiS.github.io",
-        "description_ja": "CV, publications, and research profile.",
-        "description_en": "CV, publications, and research profile.",
+        "title_ja": "Keishi Sando",
+        "title_en": "Keishi Sando",
+        "description_ja": "三戸圭史の個人サイト。グラフデータ解析・最適輸送の研究、ソフトウェア開発、読書の記録。",
+        "description_en": "Research, selected publications, software, and writing by Keishi Sando.",
         "copyright": "2025 Keishi Sando. All rights reserved."
     }
 }

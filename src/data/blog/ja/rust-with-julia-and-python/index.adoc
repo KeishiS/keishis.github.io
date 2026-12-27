@@ -1,6 +1,7 @@
 = Rust実装を動的ライブラリ化してPython/Juliaパッケージとして公開する
 :author: KeishiS
 :description: Rustで実装したコードを軸にPython/Julia用のパッケージとして公開するRTAをします．
+:featured: true
 :tags: Rust, Julia, Python
 :published_at: 2025-12-03
 :revdate: 2025-12-03

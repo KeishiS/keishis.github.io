@@ -16,14 +16,14 @@ export async function ogImage(title: string, label: string) {
             style: {
                 display: "flex", flexDirection: "column", justifyContent: "center",
                 width: "100%", height: "100%", padding: 84,
-                backgroundColor: "#0f172a", color: "white", borderLeft: "18px solid #34d399",
+                backgroundColor: "#faf8f3", color: "#222c29", borderLeft: "12px solid #216257",
                 fontWeight: 700,
             },
             children: [
                 {
                     type: "div",
                     props: {
-                        style: { fontSize: 32, color: "#34d399", marginBottom: 24 },
+                        style: { fontSize: 32, color: "#216257", marginBottom: 24 },
                         children: label,
                     },
                 },

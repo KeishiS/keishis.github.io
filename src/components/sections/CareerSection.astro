@@ -18,52 +18,80 @@ const groups = [
 ];
 ---
 
-<section id="career" class="section-shell alt with-gap">
+<section id="career" class="section-shell">
     <SectionHeading title={t("career.title")} />
-    <div class="grid gap-6 md:grid-cols-2">
-        {
-            groups.map((group) => (
-                <div class="space-y-3">
-                    <h3 class="career-label">{group.title}</h3>
-                    <div class="card-stack">
-                        {group.items.map((item) => {
-                            const Card = item.description ? "details" : "div";
-                            const Summary = item.description ? "summary" : "div";
+    <div class="space-y-14 md:space-y-20">
+        {groups.map((group) => (
+            <section>
+                <h3 class="mb-7 font-display text-xl text-accent md:mb-9 md:text-2xl">{group.title}</h3>
+                <ul class="divide-y divide-border">
+                    {group.items.map((item) => {
+                        const Entry = item.description ? "details" : "div";
+                        const Summary = item.description ? "summary" : "div";
 
-                            return (
-                                <Card class="card group p-4">
-                                    <Summary class="flex items-start justify-between gap-4">
-                                        <div class="grid gap-1">
-                                            <p class="career-label">{item.duration}</p>
-                                            <h4 class="font-bold">{item.role}</h4>
-                                            <p class="text-fg-subtle">{item.affiliation}</p>
-                                            {item.award && (
-                                                <AwardBadge award={item.award} class="mt-2" />
-                                            )}
+                        return (
+                            <li class="py-6 first:pt-0 last:pb-0">
+                                <Entry class="group wrap-anywhere">
+                                    <Summary class="career-summary">
+                                        <p class="text-sm tabular-nums text-fg-muted">{item.duration}</p>
+                                        <div class="career-position">
+                                            <h4 class="font-display text-lg leading-snug font-medium md:text-xl">
+                                                {item.role}
+                                            </h4>
+                                            <p class="mt-1.5 text-sm leading-relaxed text-fg-subtle md:text-base">
+                                                {item.affiliation}
+                                            </p>
+                                            {item.award && <AwardBadge award={item.award} />}
                                         </div>
                                         {item.description && <DisclosureIcon />}
                                     </Summary>
                                     {item.description && (
-                                        <p class="mt-4 border-t border-border pt-4 leading-relaxed text-fg-subtle">
+                                        <p class="career-description mt-4 max-w-prose leading-loose text-fg-subtle">
                                             {item.description}
                                         </p>
                                     )}
-                                </Card>
-                            );
-                        })}
-                    </div>
-                </div>
-            ))
-        }
+                                </Entry>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </section>
+        ))}
     </div>
 </section>
 
 <style>
-    .career-label {
-        font-size: var(--text-caption);
-        font-weight: 700;
-        letter-spacing: var(--tracking-wider);
-        color: var(--color-muted);
-        text-transform: uppercase;
+    .career-summary {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 0.5rem 2rem;
+    }
+    summary.career-summary {
+        list-style: none;
+        cursor: pointer;
+    }
+    summary::-webkit-details-marker {
+        display: none;
+    }
+    summary:hover h4 {
+        color: var(--color-accent);
+    }
+    .career-position {
+        grid-area: 2 / 1 / 3 / -1;
+    }
+    @media (min-width: 48rem) {
+        li {
+            --duration-width: 13rem;
+        }
+        .career-summary {
+            grid-template-columns: var(--duration-width) minmax(0, 1fr) auto;
+        }
+        .career-position {
+            grid-area: auto;
+        }
+        .career-description {
+            margin-inline-start: calc(var(--duration-width) + 2rem);
+        }
     }
 </style>

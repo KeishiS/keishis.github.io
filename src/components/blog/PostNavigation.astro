@@ -1,45 +1,30 @@
 ---
 import { useTranslations, type Locale } from "@/i18n/utils";
 import type { postNavigation } from "@/lib/blog";
-import { blogPath, postPath } from "@/lib/site";
+import { postPath } from "@/lib/site";
 
 type Props = ReturnType<typeof postNavigation> & { lang: Locale };
 
-const { lang, previous, next, related } = Astro.props;
+const { lang, previous, next } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<footer class="mt-12 space-y-8 border-t border-border pt-8">
-    {(previous || next) && (
-        <nav aria-label={t("blog.neighbors")} class="grid gap-6 sm:grid-cols-2">
-            {previous && (
-                <a href={postPath(lang, previous.slug)} rel="prev" class="card p-4">
-                    <span class="mb-2 block text-sm text-fg-muted">&larr; {t("blog.previous")}</span>
-                    {previous.title}
-                </a>
-            )}
-            {next && (
-                <a href={postPath(lang, next.slug)} rel="next" class="card p-4 sm:col-start-2 sm:text-right">
-                    <span class="mb-2 block text-sm text-fg-muted">{t("blog.next")} &rarr;</span>
-                    {next.title}
-                </a>
-            )}
-        </nav>
-    )}
-    {related.length > 0 && (
-        <section>
-            <h2 class="mb-3 text-xl font-bold">{t("blog.related")}</h2>
-            <ul class="space-y-2">
-                {related.map((post) => (
-                    <li>
-                        <a href={postPath(lang, post.slug)}>{post.title}</a>
-                    </li>
-                ))}
-            </ul>
-        </section>
-    )}
-    <a class="inline-block text-sm" href={blogPath(lang)}>&larr; {t("blog.all_posts")}</a>
-</footer>
+{(previous || next) && (
+    <nav aria-label={t("blog.neighbors")} class="mt-12 grid gap-6 border-t border-border pt-8 sm:grid-cols-2">
+        {previous && (
+            <a href={postPath(lang, previous.slug)} rel="prev" class="card p-4">
+                <span class="mb-2 block text-sm text-fg-muted">&larr; {t("blog.previous")}</span>
+                {previous.title}
+            </a>
+        )}
+        {next && (
+            <a href={postPath(lang, next.slug)} rel="next" class="card p-4 sm:col-start-2 sm:text-right">
+                <span class="mb-2 block text-sm text-fg-muted">{t("blog.next")} &rarr;</span>
+                {next.title}
+            </a>
+        )}
+    </nav>
+)}
 
 <style>
     a {

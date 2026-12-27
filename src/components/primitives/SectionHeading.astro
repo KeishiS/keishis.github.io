@@ -1,33 +1,23 @@
 ---
 interface Props {
     title: string;
-    eyebrow?: string;
-    centered?: boolean;
+    as?: "h1" | "h2";
     actionHref?: string;
     actionLabel?: string;
 }
 
-const {
-    title,
-    eyebrow,
-    centered = false,
-    actionHref,
-    actionLabel,
-} = Astro.props;
+const { title, as: Heading = "h2", actionHref, actionLabel } = Astro.props;
 ---
 
-<div class:list={["section-header", centered && "justify-center"]}>
-    <div class:list={[centered && "w-full text-center"]}>
-        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-        <h2 class:list={["section-title", centered && "w-full text-center"]}>
-            {title}
-        </h2>
-    </div>
-    {
-        actionHref && actionLabel && (
-            <a href={actionHref} class="btn btn-ghost text-sm">
-                {actionLabel} →
-            </a>
-        )
-    }
+<div class="section-header">
+    <Heading class="section-title">{title}</Heading>
+    {actionHref && actionLabel && (
+        <a
+            href={actionHref}
+            class="inline-flex items-center gap-2 py-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
+        >
+            {actionLabel}
+            <span aria-hidden="true">→</span>
+        </a>
+    )}
 </div>

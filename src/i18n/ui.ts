@@ -3,6 +3,7 @@ export const defaultLang = "ja";
 export const ui = {
     ja: {
         "nav.menu": "メニュー",
+        "nav.switchLanguage": "英語に切り替える",
         "nav.theme": "テーマを切り替える",
         "nav.home": "ホーム",
         "nav.publications": "研究業績",
@@ -94,6 +95,7 @@ export const ui = {
     },
     en: {
         "nav.menu": "Menu",
+        "nav.switchLanguage": "Switch to Japanese",
         "nav.theme": "Toggle theme",
         "nav.home": "Home",
         "nav.publications": "Publications",

@@ -2,7 +2,7 @@
 import { homePath, blogPath, portfolioPath, publicationsPath } from "@/lib/site";
 import SunIcon from "@/assets/icons/sun.svg";
 import MoonIcon from "@/assets/icons/moon.svg";
-import { locales, useTranslations, type Locale } from "@/i18n/utils";
+import { otherLocale, useTranslations, type Locale } from "@/i18n/utils";
 
 interface Props {
     lang: Locale;
@@ -52,29 +52,22 @@ const links = [
                     </a>
                 ))}
             </div>
-            {alternatePath && (
-                <div class="flex gap-4 px-3 py-2 text-sm font-medium md:gap-2 md:p-0 md:text-xs">
-                    {locales.map((locale) =>
-                        locale === lang ? (
-                            <span aria-current="page" class="text-accent">
-                                {locale.toUpperCase()}
-                            </span>
-                        ) : (
-                            <a
-                                href={alternatePath}
-                                hreflang={locale}
-                                lang={locale}
-                                class="text-fg-subtle hover:text-accent"
-                            >
-                                {locale.toUpperCase()}
-                            </a>
-                        )
-                    )}
-                </div>
-            )}
         </nav>
 
         <div class="flex items-center gap-1 md:gap-3">
+            {alternatePath && (
+                <a
+                    href={alternatePath}
+                    hreflang={otherLocale(lang)}
+                    title={t("nav.switchLanguage")}
+                    class="language-toggle inline-flex min-h-11 items-center gap-1.5 rounded-md text-xs font-medium text-fg-muted"
+                >
+                    <span class:list={[lang === "ja" && "font-bold text-accent"]}>JA</span>
+                    <span class="language-track" aria-hidden="true"></span>
+                    <span class:list={[lang === "en" && "font-bold text-accent"]}>EN</span>
+                    <span class="sr-only">{t("nav.switchLanguage")}</span>
+                </a>
+            )}
             <button
                 id="theme-toggle"
                 type="button"
@@ -117,6 +110,26 @@ const links = [
             background: var(--color-accent);
             mask: url("/favicon.svg") center / contain no-repeat;
         }
+    }
+    .language-track {
+        display: flex;
+        width: 2.25rem;
+        padding: 0.1875rem;
+        border-radius: 1rem;
+        background: var(--color-accent);
+    }
+    .language-track::before {
+        content: "";
+        width: 0.875rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--color-bg);
+    }
+    .language-track:lang(en) {
+        justify-content: flex-end;
+    }
+    .language-toggle:hover .language-track {
+        background: var(--color-accent-strong);
     }
 </style>
 

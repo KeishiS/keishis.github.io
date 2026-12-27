@@ -22,6 +22,10 @@ xref:../README.adoc#ローカルでの起動[開発サーバーを起動]し、�
 | link:../src/styles/global.css[global.css]
 | `.page-width`、`.section-shell`、`.section-header`
 
+| ヘッダーの言語スイッチ
+| link:../src/components/Header.astro[Header.astro]
+| `.language-toggle`、`.language-track`、`.language-track::before`
+
 | ホームの氏名・自己紹介
 | link:../src/components/sections/HeroSection.astro[HeroSection.astro]
 | `.hero-title`、`.hero-lead`

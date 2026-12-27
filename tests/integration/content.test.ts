@@ -211,13 +211,26 @@ test("公開記事と限定公開記事を含むサイトの生成", async (t) =
         assert.equal(read("en/blog/sample/assets/other.png"), "en");
     });
 
-    await t.test("対応する英語版が実在する記事と一覧だけに翻訳先を示す", () => {
+    await t.test("対応する記事や一覧があるときだけ、ヘッダーに言語切り替えを 1 つ表示する", () => {
+        function languageLinks(doc: Root) {
+            const [header] = elements(doc, "header");
+            return elements(header, "a")
+                .filter((link) => link.properties.hrefLang !== undefined)
+                .map(({ properties }) => [properties.hrefLang, properties.href]);
+        }
+
+        assert.deepEqual(languageLinks(sample), [["en", "/en/blog/sample/"]]);
+        assert.deepEqual(languageLinks(english), [["ja", "/ja/blog/sample/"]]);
         assert.equal(englishVersion(sample), "/en/blog/sample");
         for (const dir of ["blog", "blog/tag/Test", "blog/category/technical"]) {
-            assert.equal(englishVersion(page("ja/" + dir)), `/en/${dir}`);
+            const listing = page("ja/" + dir);
+            assert.deepEqual(languageLinks(listing), [["en", `/en/${dir}/`]]);
+            assert.equal(englishVersion(listing), `/en/${dir}`);
         }
         for (const dir of ["ja/blog/post-1", "ja/blog/tag/Local", "ja/blog/category/review"]) {
-            assert.equal(englishVersion(page(dir)), undefined, dir);
+            const japaneseOnly = page(dir);
+            assert.deepEqual(languageLinks(japaneseOnly), [], dir);
+            assert.equal(englishVersion(japaneseOnly), undefined, dir);
         }
     });
 

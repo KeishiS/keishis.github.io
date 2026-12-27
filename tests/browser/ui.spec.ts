@@ -16,7 +16,7 @@ test("ブログ検索の結果からキーボードで記事を開ける", async
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Rust");
 });
 
-test("スマートフォンのメニューは閉じるとフォーカスが戻り、英語版に移動できる", async ({ page }) => {
+test("スマートフォンのメニューを閉じるとフォーカスが戻る", async ({ page }) => {
     await page.setViewportSize(mobile);
     await page.goto("/");
     const menu = page.getByRole("button", { name: "メニュー" });
@@ -26,10 +26,25 @@ test("スマートフォンのメニューは閉じるとフォーカスが戻�
     await page.keyboard.press("Escape");
     await expect(nav).toBeHidden();
     await expect(menu).toBeFocused();
-    await menu.click();
-    await nav.getByRole("link", { name: "EN", exact: true }).click();
+});
+
+test("スマートフォンでメニューを開かず、現在の言語側を押しても日英を往復できる", async ({ page }) => {
+    await page.setViewportSize(mobile);
+    await page.goto("/");
+    await page.getByRole("link", { name: "英語に切り替える" }).getByText("JA").click();
     await expect(page).toHaveURL("/en/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("link", { name: "Switch to Japanese" }).getByText("EN").click();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+});
+
+test("言語スイッチの中央とキーボードで同じ記事の翻訳に移動できる", async ({ page }) => {
+    await page.goto("/ja/blog/test-syntax/");
+    await page.getByRole("link", { name: "英語に切り替える" }).click();
+    await expect(page).toHaveURL("/en/blog/test-syntax/");
+    await page.getByRole("link", { name: "Switch to Japanese" }).press("Enter");
+    await expect(page).toHaveURL("/ja/blog/test-syntax/");
 });
 
 test("クリックで開いたモバイルメニューも Escape で閉じられる", async ({ page }) => {

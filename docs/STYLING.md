@@ -12,7 +12,7 @@
 | 共通のカード・ボタン・セクション | [global.css](../src/styles/global.css) | `.card`、`.btn`、`.section-shell` |
 | ホームの氏名・自己紹介 | [HeroSection.astro](../src/components/sections/HeroSection.astro) | `.hero-title`、`.hero-lead` |
 | ブログ一覧の列数・記事カード | [BlogListing.astro](../src/components/blog/BlogListing.astro)、[PostCard.astro](../src/components/patterns/PostCard.astro) | `grid-cols-`、`<article>` の `class` |
-| 記事タイトル・本文と目次の配置 | [ArticleLayout.astro](../src/layouts/ArticleLayout.astro) | `<h1>`、`.article-grid` |
+| 記事タイトル・本文と目次の配置 | [ArticleLayout.astro](../src/layouts/ArticleLayout.astro) | `<h1>`、`.article-grid`、`max-w-4xl` |
 | 目次の追従・現在の節の強調 | [ArticleToc.astro](../src/components/blog/ArticleToc.astro) | `.article-toc`、`a[aria-current]` |
 | 記事の文字サイズ・行幅・行間 | [asciidoc.css](../src/styles/asciidoc.css) | `--article-size`、`--article-measure`、`line-height` |
 | 引用・図表・数式・脚注 | [asciidoc.css](../src/styles/asciidoc.css) | [記法とセレクタの対応表](#記法とセレクタの対応表) |
@@ -134,7 +134,8 @@ AdocWeave は許可した名前に `role-` を付けて出力します。タイ�
 1. `pnpm dev` で起動し、`/ja/blog/test-syntax/` と `/en/blog/test-syntax/` を開きます。
    数式や定理は `/ja/blog/test-math-theorem/` で確認します。
 2. ヘッダーで明暗を切り替え、狭い画面と広い画面で文字の読みやすさと横のはみ出しを確認します。
-   目次は幅 64rem 以上で右側に移ります。印刷時の表示はブラウザーの印刷プレビューで確認します。
+   本文は常に中央に配置されます。記事の表示領域の幅が 80rem 以上のときだけ、右側の余白で目次が
+   スクロールに追従することを確認します。印刷プレビューでは目次が表示されないことを確認します。
 3. 変更が反映されない場合は、開発者ツールで要素を選び、適用中の規則と上書きされた指定を確認します。
    `dist/` はビルドのたびに再生成されるので、修正は `src/` 内で行います。
 4. [変更の確認](../README.md#変更の確認)に従って検査し、

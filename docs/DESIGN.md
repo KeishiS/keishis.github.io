@@ -32,17 +32,18 @@
 ブログの全文検索は、初回の入力時に表示言語の `search.json` を読み込みます。
 タイトル、概要、著者、カテゴリ、タグ、本文、コードをブラウザーで検索し、
 タイトルに一致する記事を優先します。
-記事内検索では表示中の本文だけを調べるため、限定公開ページでも利用できます。
 
 ## 記事の表示
 
 タイトルは Astro が `h1` として一度だけ表示し、本文の見出しは AdocWeave が
-`h2` から出力します。目次にも解析済みの見出しと ID を使い、本文のリンク先とそろえます。
+`h2` から出力します。見出しの ID を使って各節の URL をコピーできます。
 読了時間は日本語を毎分 500 字、英語を毎分 220 語として合算し、分単位で切り上げます。
 コードブロックは除き、最低 1 分とします。
 
 日本語の本文は 1 行に全角約 38 字を上限とし、図表とコードには本文欄の全幅を使います。
-大きな表は表の中で横にスクロールできます。印刷時は目次や操作ボタンを省いて 1 列にします。
+大きな表は表の中で横にスクロールできます。
+本文の位置と幅を保つため、[目次](WRITING.md#本文の記法)は右側に十分な余白があるときだけ表示します。
+印刷時は目次と操作ボタンを省きます。
 
 数式は業績の概要にも含まれるため、MathJax を共通レイアウトで読み込みます。
 コードの色分けと画像の拡大は記事に限ります。配色、書体、余白は
@@ -58,8 +59,8 @@
 | URL と記事一覧 | [パスの生成](../src/lib/site.ts)、[記事の分類と並び順](../src/lib/blog.ts) |
 | 原稿と添付ファイル | [原稿の探索](../src/lib/content/articles.ts)、[配信対象の判定](../src/lib/content/assets.ts)、[ファイルの配信](../src/integrations/articleFiles.ts) |
 | 記事の変換と属性 | [AdocWeave の呼び出し](../src/lib/asciidoc.ts)、[コレクションへの登録](../src/lib/content/loader.ts) |
-| 目次と読了時間 | [記事情報の抽出](../src/lib/content/metadata.ts)、[ブログの表示部品](../src/components/blog/) |
-| 検索 | [全文検索](../src/lib/search.ts)、[記事内検索](../src/lib/findInArticle.ts) |
+| 目次と読了時間 | [記事情報の抽出](../src/lib/content/metadata.ts)、[目次の表示](../src/components/blog/ArticleToc.astro) |
+| ブログの全文検索 | [検索処理](../src/lib/search.ts)、[検索欄](../src/components/blog/BlogSearch.astro) |
 
 原稿の検査には AdocWeave CLI、記事の変換には `@adocweave/wasm` を使います。
 それぞれ独立して更新されるため、バージョンは [CLI の設定](../scripts/adocweave-cli.json)

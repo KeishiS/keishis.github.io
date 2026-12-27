@@ -86,7 +86,8 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     const dist = path.join(cwd, "dist");
     const read = (file) => readFileSync(path.join(dist, file), "utf8");
     const unlisted = `ja/private/${hash}`;
-    write("blog/ja/sample/index.adoc", post + "\n<<_test,記事の先頭>>\n");
+    const sections = "\n== Intro\n\n=== Details\n\n== Summary\n";
+    write("blog/ja/sample/index.adoc", post + "\n<<_test,記事の先頭>>\n" + sections);
     write("blog/en/sample/index.adoc", post);
     const categories = ["diary", "review", "essay", "technical", "research", "review"];
     categories.forEach((category, i) => {
@@ -99,7 +100,7 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     write("blog/ja/sample/assets/example.png", "fallback");
     write("blog/ja/sample/assets/other.png", "ja");
     write("blog/en/sample/assets/other.png", "en");
-    write("private/ja/sample/index.adoc", "= Unlisted\n:description: Sample\n\nExample.\n");
+    write("private/ja/sample/index.adoc", "= Unlisted\n:description: Sample\n\nExample.\n" + sections);
     write("private/ja/sample/notes.txt", "unpublished");
     write("private/ja/sample/assets/notes.txt", "unpublished");
     write("private/ja/sample/assets/stale.pdf", "old");
@@ -127,6 +128,15 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
         assert.doesNotMatch(read(file), /hreflang="en"/);
     }
     const sample = read("ja/blog/sample/index.html");
+    for (const html of [sample, read(unlisted + "/index.html")]) {
+        assert.match(html, /<h2 id="_summary">Summary<\/h2>/);
+        assert.match(html, /class="article-toc"/);
+        assert.match(html, /href="#_details"/);
+        assert.doesNotMatch(html, /article-find|find-bar/);
+        assert.match(html, /id="heading-actions"/);
+    }
+    assert.doesNotMatch(read("en/blog/sample/index.html"), /class="article-toc"|article-find/);
+    assert.match(read("ja/blog/index.html"), /id="blog-search"/);
     assert.match(sample, /hreflang="en"/);
     assert.equal(sample.match(/<h1\b/g)?.length, 1);
     assert.match(sample, /<h1 id="_test"/);
@@ -154,7 +164,6 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     assert.ok(page.includes('href="/ja/blog/post-2/" rel="prev"'));
     assert.ok(page.includes('href="/ja/blog/post-4/" rel="next"'));
     assert.ok(page.includes('href="/ja/blog/post-6/"'));
-    assert.doesNotMatch(page, /class="article-toc"/);
 
     const publicOnly = astro("build");
     assert.equal(publicOnly.status, 0, publicOnly.stderr);

@@ -726,7 +726,6 @@ body:has(#image-lightbox[open]) {
         color: black;
     }
     body:has(#article-body) > :is(header, footer),
-    body:has(#article-body) .article-toc,
     body:has(#article-body) [data-article-action],
     #image-lightbox[open] {
         display: none;

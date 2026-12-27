@@ -1,0 +1,12 @@
+---
+import { renderMath } from "@/lib/math";
+import "katex/dist/katex.min.css";
+
+interface Props {
+    text: string;
+}
+
+// 業績の平文では \( … \) だけを組版し、式以外は Astro がエスケープする。
+const parts = Astro.props.text.split(/\\\((.*?)\\\)/s);
+---
+{parts.map((part, index) => index % 2 ? <Fragment set:html={renderMath(part)} /> : part)}

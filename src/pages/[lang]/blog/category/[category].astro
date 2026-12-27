@@ -1,0 +1,26 @@
+---
+import BlogListing from "@/components/blog/BlogListing.astro";
+import { useTranslations } from "@/i18n/utils";
+import { loadTopics, withAlternates } from "@/lib/blog";
+import { categoryPath } from "@/lib/site";
+
+export async function getStaticPaths() {
+    const topics = await loadTopics(({ categories }) => categories, (post, category) => post.category === category);
+    const pages = topics.map(({ lang, name: category, ...listing }) => ({
+        params: { lang, category },
+        props: { lang, category, ...listing },
+    }));
+    return withAlternates(pages, ({ lang, category }) => categoryPath(lang, category));
+}
+
+const { lang, category, ...listing } = Astro.props;
+const t = useTranslations(lang);
+const label = t(`category.${category}`);
+---
+
+<BlogListing
+    {...listing}
+    lang={lang}
+    title={label}
+    description={t("blog.category_description", { category: label })}
+/>

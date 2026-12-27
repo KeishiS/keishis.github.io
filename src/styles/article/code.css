@@ -1,0 +1,92 @@
+/* コードと整形済みテキスト。数式と詩にはそれぞれの書式を使う。 */
+.prose :where(.source-block, .literal-block, pre:not([data-math-language], .verse > pre)) {
+    --code-gutter: clamp(1rem, 3vw, 1.5rem);
+    margin-block: 1.5em;
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+}
+.prose pre:not([data-math-language], .verse > pre) {
+    min-inline-size: 0;
+    padding: 1rem var(--code-gutter);
+    font: 400 0.875rem/1.65 var(--font-mono);
+    tab-size: 4;
+}
+/* prose-lg が code をさらに縮小するため、pre で決めた文字サイズを継承する。 */
+.prose .source-block pre > code {
+    font: inherit;
+}
+@media (min-width: 48rem) {
+    .prose pre:not([data-math-language], .verse > pre) {
+        font-size: 0.9375rem;
+    }
+}
+.prose figure:is(.source-block, .literal-block) > pre {
+    margin: 0;
+    border: none;
+    background: transparent;
+    flex: 1;
+}
+.prose figure:is(.source-block, .literal-block) > figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding: 0.375rem var(--spacing-gap-md) 0.375rem var(--code-gutter);
+    border-block-end: 1px solid var(--color-border);
+    color: var(--color-fg-subtle);
+    font: 500 0.875rem/1.5 var(--font-sans);
+}
+.prose .source-block :is(.code-title, .code-language:first-child) {
+    margin-inline-end: auto;
+}
+/* 説明文に含まれるコードは等幅で示し、タイトルの中に枠を重ねない。 */
+.prose .code-title code {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+}
+.prose .code-language {
+    flex: none;
+    max-inline-size: 40%;
+    color: var(--color-fg-muted);
+    font-size: 0.8125rem;
+}
+/* タイトルのない 1 行のコードでは、スクロール領域の隣にコピー操作を置く。 */
+.prose .source-block:not(:has(> figcaption)) {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--spacing-gap-md);
+}
+
+/* Shiki が出力する構文ごとの色。テーマを切り替えても HTML は同じ。 */
+.prose .source-block {
+    --shiki-foreground: var(--color-code-text);
+    --shiki-token-keyword: var(--color-accent);
+    --shiki-token-function: var(--color-info);
+    --shiki-token-constant: var(--color-code-constant);
+    --shiki-token-string: var(--color-code-string);
+    --shiki-token-string-expression: var(--color-code-string);
+    --shiki-token-comment: var(--color-fg-muted);
+    --shiki-token-punctuation: var(--color-fg-subtle);
+    --shiki-token-parameter: var(--color-code-text);
+    --shiki-token-link: var(--color-accent-strong);
+    --shiki-token-inserted: var(--color-accent);
+    --shiki-token-deleted: var(--color-danger);
+    --shiki-token-changed: var(--color-code-string);
+}
+
+/* 行番号をコード本文に含めず、空行にも同じ幅を確保する。 */
+.prose .source-block .line[data-line]::before {
+    content: attr(data-line);
+    display: inline-block;
+    inline-size: var(--line-number-width);
+    margin-inline-end: 1.25em;
+    padding-inline-end: 1em;
+    box-sizing: content-box;
+    border-inline-end: 1px solid var(--color-border);
+    text-align: end;
+    color: var(--color-fg-muted);
+    user-select: none;
+}

@@ -1,0 +1,122 @@
+---
+import { categoryPath, homePath, postPath, tagPath } from "@/lib/site";
+import type { CollectionEntry } from "astro:content";
+import ArticleActions from "@/components/blog/ArticleActions.astro";
+import ArticleImageViewer from "@/components/blog/ArticleImageViewer.astro";
+import ArticleToc from "@/components/blog/ArticleToc.astro";
+import Tag from "@/components/primitives/Tag.astro";
+import { useTranslations } from "@/i18n/utils";
+import BaseLayout from "./BaseLayout.astro";
+import "katex/dist/katex.min.css";
+
+interface Props {
+    article: CollectionEntry<"blog">["data"] | CollectionEntry<"private">["data"];
+    alternatePath?: string;
+}
+
+const { article, alternatePath } = Astro.props;
+const { lang, title, description, author, publishedAt, bodyHtml } = article;
+const post = "slug" in article ? article : undefined;
+const column = "mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8";
+const t = useTranslations(lang);
+const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" });
+const showUpdated = post && post.updatedAt.getTime() !== post.publishedAt.getTime();
+---
+
+<BaseLayout
+    subtitle={title}
+    description={description}
+    lang={lang}
+    alternatePath={alternatePath}
+    image={post ? `${postPath(lang, post.slug)}og.png` : undefined}
+    robots={post ? undefined : "noindex, nofollow"}
+>
+    <article class="@container bg-bg py-12 md:py-16">
+        <div class={column}>
+            <header class="mb-10 border-b border-border-strong pb-8 text-center md:mb-14 md:pb-10">
+                {post && (
+                    <div class="mb-5 flex flex-wrap items-baseline justify-center gap-x-4 gap-y-2">
+                        <a href={categoryPath(lang, post.category)} class="text-sm font-medium text-accent underline-offset-4 hover:underline">
+                            {t(`category.${post.category}`)}
+                        </a>
+                        {post.tags.map((tag) => <Tag text={tag} href={tagPath(lang, tag)} />)}
+                    </div>
+                )}
+                <h1 id={article.titleId} class="scroll-mt-20 font-display text-2xl leading-relaxed font-semibold text-balance wrap-anywhere sm:text-4xl sm:leading-normal">
+                    {title}
+                </h1>
+                {!post && <p class="mx-auto mt-4 max-w-prose leading-8 text-fg-subtle">{description}</p>}
+                {(publishedAt || author) && (
+                    <div class="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-fg-muted tabular-nums">
+                        {publishedAt && (
+                            <span>
+                                {t("post.published_at")}{" "}
+                                <time datetime={publishedAt.toISOString()}>{dateFormat.format(publishedAt)}</time>
+                            </span>
+                        )}
+                        {showUpdated && (
+                            <span>
+                                {t("post.updated_at")}{" "}
+                                <time datetime={post.updatedAt.toISOString()}>{dateFormat.format(post.updatedAt)}</time>
+                            </span>
+                        )}
+                        {author && <span>{t("post.author")} {author}</span>}
+                    </div>
+                )}
+            </header>
+        </div>
+
+        <div class="article-grid">
+            <div class={column}>
+                <div
+                    id="article-body"
+                    class="prose prose-lg max-w-none"
+                    set:html={bodyHtml}
+                />
+                <ArticleActions lang={lang} />
+            </div>
+            {article.headings.length >= 3 && (
+                <aside class="toc-column">
+                    <ArticleToc headings={article.headings} lang={lang} />
+                </aside>
+            )}
+        </div>
+
+        <div class:list={[column, "print:hidden"]}>
+            <slot />
+            {post && (
+                <div class="mt-16 border-t border-border pt-8">
+                    <a href={homePath(lang)} class="text-sm text-accent underline-offset-4 hover:underline">
+                        &larr; {t("blog.back_to_home")}
+                    </a>
+                </div>
+            )}
+        </div>
+    </article>
+
+    <ArticleImageViewer lang={lang} />
+</BaseLayout>
+
+<style>
+    .toc-column {
+        display: none;
+    }
+
+    /* 中央の 56rem は固定し、左右に 12rem ずつ確保できるときだけ右側に目次を置く。 */
+    @media screen {
+        @container (min-width: 80rem) {
+            .article-grid {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) var(--container-4xl) minmax(0, 1fr);
+            }
+            .article-grid > div {
+                grid-column: 2;
+            }
+            .toc-column {
+                display: block;
+                max-width: 16rem;
+                margin-inline-end: var(--spacing-gap-md);
+            }
+        }
+    }
+</style>

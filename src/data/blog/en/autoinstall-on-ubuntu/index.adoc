@@ -5,10 +5,7 @@
 :published_at: 2024-08-26
 :revdate: 2024-08-26
 
-[WARNING]
-====
-This article was automatically translated from the Japanese original. Please refer to the Japanese article for accurate information.
-====
+NOTE: This article was machine-translated from Japanese. Please refer to the Japanese original for accuracy.
 
 == Introduction
 
@@ -44,7 +41,7 @@ Therefore, this article explains assuming a virtual machine on VirtualBox.
 Just in case, the detailed versions are summarized as follows:
 
 * Host OS: ArchLinux, kernel: 6.10.6-arch1-1
-    * VirtualBox 7.0.20
+** VirtualBox 7.0.20
 * Guest OS: Ubuntu-Server 24.04
 
 == About Subiquity Autoinstall
@@ -77,7 +74,7 @@ Here, for the sake of simplicity, we use the settings shown in <<lst-user_data>>
 
 .user-data
 [[lst-user_data]]
-[source,bash]
+[source,yaml]
 ----
 #cloud-config
 autoinstall:
@@ -136,8 +133,8 @@ When you come this far, the remaining work is simple.
 . First, create a virtual machine of an appropriate size with VirtualBox etc.
 . Open the `Settings > Storage` item of the individual virtual machine
 . Add the following two files with `adds optical drive`
-    * Ubuntu-Server ISO file
-    * Created `user-data.iso`
+** Ubuntu-Server ISO file
+** Created `user-data.iso`
 . Start the virtual machine. After loading various things, `Continue with autoinstall? (yes/no)` is displayed, so answer it and the process proceeds.
 
 == Summary and Chat

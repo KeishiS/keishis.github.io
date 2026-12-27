@@ -1,0 +1,23 @@
+---
+import BlogListing from "@/components/blog/BlogListing.astro";
+import { otherLocale, useTranslations } from "@/i18n/utils";
+import { loadBlogListings } from "@/lib/blog";
+import { blogPath } from "@/lib/site";
+
+export async function getStaticPaths() {
+    const groups = await loadBlogListings();
+    return groups.map((group) => ({ params: { lang: group.lang }, props: group }));
+}
+
+const { lang, ...listing } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BlogListing
+    {...listing}
+    lang={lang}
+    title={t("blog.list_title")}
+    description={t("blog.list_description")}
+    alternatePath={blogPath(otherLocale(lang))}
+    allPosts
+/>

@@ -1,0 +1,110 @@
+---
+import { useTranslations, type Locale } from "@/i18n/utils";
+
+interface Props {
+    lang: Locale;
+    headings: { id: string; text: string; level: number }[];
+}
+
+const { headings, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<nav class="article-toc" aria-label={t("post.contents")}>
+    <details open>
+        <summary>{t("post.contents")}</summary>
+        <ol>
+            {headings.map(({ id, text, level }) => (
+                <li class:list={{ subsection: level === 3 }}>
+                    <a href={`#${encodeURIComponent(id)}`}>{text}</a>
+                </li>
+            ))}
+        </ol>
+    </details>
+</nav>
+
+<script>
+    const toc = document.querySelector<HTMLDetailsElement>(".article-toc details");
+    if (toc) {
+        const links = Array.from(toc.querySelectorAll("a"));
+        const sections = links.map((link) => ({
+            link,
+            heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+        }));
+
+        let active: HTMLAnchorElement | undefined;
+        function updateSection() {
+            if (!toc?.offsetWidth || !toc.open) return;
+            // 短い最終節は固定ヘッダーまで届かないため、最下部では画面内の最後の見出しを選ぶ。
+            const atBottom = window.scrollY > 0 &&
+                window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+            const threshold = atBottom ? window.innerHeight : 100;
+            let current = links[0];
+            for (const { link, heading } of sections) {
+                if (!heading) continue;
+                if (heading.getBoundingClientRect().top > threshold) break;
+                current = link;
+            }
+            if (active === current) return;
+            active?.removeAttribute("aria-current");
+            current.setAttribute("aria-current", "location");
+            active = current;
+
+            // 長い目次は、本文のスクロール位置を変えずに目次内だけ移動する。
+            const list = current.closest("ol");
+            if (!list || !list.clientHeight) return;
+            const rect = current.getBoundingClientRect();
+            const box = list.getBoundingClientRect();
+            if (rect.top < box.top) list.scrollTop += rect.top - box.top;
+            if (rect.bottom > box.bottom) list.scrollTop += rect.bottom - box.bottom;
+        }
+
+        toc.addEventListener("toggle", updateSection);
+        window.addEventListener("scroll", updateSection, { passive: true });
+        window.addEventListener("resize", updateSection);
+        updateSection();
+    }
+</script>
+
+<style>
+    .article-toc {
+        position: sticky;
+        top: calc(var(--spacing-section) + var(--spacing-gap-lg));
+        padding-block-start: var(--spacing-gap-md);
+        border-top: 1px solid var(--color-accent);
+        font-size: 0.9rem;
+    }
+    summary {
+        color: var(--color-fg);
+        font-weight: 600;
+        cursor: pointer;
+    }
+    ol {
+        margin-top: var(--spacing-gap-sm);
+        max-height: calc(100dvh - 11rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    a {
+        display: block;
+        padding: 0.4rem var(--spacing-gap-sm);
+        border-inline-start: 2px solid transparent;
+        color: var(--color-fg-subtle);
+        overflow-wrap: anywhere;
+    }
+    .subsection a {
+        padding-inline-start: var(--spacing-gap-lg);
+    }
+    a:hover {
+        text-decoration: underline;
+    }
+    a:focus-visible {
+        outline-offset: -2px;
+    }
+    a[aria-current] {
+        border-color: var(--color-accent-strong);
+        color: var(--color-fg);
+        background: var(--color-accent-soft);
+        font-weight: 600;
+    }
+</style>

@@ -1,89 +1,92 @@
-= Rust実装を動的ライブラリ化してPython/Juliaパッケージとして公開する
+[#_rust実装を動的ライブラリ化してpython_juliaパッケージとして公開する]
+= Rust 実装を動的ライブラリ化して Python/Julia パッケージとして公開する
 :author: KeishiS
-:description: Rustで実装したコードを軸にPython/Julia用のパッケージとして公開するRTAをします．
+:description: Rust で実装したコードを軸に Python/Julia 用のパッケージとして公開する RTA をします。
 :tags: Rust, Julia, Python
 :published_at: 2025-12-03
 :revdate: 2025-12-03
 
 == まえがき
 
-これは https://qiita.com/advent-calendar/2025/sokendai-stats[総研大 統計科学コース Advent Calendar 2025] 3日目の記事です．
-企画して頂いた https://qiita.com/Aconitum3[とりさん] をはじめ，一緒に企画を盛り上げてくれている皆さん，ありがとうございます．
+これは
+https://qiita.com/advent-calendar/2025/sokendai-stats[総研大 統計科学コース Advent Calendar 2025] 3日目の記事です。
+企画して頂いた
+https://qiita.com/Aconitum3[とりさん]をはじめ、一緒に企画を盛り上げてくれている皆さん、ありがとうございます。
 
-さて https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] に引き続き本日2本目ですが，
-こちらでは *Rust実装をPython/Juliaラッパーする* ことをしたいと思います．
+さて
+https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] に引き続き本日2本目ですが、
+こちらでは *Rust 実装を Python/Julia ラッパーする* ことをしたいと思います。
 
 == 背景
 
-はじめにML系の国際学会において，私が個人的に思っていることを2つ挙げたいと思います．
+はじめに ML 系の国際学会において、私が個人的に思っていることを2つ挙げたいと思います。
 
-まず1つ目に，ML系の国際学会の投稿要件には *再現性* の記述が含まれており，ソースコードも補足資料へ含めることが推奨されています．
-採択論文の多くはGitHubリポジトリへのリンクが記述されているため，一見すると再現性が担保されているように見えます．
-しかしながら公開されているソースコードの少なくない割合が適切な作法に則っていないため，開発時と同じ環境構築が難しいことが多々あります．
+まず1つ目に、ML 系の国際学会の投稿要件には *再現性* の記述が含まれており、ソースコードも補足資料へ含めることが推奨されています。
+採択論文の多くは GitHub リポジトリへのリンクが記述されているため、一見すると再現性が担保されているように見えます。
+しかしながら公開されているソースコードの少なくない割合が適切な作法に則っていないため、開発時と同じ環境構築が難しいことが多々あります。
 
-2つ目は1つ目と関連しますが，適切な作法に則っていないため第三者からすると，公開されているコードの使い方がわかりにくいことがあります．
-これは利用者としても不便ですが，開発者としても意図しない比較をされる可能性があるため望ましくありません．
+2つ目は1つ目と関連しますが、適切な作法に則っていないため第三者からすると、公開されているコードの使い方がわかりにくいことがあります。
+これは利用者としても不便ですが、開発者としても意図しない比較をされる可能性があるため望ましくありません。
 
-．．．という方便のもと，この記事では直近の研究で取り組んだ，手法公開のためのパッケージ作りの事をまとめます．
+……という方便のもと、この記事では直近の研究で取り組んだ、手法公開のためのパッケージ作りの事をまとめます。
 
-* Rust実装の動的ライブラリ化
-* Pythonからのアクセス方法とパッケージ化
-* Juliaからのアクセス方法とパッケージ化
+* Rust 実装の動的ライブラリ化
+* Python からのアクセス方法とパッケージ化
+* Julia からのアクセス方法とパッケージ化
 
 想定読者:: プログラミングに多少慣れている方
-実行環境:: NixOS 25.05, cargo 1.91.1, uv 0.7.22, Julia 1.10.9
+実行環境:: NixOS 25.05、cargo 1.91.1、uv 0.7.22、Julia 1.10.9
 
 == 事前知識
 
-本題に入る前にいくつか事前知識を記載しておきます．
+本題に入る前にいくつか事前知識を記載しておきます。
 
-動的ライブラリ:: Linuxであれば `*.so` , MacOSであれば `*.dylib` , Windowsであれば `*.dll` という拡張子のファイルで，プログラム実行時に読み込まれます．実行プログラム（ここでいうPythonやJuliaプログラム）には「このライブラリが必要だよ」という情報のみ含まれている事が特徴です．静的ライブラリはコンパイル時に実行プログラムへ組み込まれるという点が異なります．
-Pythonパッケージ公開の仕組み:: https://pypi.org/[PyPI(Python Package Index)] というリポジトリへパッケージをアップロードすることにより `pip install <package name>` でインストールできるようになります．
-Juliaパッケージ公開の仕組み:: https://github.com/JuliaRegistries/General[General Registry] と呼ばれるGitリポジトリへ，パッケージのメタ情報（パッケージ本体がどこに置かれているかやバージョン情報等）をプルリクエスト & マージされることで `Pkg.add("<package name>")` でインストールできるようになります．
+動的ライブラリ:: Linux であれば `*.so`、macOS であれば `*.dylib`、Windows であれば `*.dll` という拡張子のファイルで、プログラム実行時に読み込まれます。実行プログラム（ここでいう Python や Julia プログラム）には「このライブラリが必要だよ」という情報のみ含まれている事が特徴です。静的ライブラリはコンパイル時に実行プログラムへ組み込まれるという点が異なります。
+Python パッケージ公開の仕組み:: https://pypi.org/[PyPI（Python Package Index）]というリポジトリへパッケージをアップロードすることにより `pip install <package name>` でインストールできるようになります。
+Julia パッケージ公開の仕組み:: https://github.com/JuliaRegistries/General[General Registry] と呼ばれる Git リポジトリへ、パッケージのメタ情報（パッケージ本体がどこに置かれているかやバージョン情報等）をプルリクエスト & マージされることで `Pkg.add("<package name>")` でインストールできるようになります。
 
-PyPIの場合はアップロードしたパッケージを削除することで検索結果から消すことができますが，
-JuliaのGeneral Registryの場合，一度マージされるとそのメタ情報は基本的に消せないという違いがあります．
+PyPI の場合はアップロードしたパッケージを削除することで検索結果から消すことができますが、Julia の General Registry の場合、一度マージされるとそのメタ情報は基本的に消せないという違いがあります。
 
-したがって本記事では *作成したPythonパッケージをPyPIへ登録する* ところまで行いますが， *Juliaのパッケージでは，後はGeneral Registryへ登録するだけ* というところで止めることにします．
+したがって本記事では *作成した Python パッケージを PyPI へ登録する* ところまで行いますが、*Julia のパッケージでは、後は General Registry へ登録するだけ* というところで止めることにします。
 
 == 本題
 
-それでは全体的な流れの説明をします．ここではコアアルゴリズムをRustで実装し，
-その関数をPython/Juliaから呼び出せるようにします．開発する順番としては，
+それでは全体的な流れの説明をします。ここではコアアルゴリズムを Rust で実装し、
+その関数を Python/Julia から呼び出せるようにします。開発する順番としては、
 
-. Rustのコアアルゴリズムを実装
-. Pythonからのアクセスとパッケージ化
-. Juliaからのアクセスとパッケージ化
+. Rust のコアアルゴリズムを実装
+. Python からのアクセスとパッケージ化
+. Julia からのアクセスとパッケージ化
 
-という流れで着手します．コアアルゴリズムは今回の興味の対象外なので簡単な関数を実装します．
-またPython→Juliaの順番には明確な理由があり，Rust↔Pythonの連携は容易に実現可能なクレートが提供されています．
-そのフォーマットに準拠したうえでJulia実装を行うのが *現状最も安定した開発ができる* と思われます．
+という流れで着手します。コアアルゴリズムは今回の興味の対象外なので簡単な関数を実装します。
+また Python→Julia の順番には明確な理由があり、Rust↔Python の連携は容易に実現可能なクレートが提供されています。
+そのフォーマットに準拠したうえで Julia 実装を行うのが *現状最も安定した開発ができる* と思われます。
 
-また全体はモノリポジトリ，つまり単一のGitリポジトリでRust/Python/Juliaコードのすべてを管理します．
-色々な良し悪しがありますが，小規模の範囲では連携の手間が減ります．
+また全体はモノリポジトリ、つまり単一の Git リポジトリで Rust/Python/Julia コードのすべてを管理します。
+色々な良し悪しがありますが、小規模の範囲では連携の手間が減ります。
 
-最終的な完成コードは https://github.com/KeishiS/keishis_sandbox[私のリポジトリ] に置いてあります．
+最終的な完成コードは
+https://github.com/KeishiS/keishis_sandbox[私のリポジトリ]に置いてあります。
 
-=== Rustでのコアアルゴリズムの実装
+[#_rustでのコアアルゴリズムの実装]
+=== Rust でのコアアルゴリズムの実装
 
-Rust↔Pythonの連携に関しては既に https://github.com/PyO3/maturin[PyO3/maturin] というツールが提供されているため，
-これを利用するのが現状最も良いです． `PyO3` はRustでPythonの型を扱ったり，Rustで書いた関数やモジュールを
-Pythonのそれに対応付けたりするためのクレートであり， `maturin` はRustとPythonの連携を容易にする環境設定を提供し，
-ビルドやパッケージ化を支援するツールです．
+Rust↔Python の連携に関しては既に https://github.com/PyO3/maturin[PyO3/maturin] というツールが提供されているため、
+これを利用するのが現状最も良いです。PyO3 は Rust で Python の型を扱ったり、Rust で書いた関数やモジュールを
+Python のそれに対応付けたりするためのクレートであり、maturin は Rust と Python の連携を容易にする環境設定を提供し、
+ビルドやパッケージ化を支援するツールです。
 
-`maturin` のインストール方法はドキュメントに記述されているのでそちらを参照していただくとして，
-早速実装に移りましょう．ここでは `keishis_sandbox` というライブラリ名にします．
-PyPIへのパッケージのアップロードにおいて，パッケージ名はリポジトリ全体で一意でなければならないため，
-そのことを考慮して名前を決めてください．
+maturin のインストール方法はドキュメントに記述されているのでそちらを参照していただくとして、
+早速実装に移りましょう。ここでは `keishis_sandbox` というライブラリ名にします。PyPI へのパッケージのアップロードにおいて、パッケージ名はリポジトリ全体で一意でなければならないため、
+そのことを考慮して名前を決めてください。
 
 [source,bash]
 ----
 > maturin new -b pyo3 keishis_sandbox
 ----
 
-コアアルゴリズムの内容は今回の趣旨ではないため，ここでは簡単のために
-*2つの整数を受け取り，足し算した値を返す関数* `_mysum` を実装して，
-Python/Juliaから呼び出せるようにします．
+コアアルゴリズムの内容は今回の趣旨ではないため、ここでは簡単のために
+*2つの整数を受け取り、足し算した値を返す関数* `_mysum` を実装して、Python/Julia から呼び出せるようにします。
 
 .src/lib.rs
 [source,rust]
@@ -93,8 +96,8 @@ fn _mysum(a: i64, b: i64) -> i64 {
 }
 ----
 
-また自動生成されるファイルにはGitHub ActionsのCI/CD設定も含まれていますが，
-この段階で動作されても困るので一部修正しておきます．
+また自動生成されるファイルには GitHub Actions の CI/CD 設定も含まれていますが、
+この段階で動作されても困るので一部修正しておきます。
 
 ..github/workflows/deploy.yml
 [source,yaml]
@@ -112,11 +115,11 @@ on:
 ...
 ----
 
-=== Pythonからのアクセスとパッケージ化
+[#_pythonからのアクセスとパッケージ化]
+=== Python からのアクセスとパッケージ化
 
-先程の関数をPythonから呼び出せるようにします．
-pyo3を使う場合，Pythonコードを全く書かず，Rustコード単体でもPythonモジュールを作成することができます．
-例えば <<pymodule_in_rust>> のように記述すれば <<exec:pymodule_in_rust>> の流れで呼び出すことができます．
+先程の関数を Python から呼び出せるようにします。PyO3 を使う場合、Python コードを全く書かず、Rust コード単体でも Python モジュールを作成することができます。
+例えば<<pymodule_in_rust>>のように記述すれば<<exec:pymodule_in_rust>>の流れで呼び出すことができます。
 
 .src/lib.rs
 [[pymodule_in_rust]]
@@ -143,7 +146,7 @@ mod keishis_sandbox {
 
 .実行手順
 [[exec:pymodule_in_rust]]
-[source,bash]
+[source,text]
 ----
 > uv sync
 > maturin develop
@@ -154,19 +157,20 @@ mod keishis_sandbox {
 3
 ----
 
-==== Pythonでのラッピング
+[#_pythonでのラッピング]
+==== Python でのラッピング
 
-ML系であれば複雑な入力データを扱いたい状況が多々ありますが，
-その処理をすべてRustに投げるのはRust側のコードが煩雑になる原因です．
-またRustコードはJuliaとも共有化することを考慮すると，入力データをPython/Julia側で整形し，
-必要な情報のみをRust側に渡すのが望ましく，その場合，最終的なパッケージの形成は
-先程のようにRust側で完結するのではなく，Pythonコードで行うのが良いでしょう．
+ML 系であれば複雑な入力データを扱いたい状況が多々ありますが、
+その処理をすべて Rust に投げるのは Rust 側のコードが煩雑になる原因です。
+また Rust コードは Julia とも共有化することを考慮すると、入力データを Python/Julia 側で整形し、
+必要な情報のみを Rust 側に渡すのが望ましく、その場合、最終的なパッケージの形成は
+先程のように Rust 側で完結するのではなく、Python コードで行うのが良いでしょう。
 
-そこで `mkdir ./python/keishis_sandbox` でPythonパッケージのディレクトリを作成したうえで
-<<rename_pyproject>> のように `pyproject.toml` を編集します．この編集には以下の目的があります．
+そこで `mkdir ./python/keishis_sandbox` で Python パッケージのディレクトリを作成したうえで
+<<rename_pyproject>>のように `pyproject.toml` を編集します。この編集には以下の目的があります。
 
-* 頒布用のPythonパッケージのコードが `python` ディレクトリにあることを指定
-* Rustでビルドされたモジュールの名称を `_keishis_sandbox` という名称で `keishis_sandbox` 以下に配置することを指定
+* 頒布用の Python パッケージのコードが `python` ディレクトリにあることを指定
+* Rust でビルドされたモジュールの名称を `_keishis_sandbox` という名称で `keishis_sandbox` 以下に配置することを指定
 * バインディング方式として `pyo3` を指定
 
 .pyproject.toml
@@ -193,8 +197,8 @@ module-name = "keishis_sandbox._keishis_sandbox"
 bindings = "pyo3"
 ----
 
-モジュール名を `_keishis_sandbox` へ変更することを <<rename_pymodule_in_rust>>
-のように明示的に `src/lib.rs` へ記述します．
+モジュール名を `_keishis_sandbox` へ変更することを
+<<rename_pymodule_in_rust>>のように明示的に `src/lib.rs` へ記述します。
 
 .src/lib.rs
 [[rename_pymodule_in_rust]]
@@ -216,11 +220,11 @@ mod keishis_sandbox {
 }
 ----
 
-あとは通常のパッケージ作成のように `+./python/keishis_sandbox/__init__.py+` を<<rename_init_py>> のように記述したうえで
-<<exec:rename_init_py>> を実行すると動作確認できます．
-これでRustで作った関数を内包しつつ，Pythonコードも内包したパッケージが作成できました．
+あとは通常のパッケージ作成のように `+./python/keishis_sandbox/__init__.py+` を<<rename_init_py>>のように記述したうえで
+<<exec:rename_init_py>>を実行すると動作確認できます。
+これで Rust で作った関数を内包しつつ、Python コードも内包したパッケージが作成できました。
 
-.`+python/test_keishis/__init__.py+`
+.+python/keishis_sandbox/__init__.py+
 [[rename_init_py]]
 [source,python]
 ----
@@ -236,7 +240,7 @@ __all__ = ["mysub", "mysum"]
 
 .実行手順
 [[exec:rename_init_py]]
-[source,bash]
+[source,text]
 ----
 > maturin develop
 > source .venv/bin/activate
@@ -250,11 +254,10 @@ __all__ = ["mysub", "mysum"]
 
 ==== 頒布前の整理1: 型情報の追加
 
-エディタによっては `+__init__.py+` の `from ._keishis_sandbox import ...` で未解決シンボルの警告が出ているかもしれません．
-これを修正するためにまず <<refactoring_pyi>> のように型情報ファイルを作成し，
-`touch python/keishis_sandbox/py.typed` で空のマーカーファイルを置くことで型情報のサポートを明示します．
+エディタによっては `+__init__.py+` の `from ._keishis_sandbox import ...` で未解決シンボルの警告が出ているかもしれません。
+これを修正するためにまず<<refactoring_pyi>>のように型情報ファイルを作成し、`touch python/keishis_sandbox/py.typed` で空のマーカーファイルを置くことで型情報のサポートを明示します。
 
-.`python/keishis_sandbox/_keishis_sandbox.pyi`
+.+python/keishis_sandbox/_keishis_sandbox.pyi+
 [[refactoring_pyi]]
 [source,python]
 ----
@@ -263,17 +266,17 @@ def mysum(a: int, b: int) -> int: ...
 
 ==== 頒布前の整理2: パッケージのメタ情報整理
 
-`pyproject.toml` に記載するメタ情報を整理しますが，
-確定で修正していただきたいのは `[project.version]` の部分です．
-デフォルトでは `dynamic = ["version"]` になっており，これは `Cargo.toml` の
-バージョン情報を参照する形になっています．しかしRustによるコアアルゴリズムのバージョンと
-Pythonパッケージの情報は分けたほうがよいため，ここでは `version="x.x.x"` で直接バージョン指定します．
+`pyproject.toml` に記載するメタ情報を整理しますが、
+確定で修正していただきたいのは `[project.version]` の部分です。
+デフォルトでは `dynamic = ["version"]` になっており、これは `Cargo.toml` の
+バージョン情報を参照する形になっています。しかし Rust によるコアアルゴリズムのバージョンと
+Python パッケージの情報は分けたほうがよいため、ここでは `version="x.x.x"` で直接バージョン指定します。
 
-また今回，PyPIへのアップロードはGitHub Actionsを介して行うため， `[project.urls]`
-でリポジトリ情報を記載します．
+また今回、PyPI へのアップロードは GitHub Actions を介して行うため、`[project.urls]`
+でリポジトリ情報を記載します。
 
-その他の項目については私も慣れていないため，適宜有名なPythonパッケージの書き方を参考にしてください．
-最終的には <<final_pyproject>> のようになりました．
+その他の項目については私も慣れていないため、適宜有名な Python パッケージの書き方を参考にしてください。
+最終的には<<final_pyproject>>のようになりました。
 
 .pyproject.toml
 [[final_pyproject]]
@@ -303,28 +306,30 @@ module-name = "keishis_sandbox._keishis_sandbox"
 bindings = "pyo3"
 ----
 
-==== 頒布前の整理3: PyPIの準備
+[#_頒布前の整理3_pypiの準備]
+==== 頒布前の整理3: PyPI の準備
 
-以前は `.pypirc` ファイルにトークン情報を格納してローカルからアップロード，みたいな事をしてましたが，
-最近はGitHub Actionsから直接アップロードできるようになったのでそちらを利用します．
+以前は `.pypirc` ファイルにトークン情報を格納してローカルからアップロード、みたいな事をしてましたが、
+最近は GitHub Actions から直接アップロードできるようになったのでそちらを利用します。
 
 . https://pypi.org/[PyPI] のアカウントページから *Publishing* タブを開く
-. *Pending Publisher* セクションで必須項目の入力を行って *Add* ボタンを押下
+. *Pending Publisher* セクションで必須項目の入力を行って btn:[Add] ボタンを押下
 
-これで該当のGitHub Actionsからアップロードできるようになります．
+これで該当の GitHub Actions からアップロードできるようになります。
 
-.本記事設定でのPending Publisherの入力例
-image::assets/pending.png[]
+.本記事設定での Pending Publisher の入力例
+image::assets/pending.png[PyPI の GitHub 設定で KeishiS の keishis_sandbox リポジトリと deploy.yml を指定した画面]
 
-==== 頒布用のGitHub Actions設定
+[#_頒布用のgithub_actions設定]
+==== 頒布用の GitHub Actions 設定
 
-最後にGitHub Actionsの設定を行います．基本的に自動生成されたものを利用しますが，
-以下の点を修正します．
+最後に GitHub Actions の設定を行います。基本的に自動生成されたものを利用しますが、
+以下の点を修正します。
 
-* Rust/Python/Juliaそれぞれでバージョンのタグ分けをしたいので，Pythonのパッケージ更新の際は `py-v0.1.0` のフォーマットを利用
-* 初期状態だと色んなコンパイル環境(ubuntu/windows/mac, x86_64/x86/arm/etc...)がありますが，一般的な環境に絞る
+* Rust/Python/Julia それぞれでバージョンのタグ分けをしたいので、Python のパッケージ更新の際は `py-v0.1.0` のフォーマットを利用
+* 初期状態だと色んなコンパイル環境（ubuntu/windows/mac、x86_64/x86/arm など）がありますが、一般的な環境に絞る
 
-ということを考慮して <<init_python_deploy>> という形になります．
+ということを考慮して<<init_python_deploy>>という形になります。
 
 ..github/workflows/deploy.yml
 [[init_python_deploy]]
@@ -462,10 +467,10 @@ jobs:
                   args: --non-interactive --skip-existing wheels-*/*
 ----
 
-これで頒布の準備ができましたので，GitHubリポジトリにpushして，
-タグを付与してやればGitHub Actionsが動作し，PyPIへのアップロードが行われます（<<push_python_tag>>）．
+これで頒布の準備ができましたので、GitHub リポジトリに push して、
+タグを付与してやれば GitHub Actions が動作し、PyPI へのアップロードが行われます（<<push_python_tag>>）。
 
-.タグのpush
+.タグの push
 [[push_python_tag]]
 [source,bash]
 ----
@@ -473,14 +478,14 @@ jobs:
 > git push origin py-v0.1.0
 ----
 
-一般に公開されたかはまっさらな環境で<<python_publish_check>>のように確認してください．
+一般に公開されたかはまっさらな環境で<<python_publish_check>>のように確認してください。
 
 .動作確認
 [[python_publish_check]]
-[source,bash]
+[source,text]
 ----
 > uv init check && cd check
-> uv add keishis-sandbox # パッケージ名だとunderlineはハイフンになるので注意
+> uv add keishis-sandbox # パッケージ名ではアンダースコアがハイフンになるので注意
 > source .venv/bin/activate
 > python
 >>> import keishis_sandbox
@@ -490,19 +495,20 @@ jobs:
 -1
 ----
 
-=== Juliaからのアクセスとパッケージ化
+[#_juliaからのアクセスとパッケージ化]
+=== Julia からのアクセスとパッケージ化
 
-今回のように動的ライブラリをJuliaから呼び出すようなパッケージを作りたい時，
-王道は https://github.com/JuliaPackaging/BinaryBuilder.jl[BinaryBuilder] を利用することだと思います．
-しかしこちらも一度登録すると削除が難しいため，今回はビルドした動的ライブラリをGitHubリポジトリへアップロードし，
-Juliaパッケージをインストールした際はそれをダウンロードするという形を取ります．
+今回のように動的ライブラリを Julia から呼び出すようなパッケージを作りたい時、
+王道は https://github.com/JuliaPackaging/BinaryBuilder.jl[BinaryBuilder] を利用することだと思います。
+しかしこちらも一度登録すると削除が難しいため、今回はビルドした動的ライブラリを GitHub リポジトリへアップロードし、Julia パッケージをインストールした際はそれをダウンロードするという形を取ります。
 
-==== Python向けビルドとJulia向けビルドの分離
+[#_python向けビルドとjulia向けビルドの分離]
+==== Python 向けビルドと Julia 向けビルドの分離
 
-Julia向けのビルドにPythonの情報は不要なのでそのあたりの整理を行います．具体的には以下の通りです．
+Julia 向けのビルドに Python の情報は不要なのでそのあたりの整理を行います。具体的には以下の通りです。
 
-* featureフラグによるJulia/Python向けの切り替え（`src/lib.rs` と `Cargo.toml`）
-* featureフラグ付与によるPythonのデプロイ修正（`.github/workflows/deploy.yml` と `pyproject.toml`）
+* feature フラグによる Julia/Python 向けの切り替え（`src/lib.rs` と `Cargo.toml`）
+* feature フラグ付与による Python のデプロイ修正（`.github/workflows/deploy.yml` と `pyproject.toml`）
 
 .Cargo.toml
 [[add_features_cargo]]
@@ -577,11 +583,12 @@ version = "0.1.1"
 ...
 ----
 
-これで一回pushして，パッケージの更新が適切に行われるか確認してください．
+これで一回 push して、パッケージの更新が適切に行われるか確認してください。
 
-==== Julia向けのコード追加
+[#_julia向けのコード追加]
+==== Julia 向けのコード追加
 
-`src/lib.rs` へJulia向けのコードを追記します．
+`src/lib.rs` へ Julia 向けのコードを追記します。
 
 .src/lib.rs
 [source,rust]
@@ -595,9 +602,10 @@ pub extern "C" fn mysum(a: i64, b: i64) -> i64 {
 }
 ----
 
-==== GitHub Releaseでの動的ライブラリ配布
+[#_github_releaseでの動的ライブラリ配布]
+==== GitHub Release での動的ライブラリ配布
 
-`.github/workflows/rust-deploy.yml` を新たに作成し，Julia向けの動的ライブラリをGitHub Releaseへアップロードするようにします．
+`.github/workflows/rust-deploy.yml` を新たに作成し、Julia 向けの動的ライブラリを GitHub Release へアップロードするようにします。
 
 ..github/workflows/rust-deploy.yml
 [source,yaml]
@@ -709,13 +717,13 @@ jobs:
                   body: "This is a draft."
 ----
 
-これが成功すればGitHub Releaseにドラフトが生成されるので，適当なタイトルと説明を記述して公開してください．
-tar.gzファイルが添付されているのでこれにJuliaパッケージからアクセスします．
+これが成功すれば GitHub Release にドラフトが生成されるので、適当なタイトルと説明を記述して公開してください。tar.gz ファイルが添付されているのでこれに Julia パッケージからアクセスします。
 
-==== Juliaパッケージの作成とArtifactの設定
+[#_juliaパッケージの作成とartifactの設定]
+==== Julia パッケージの作成と Artifact の設定
 
-それではJuliaパッケージの作成に着手しましょう． `(@v1.10) pkg> generate keishis_sandbox` でパッケージの雛形を作ります．
-そのうえでわかりやすさのためにディレクトリ名を `mkdir keishis_sandbox julia` にしておきます．
+それでは Julia パッケージの作成に着手しましょう。`(@v1.10) pkg> generate keishis_sandbox` でパッケージの雛形を作ります。
+そのうえでわかりやすさのためにディレクトリ名を `mkdir keishis_sandbox julia` にしておきます。
 
 .手順
 [[generate_julia_pkg]]
@@ -725,9 +733,7 @@ tar.gzファイルが添付されているのでこれにJuliaパッケージか
 
 ----
 
-次に，ビルドした動的ライブラリをArtifactとして管理するための準備をします．
-`(keishis_sandbox) pkg> add Artifactutils Artifacts Libdl` で必要なパッケージを追加したうえで，
-Artifact登録用のスクリプトを以下のように作成します．
+次に、ビルドした動的ライブラリを Artifact として管理するための準備をします。`(keishis_sandbox) pkg> add Artifactutils Artifacts Libdl` で必要なパッケージを追加したうえで、Artifact 登録用のスクリプトを以下のように作成します。
 
 .julia/deps/gen_artifacts.jl
 [source,julia]
@@ -763,11 +769,11 @@ end
 ----
 
 これを使って `julia --project=. deps/gen_artifacts.jl` を実行すれば
-`julia/Artifacts.toml` が作成されます．
+`julia/Artifacts.toml` が作成されます。
 
 ==== パッケージの中身作成
 
-あとは `src/keishis_sandbox.jl` で提供する関数を定義します．
+あとは `src/keishis_sandbox.jl` で提供する関数を定義します。
 
 .julia/src/keishis_sandbox.jl
 [source,julia]
@@ -789,12 +795,12 @@ end
 end
 ----
 
-これを<<exec_julia>>で動作確認してみましょう．
-問題なければ `git push` しておきます．
+これを<<exec_julia>>で動作確認してみましょう。
+問題なければ `git push` しておきます。
 
 .動作確認
 [[exec_julia]]
-[source,bash]
+[source,text]
 ----
 > julia --project=.
 julia> using keishis_sandbox
@@ -807,9 +813,9 @@ julia> mysum(1,2)
 
 ==== まっさらな環境での動作確認
 
-最後にまっさらな環境にインストールできることを確認します．以下が動作すれば成功です．
+最後にまっさらな環境にインストールできることを確認します。以下が動作すれば成功です。
 
-[source,bash]
+[source,text]
 ----
 > mkdir test && cd test
 > julia --project=.
@@ -821,5 +827,5 @@ julia> mysum(1,2)
 
 == まとめ
 
-以上でRustで実装したコードをPython/Juliaからパッケージでラップして呼び出すことができました．
-あとはそれぞれの状況に適した拡張をしていけば，MLの研究に利用できる形になると思います．
+以上で Rust で実装したコードを Python/Julia からパッケージでラップして呼び出すことができました。
+あとはそれぞれの状況に適した拡張をしていけば、ML の研究に利用できる形になると思います。

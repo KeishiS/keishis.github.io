@@ -1,0 +1,221 @@
+/* 文章を囲むブロックは幅、余白、見出しの間隔を共有する。 */
+.prose :is(
+    .admonition, .example, details, .quote, .verse,
+    .role-definition, .role-theorem, .role-lemma, .role-proposition, .role-corollary, .role-proof
+) {
+    --block-accent: var(--color-fg-muted);
+    --block-heading: var(--color-fg);
+    --block-bg: var(--color-surface-soft);
+    margin-block: 1.5em;
+    padding: var(--spacing-gap-md) clamp(var(--spacing-gap-md), 4vw, var(--spacing-gap-lg));
+    border-inline-start: 3px solid var(--block-accent);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
+    background: var(--block-bg);
+
+    & > :is(.title, summary) {
+        color: var(--block-heading);
+        font-weight: 600;
+        line-height: 1.5;
+        margin-block-end: var(--spacing-gap-sm);
+    }
+    & > :first-child,
+    & > :is(.title, summary) + * {
+        margin-block-start: 0;
+    }
+    & > :last-child {
+        margin-block-end: 0;
+    }
+}
+
+/* 例と折りたたみ */
+.prose :is(.example, details) {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+}
+.prose details:not([open]) > summary {
+    margin-block-end: 0;
+}
+.prose details > summary::marker {
+    color: var(--color-accent);
+}
+
+/* 注記と数学の各ブロック。配色はサイトの明暗に追従する。 */
+.prose :is(.admonition, .role-definition, .role-theorem, .role-lemma, .role-proposition, .role-corollary) {
+    --block-heading: var(--block-accent);
+    --block-bg: color-mix(in srgb, var(--block-accent) 9%, var(--color-bg));
+}
+.prose :is(.admonition-note, .role-definition, .role-lemma, .role-proposition, .role-corollary) {
+    --block-accent: var(--color-info);
+}
+.prose :is(.admonition-tip, .admonition-important, .role-theorem) {
+    --block-accent: var(--color-accent);
+    --block-heading: var(--color-accent-strong);
+}
+.prose .admonition-warning {
+    --block-accent: var(--color-warning);
+    --block-heading: color-mix(in srgb, var(--color-warning) 40%, var(--color-fg));
+}
+.prose .admonition-caution {
+    --block-accent: var(--color-danger);
+}
+.prose .admonition > .title {
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+}
+.prose .role-proof {
+    --block-accent: var(--color-border-strong);
+    --block-bg: transparent;
+    padding-block: 0.25em;
+    padding-inline-end: 0;
+    border-radius: 0;
+}
+.prose .role-proof > .title {
+    font-style: italic;
+}
+/* 証明の終わりを示す四角は文字フォントに依存させない。 */
+.prose .role-proof::after {
+    content: "";
+    display: block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-block-start: var(--spacing-gap-sm);
+    margin-inline-start: auto;
+    border: 0.1em solid var(--color-fg-muted);
+}
+
+/* AdocWeave の引用と詩。出典は本文の後にある .attribution に入る。 */
+.prose :is(.quote, .verse) {
+    color: var(--color-fg);
+}
+
+.prose .quote > blockquote,
+.prose .verse > pre {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-family: var(--font-serif);
+}
+
+/* 原文に含まれる引用符だけを表示する。 */
+.prose .quote > blockquote p:first-of-type::before,
+.prose .quote > blockquote p:last-of-type::after {
+    content: none;
+}
+
+.prose .quote > blockquote > * {
+    margin-block: 0;
+}
+.prose .quote > blockquote > * + * {
+    margin-block-start: 0.75em;
+}
+
+.prose .verse > pre {
+    white-space: pre-wrap;
+}
+
+.prose :is(.quote, .verse) > .attribution {
+    margin-block-start: var(--spacing-gap-sm);
+    color: var(--color-fg-subtle);
+    font-size: 0.875em;
+    line-height: 1.6;
+    text-align: end;
+}
+
+/* 著者名の横に収まらない書誌情報はまとめて次の行へ送る。 */
+.prose .attribution > cite {
+    display: inline-block;
+    max-width: 100%;
+    font-style: normal;
+    word-break: keep-all;
+    text-wrap: balance;
+}
+.prose .attribution > cite:lang(en) {
+    font-style: italic;
+}
+
+@media (max-width: 40rem) {
+    .prose :is(.quote, .verse) > .attribution {
+        text-align: start;
+    }
+}
+
+/* 画像の近くに説明文を置き、長いキャプションは本文と同じ幅で折り返す。 */
+.prose figure.image-block {
+    margin-block: 2em;
+    text-align: center;
+}
+.prose figure.image-block > figcaption {
+    max-inline-size: var(--article-measure);
+    margin: var(--spacing-gap-sm) auto 0;
+    font-weight: 500;
+    color: var(--color-fg-subtle);
+    font-size: 0.875em;
+    line-height: 1.6;
+    text-wrap: balance;
+}
+.prose figure.image-block img {
+    display: inline-block;
+    margin: 0 auto;
+    border-radius: var(--radius-card);
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
+}
+
+/* 拡大ボタンを追加しても図の表示幅を保つ。 */
+.prose figure.image-block button {
+    max-inline-size: 100%;
+    vertical-align: middle;
+    line-height: 0;
+    cursor: zoom-in;
+}
+
+/* 本文の幅を超える表は、表の中で横にスクロールさせる。 */
+#article-body table[class*="table-frame-"] {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1.75em auto;
+    overflow-x: auto;
+    overflow-wrap: normal;
+    line-height: 1.6;
+}
+#article-body table[class*="table-frame-"] :is(th, td) {
+    min-inline-size: 8em;
+    padding: 0.65em 1em;
+    border-block-end: 1px solid var(--color-border-strong);
+}
+/* tbody の行見出しにも thead と同じ色と太さを使う。 */
+#article-body table[class*="table-frame-"] th {
+    color: var(--color-fg);
+    background-color: var(--color-surface-strong);
+    font-weight: 600;
+}
+.prose table > caption {
+    caption-side: top;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9em;
+    color: var(--color-fg-subtle);
+    margin-bottom: 0.5em;
+}
+
+/* 式だけをスクロールできるようにし、前後の文章と左端の数式を切らない。 */
+.katex-display {
+    overflow-x: auto;
+    padding-block: 0.35em;
+}
+.katex-display > .katex {
+    min-inline-size: max-content;
+}
+@media screen {
+    :not(.katex-display) > .katex {
+        display: inline-flex;
+        max-inline-size: 100%;
+        padding: 0.35em 0.1em;
+        margin-block: -0.35em;
+        overflow-x: auto;
+    }
+}

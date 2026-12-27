@@ -1,158 +1,136 @@
-import {
-    array,
-    boolean,
-    literal,
-    object,
-    optional,
-    parse,
-    string,
-    union,
-    number,
-    type InferOutput,
-    minLength,
-    maxLength,
-    pipe,
-    check,
-} from "valibot";
+import { z } from "astro/zod";
+import { locales } from "../i18n/utils.ts";
+import { validateData } from "./validateData.ts";
 
-const AuthorSchema = object({
-    family: string(),
-    given: string(),
+const AuthorSchema = z.object({
+    family: z.string(),
+    given: z.string(),
+    display: z.string().trim().min(1).optional(),
 });
 
-const YearMonth = pipe(array(number()), minLength(2), maxLength(2));
+const YearMonth = z.tuple([
+    z.number().int(),
+    z.number().int().min(1).max(12),
+]);
 
-const IssuedSchema = object({
-    "date-parts": pipe(array(YearMonth), minLength(1), maxLength(1)),
+const CustomSchema = z.object({
+    award: z.string().optional(),
 });
 
-const CustomSchema = object({
-    award: optional(string()),
-});
-
-const PublicationSchema = pipe(
-    object({
-        id: number(),
-        type: union([
-            literal("article-journal"),
-            literal("paper-conference"),
-            literal("software"),
-            literal("webpage"),
-        ]),
-        locale: union([literal("ja"), literal("en")]),
-        title: string(),
-        author: pipe(array(AuthorSchema), minLength(1)),
-        "container-title": optional(string()),
-        "container-title-short": optional(string()),
-        "event-title": optional(string()),
-        issued: IssuedSchema,
-        URL: optional(string()),
-        DOI: optional(string()),
-        abstract: string(),
-        custom: optional(CustomSchema),
-        featured: optional(boolean()),
+const PublicationSchema = z.object({
+    id: z.number(),
+    type: z.enum(["article-journal", "paper-conference", "software", "webpage"]),
+    locale: z.enum(locales),
+    title: z.string(),
+    author: z.array(AuthorSchema).min(1),
+    "container-title": z.string().optional(),
+    "container-title-short": z.string().optional(),
+    "event-title": z.string().optional(),
+    issued: z.object({
+        "date-parts": z.tuple([YearMonth]),
     }),
-    check(
-        (publication) =>
-            publication["container-title"] !== undefined ||
-            publication["container-title-short"] !== undefined ||
-            publication["event-title"] !== undefined,
+    URL: z.string().optional(),
+    DOI: z.string().optional(),
+    abstract: z.string(),
+    custom: CustomSchema.optional(),
+    featured: z.boolean().optional(),
+}).refine(
+    (paper) => Boolean(
+        paper["container-title"]?.trim() ||
+        paper["container-title-short"]?.trim() ||
+        paper["event-title"]?.trim(),
     ),
+    "Specify container-title, container-title-short or event-title.",
 );
 
-const SiteSchema = object({
-    title_ja: string(),
-    title_en: string(),
-    description_ja: string(),
-    description_en: string(),
-    copyright: string(),
+const SiteSchema = z.object({
+    title_ja: z.string(),
+    title_en: z.string(),
+    description_ja: z.string(),
+    description_en: z.string(),
+    copyright: z.string(),
 });
 
-const AffiliationSchema = object({
-    role: string(),
-    affiliation: string(),
-    duration: string(),
-    description_ja: optional(string()),
-    description_en: optional(string()),
-    custom: optional(CustomSchema),
+const AffiliationSchema = z.object({
+    role: z.string(),
+    affiliation: z.string(),
+    duration: z.string(),
+    description_ja: z.string().optional(),
+    description_en: z.string().optional(),
+    custom: CustomSchema.optional(),
 });
 
-const CertificationSchema = object({
-    title: string(),
-    date: string(),
+const CertificationSchema = z.object({
+    title: z.string(),
+    title_en: z.string().optional(),
+    date: z.string(),
 });
 
-const PortfolioSchema = object({
-    title: string(),
-    category: string(),
-    description_ja: string(),
-    description_en: string(),
-    url: string(),
-    tech_stack: optional(
-        object({
-            algorithm: optional(array(string())),
-            frontend: optional(array(string())),
-            backend: optional(array(string())),
-            infra: optional(array(string())),
-            observability: optional(array(string())),
-            communication: optional(array(string())),
-        }),
-    ),
-    featured: optional(boolean()),
+const stackItems = z.array(z.string()).optional();
+const TechStackSchema = z.object({
+    algorithm: stackItems,
+    frontend: stackItems,
+    backend: stackItems,
+    infra: stackItems,
+    observability: stackItems,
+    communication: stackItems,
 });
 
-const ProfileSchema = object({
-    name_ja: string(),
-    name_en: string(),
-    bio_ja: string(),
-    bio_en: string(),
-    focus_ja: optional(string()),
-    focus_en: optional(string()),
-    base_ja: optional(string()),
-    base_en: optional(string()),
-    email: optional(string()),
-    avatar: string(),
-    social: object({
-        keybase: optional(string()),
-        orcid: optional(string()),
-        github: optional(string()),
-        bluesky: optional(string()),
-        x: optional(string()),
+export const stackCategories = TechStackSchema.keyof().options;
+
+const PortfolioSchema = z.object({
+    title: z.string(),
+    category: z.string(),
+    description_ja: z.string(),
+    description_en: z.string(),
+    url: z.string(),
+    tech_stack: TechStackSchema.optional(),
+    featured: z.boolean().optional(),
+});
+
+const ProfileSchema = z.object({
+    name_ja: z.string(),
+    name_en: z.string(),
+    bio_ja: z.string(),
+    bio_en: z.string(),
+    focus_ja: z.string().optional(),
+    focus_en: z.string().optional(),
+    base_ja: z.string().optional(),
+    base_en: z.string().optional(),
+    email: z.string().optional(),
+    social: z.object({
+        keybase: z.string().optional(),
+        orcid: z.string().optional(),
+        github: z.string().optional(),
+        bluesky: z.string().optional(),
+        x: z.string().optional(),
+        youtube: z.string().optional(),
     }),
-    education: array(AffiliationSchema),
-    experience: array(AffiliationSchema),
-    portfolio: array(PortfolioSchema),
-    certification: array(CertificationSchema),
+    education: z.array(AffiliationSchema),
+    experience: z.array(AffiliationSchema),
+    portfolio: z.array(PortfolioSchema),
+    certification: z.array(CertificationSchema),
 });
 
-export const InfoSchema = object({
-    journal_paper: array(PublicationSchema),
-    refereed_international_conference: array(PublicationSchema),
-    international_conference: array(PublicationSchema),
-    domestic_workshop: array(PublicationSchema),
+// 定義順を業績一覧の表示順として使う。
+const publications = z.array(PublicationSchema);
+const PublicationGroupsSchema = z.object({
+    journal_paper: publications,
+    refereed_international_conference: publications,
+    international_conference: publications,
+    domestic_workshop: publications,
+});
+
+export const publicationCategories = PublicationGroupsSchema.keyof().options;
+
+const InfoSchema = PublicationGroupsSchema.extend({
     profile: ProfileSchema,
     site: SiteSchema,
 });
 
-export type Issued = InferOutput<typeof IssuedSchema>;
-export type Publication = InferOutput<typeof PublicationSchema>;
-export type Info = InferOutput<typeof InfoSchema>;
+export type PublicationSource = z.infer<typeof PublicationSchema>;
+export type Info = z.infer<typeof InfoSchema>;
 
 export function parseInfoJson(data: unknown): Info {
-    return parse(InfoSchema, data);
+    return validateData("info.json", InfoSchema, data);
 }
-
-export const parseIssued = (
-    publication: Publication,
-): { year: number; month: number } => {
-    const issued = publication.issued["date-parts"][0];
-    return { year: issued[0], month: issued[1] - 1 };
-};
-
-export const parseAuthorName = (publication: Publication): string[] => {
-    return publication.author.map((author) =>
-        publication.locale === "ja"
-            ? `${author.family}${author.given}`
-            : `${author.given} ${author.family}`,
-    );
-};

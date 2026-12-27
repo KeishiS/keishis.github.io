@@ -1,0 +1,145 @@
+= サイトの設計
+
+名刺や GitHub、SNS から初めて訪れた人が、書き手の活動や関心を短時間で把握できるようにします。
+冒頭には小さなプロフィール画像と自己紹介を置き、研究分野と外部の活動先を案内します。
+
+xref:FEATURES.adoc[機能一覧と各ページの URL] ·
+xref:../README.adoc[開発と検証] ·
+xref:WRITING.adoc[記事の書き方] ·
+xref:STYLING.adoc[CSS の変更]
+
+== ページ構成と表示言語
+
+日本語版と英語版のホームでは、自己紹介に続けて主要業績、経歴、ピックアップ記事、ポートフォリオをこの順に並べます。
+主要業績と経歴から研究の背景をたどり、ピックアップ記事から書き手の関心や考え方に触れられる構成です。
+ポートフォリオでは、使用技術などの詳細を必要なときに開けるようにしています。
+
+固定ページは日本語版をサイトの直下に、英語版を `/en/` 以下に置きます。
+ブログは両言語とも URL の先頭で言語を指定します。
+記事数やタグは言語によって異なるため、ページの生成時にもう一方の言語で同じ記事や一覧があるかを確かめます。
+対応するページがあるときだけ、言語切り替えと検索エンジン向けの `hreflang` を出力します。
+
+== 原稿からページを生成する仕組み
+
+公開記事と限定公開ページは Astro の link:../src/content/config.ts[別のコレクション] で管理します。
+一覧、RSS、全文検索のデータは公開記事だけから作ります。
+限定公開ページには `noindex, nofollow` を指定し、サイトマップからも除外します。
+URL を知る人は認証なしで閲覧できます。
+
+原稿の検査には AdocWeave CLI、記事の変換には `@adocweave/wasm` を使います。
+それぞれ独立して更新されるため、バージョンは link:../scripts/adocweave-cli.json[CLI の設定] と
+link:../pnpm-lock.yaml[pnpm のロックファイル] で管理します。
+検査規則と HTML の出力設定は link:../.adocweave.json[.adocweave.json] で共有します。
+記事の変換時には設定ファイルの内容を `parseConfig` に渡し、返された `settings` を各原稿に適用します。
+見出しの開始レベルやリンクに使える URL の制限は、記事を埋め込むサイト側で指定します。
+
+開発サーバーとビルドでは、同じ規則で xref:WRITING.adoc#画像と-pdf[添付ファイル] を選びます。
+英語の公開記事では英語版のファイルを優先し、足りないものだけを対応する日本語版から補います。
+原稿と画像をどちらからでも保存できるように、参照先の画像がそろっているかはビルド時に検査します。
+
+== 記事一覧と検索
+
+公開記事は言語ごとに公開日の新しい順に並べ、同じ日なら記事 ID 順にします。
+この順序を一覧、前後の記事へのリンク、RSS で共有します。
+ビルド環境による日付のずれを防ぐため、日付は UTC の午前 0 時として扱います。
+記事のディレクトリには xref:WRITING.adoc#記事のディレクトリ名[一覧と競合しない名前] を使い、
+ビルド後にも各公開記事の URL に本文が生成されたか検査します。
+
+ブログの全文検索では、最初の検索語を入力したときに表示言語の `search.json` を読み込みます。
+検索データの生成に使う型とビルド後の検査には、同じ link:../src/lib/content/schema.ts[データ定義] を使います。
+検索と抜粋の作成はブラウザー内で行います。
+
+== 紙面と余白
+
+本文と見出しの間に余白を取り、細い罫線で話題を区切ります。
+氏名と見出しには明朝体とセリフ体、説明や操作にはゴシック体とサンセリフ体を使います。
+ホームでは記事と業績を縦に並べ、記事が少ないときも空の枠を残しません。
+広い画面の自己紹介には、数理への関心を表す格子状の曲面を添えます。
+
+[#記事の表示]
+== 記事の表示
+
+タイトルは Astro が `h1` として一度だけ表示し、本文の見出しは AdocWeave が `h2` から出力します。
+見出しの ID は目次と各節のリンクに使います。
+日本語の本文は 1 行に全角約 38 字を上限とします。
+xref:WRITING.adoc#本文の記法[目次] は右側に十分な余白があるときだけ表示し、本文の位置と幅を保ちます。
+
+[%header,cols="1,2"]
+|===
+| 要素 | 表示の規則
+
+| 段落、見出し、引用、注記、例、折りたたみ、定理、証明
+| 本文と同じ幅。囲みの内側の余白と見出しの間隔を統一
+
+| 例と折りたたみ
+| 細い枠線と淡い背景。折りたたみは開閉の印で区別
+
+| 注記と数学のブロック
+| 種類を示す見出しと左線。定義・補題などは青、定理は青緑。証明は背景を付けず末尾に四角
+
+| 図表、コード、別行の数式
+| 本文欄の全幅まで使用。幅を超える表、コード、数式はその要素の中で横スクロール
+
+| 画像
+| 本文では元の大きさを上限に縮小。拡大時に画面に収まらない画像は原寸表示と全体表示の切り替えが可能
+
+| 印刷
+| 白地に黒文字。長いコードは折り返し、目次と操作ボタンは非表示
+|===
+
+記事と業績の数式は、ビルド時に link:../src/lib/math.ts[KaTeX で組版] します。
+表示用の HTML と読み上げ用の MathML を出力し、フォントもサイトから配信します。
+記事の xref:WRITING.adoc#コードブロック[コードブロック] はビルド時に Shiki で色分けします。
+ブラウザーの JavaScript が無効でも構文の色と行番号が表示されます。
+配色、書体、余白は link:../src/styles/global.css[共通スタイル] の変数を使います。
+各要素への適用方法は `src/styles/article/` にまとめています。
+
+== 実装の変更先
+
+[%header,cols="1,3"]
+|===
+| 対象 | 主な変更先
+
+| プロフィールと業績
+| link:../src/lib/infoSchema.ts[入力の検証]、
+link:../src/lib/siteData.ts[表示用データへの変換]
+
+| ページ構成と共通部品
+| link:../src/components/Home.astro[ホーム]、
+link:../src/layouts/BaseLayout.astro[共通レイアウト]、
+link:../src/layouts/ArticleLayout.astro[記事レイアウト]、`src/components/sections/` の各セクション
+
+| URL と記事一覧
+| link:../src/lib/site.ts[パスの生成]、
+link:../src/lib/blog.ts[記事の分類と並び順]
+
+| 原稿と添付ファイル
+| link:../src/lib/content/articles.ts[原稿の探索]、
+link:../src/lib/content/assets.ts[配信対象の判定]、
+link:../src/integrations/articleFiles.ts[ファイルの配信]、
+link:../src/integrations/typst.ts[PDF の生成]
+
+| 記事の変換と属性
+| link:../src/lib/asciidoc.ts[AdocWeave の呼び出し]、
+link:../src/lib/content/metadata.ts[記事の属性、目次、検索用テキストの抽出]、
+link:../src/lib/content/loader.ts[コレクションへの登録]、
+link:../src/lib/content/schema.ts[公開・限定公開の入力検証]
+
+| 数式とチェックリスト
+| link:../src/lib/content/articleHtml.ts[記事の数式の組版とチェック状態の読み上げ用ラベル]、
+link:../src/components/PublicationText.astro[業績の数式の変換]
+
+| 画像の拡大
+| link:../src/components/blog/ArticleImageViewer.astro[画像ビューアー]
+
+| コードブロックと見出しの操作
+| link:../src/lib/content/codeBlocks.ts[色分けと行番号]、
+link:../src/components/blog/ArticleActions.astro[コードと節の URL のコピー]
+
+| 目次
+| link:../src/components/blog/ArticleToc.astro[目次の表示]
+
+| ブログの全文検索
+| link:../src/lib/search.ts[検索処理]、
+link:../src/components/blog/BlogSearch.astro[検索欄]
+|===

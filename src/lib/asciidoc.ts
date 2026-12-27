@@ -1,481 +1,84 @@
-import fg from "fast-glob";
-import fs from "node:fs/promises";
-import path from "node:path";
-import type { Loader, LoaderContext } from "astro/loaders";
-import { WASM_PACKAGE_VERSION } from "@adocweave/wasm";
-import { analyze } from "@adocweave/wasm/direct";
-import type {
-    AdocWeaveResult,
-    AnalyzeRequest,
-    WasmDiagnostic,
-    WasmProductSet,
-    WasmResolvedResource,
-    WasmResourceQuery,
-} from "@adocweave/wasm";
+import { readFileSync } from "node:fs";
 import {
-    getOptionalPrivatePageSalt,
-    getPrivatePageHash,
-    PRIVATE_PAGE_SALT_ENV,
-} from "./privatePages";
+    analyze,
+    parseConfig,
+    SourceIndex,
+    type Diagnostic,
+    type Policy,
+} from "@adocweave/wasm/direct";
+import { renderArticleHtml } from "./content/articleHtml.ts";
+import type { Article } from "./content/articles.ts";
+import { resolveResources } from "./content/assets.ts";
+import { articleMetadata } from "./content/metadata.ts";
 
-/** 記事側の `[.role]` のうち、HTMLへ `role-<name>` classとして出力を許可する名前 */
-const ALLOWED_BLOCK_ROLES = [
-    "definition",
-    "theorem",
-    "lemma",
-    "proposition",
-    "corollary",
-    "proof",
-    "lead",
-];
+type Logger = Pick<Console, "warn" | "error" | "debug">;
 
-const NO_PRODUCTS: WasmProductSet = {
-    syntax: false,
-    canonicalAst: false,
-    html: false,
-    attributeOccurrences: false,
-    attributeQueries: false,
-    resourceQueries: false,
-    diagnostics: false,
-    symbols: false,
-    projection: false,
-};
+// 原稿の設定は CLI と共有し、サイトへの埋め込み条件だけをここで指定する。
+const { settings } = await parseConfig(readFileSync(".adocweave.json", "utf8"));
+const allowedSchemes = ["http", "https", "mailto"];
+const policy = {
+    renderDocumentTitle: false,
+    sectionHeadingLevel: "h2",
+    authoredUrls: { allowedSchemes, allowRelative: true },
+    activeUrls: {
+        allowedSchemes,
+        allowAuthoredRelative: true,
+        allowResolvedRootRelative: true,
+    },
+} satisfies Policy;
 
-function runAdocWeave(request: AnalyzeRequest): Promise<AdocWeaveResult> {
-    return analyze(request);
-}
-
-// ---------------------------------------------------------------------------
-// 補助関数
-// ---------------------------------------------------------------------------
-
-const MEDIA_TYPES: Record<string, string> = {
-    ".png": "image/png",
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".gif": "image/gif",
-    ".webp": "image/webp",
-    ".svg": "image/svg+xml",
-    ".avif": "image/avif",
-    ".bmp": "image/bmp",
-    ".ico": "image/x-icon",
-    ".mp3": "audio/mpeg",
-    ".ogg": "audio/ogg",
-    ".wav": "audio/wav",
-    ".m4a": "audio/mp4",
-    ".mp4": "video/mp4",
-    ".webm": "video/webm",
-    ".mov": "video/quicktime",
-};
-
-function guessMediaType(target: string, purpose: WasmResourceQuery["purpose"]): string {
-    const ext = path.posix.extname(new URL(target, "file:///").pathname).toLowerCase();
-    const known = MEDIA_TYPES[ext];
-    if (known) return known;
-    if (purpose === "audio") return "audio/mpeg";
-    if (purpose === "video") return "video/mp4";
-    return "image/png";
-}
-
-function isAbsoluteUrl(target: string): boolean {
-    return /^[a-z][a-z0-9+.-]*:/i.test(target);
-}
-
-/** UTF-8 byte offset から 1 始まりの行番号を求める */
-function lineOf(sourceBytes: Buffer, offset: number): number {
-    let line = 1;
-    const end = Math.min(offset, sourceBytes.length);
-    for (let i = 0; i < end; i += 1) {
-        if (sourceBytes[i] === 0x0a) line += 1;
-    }
-    return line;
-}
-
-/**
- * AdocWeave の HTML をこのサイトの構造へ合わせる。
- * - 文書タイトル（h1.document-title）はページ側で描画するため取り除く。
- * - セクション見出しは `==` が h1 になるため、ページの h1 と衝突しないよう一段下げる。
- * AdocWeave の出力は固定の要素だけで構成され、テキストはエスケープ済みのため、
- * タグ名に対する置換で十分に安全である。
- */
-function adaptHtml(html: string): string {
-    const withoutTitle = html.replace(/^<h1 class="document-title"[^>]*>.*?<\/h1>\n?/, "");
-    return withoutTitle.replace(
-        /<(\/?)h([1-5])\b/g,
-        (_match, slash: string, level: string) => `<${slash}h${Number(level) + 1}`,
-    );
-}
-
-type ArticlePath = {
-    articleDir: string;
-    id: string;
-    lang: string;
-    pageId: string;
-    relativePath: string;
-    slug: string;
-};
-
-function isArticleEntrypoint(filePath: string): boolean {
-    return path.basename(filePath) === "index.adoc";
-}
-
-function resolveArticlePath(absoluteBase: string, filePath: string): ArticlePath {
-    const relativePath = path.relative(absoluteBase, filePath);
-    const parts = relativePath.split(path.sep);
-
-    if (!isArticleEntrypoint(filePath) || parts.length < 3) {
-        throw new Error(`Expected article entrypoint at {lang}/{slug}/index.adoc: ${relativePath}`);
-    }
-
-    const lang = parts[0];
-    const slug = parts.slice(1, -1).join("/");
-
-    if (!slug) {
-        throw new Error(`Missing slug directory for ${relativePath}`);
-    }
-
-    return {
-        articleDir: path.dirname(filePath),
-        id: `${lang}/${slug}`,
-        lang,
-        pageId: slug,
-        relativePath,
-        slug,
-    };
-}
-
-type LoaderVariant = "blog" | "private";
-
-type ConvertedArticle = {
-    title: string;
-    attributes: Map<string, string>;
-    html: string;
-};
-
-/**
- * AsciiDoc を AdocWeave で解析し、画像などのリソースを解決したうえで HTML へ変換する。
- * 1回目の解析で文書属性とリソース参照を取り出し、2回目で解決結果を渡して HTML を生成する。
- */
-async function convertArticle({
-    content,
-    article,
-    imagesDir,
-    logger,
-}: {
-    content: string;
-    article: ArticlePath;
-    imagesDir: string;
-    logger: LoaderContext["logger"];
-}): Promise<ConvertedArticle> {
+export async function convertArticle(content: string, article: Article, logger: Logger, { dev = false } = {}) {
     const isJa = article.lang === "ja";
-    const analysisOptions: AnalyzeRequest["analysisOptions"] = {
+    const source = {
+        id: article.relativePath,
+        text: content,
         attributes: {
             "figure-caption": isJa ? "図" : "Figure",
             "table-caption": isJa ? "表" : "Table",
             "example-caption": isJa ? "例" : "Example",
             "listing-caption": isJa ? "コード" : "Code",
         },
-        diagnostics: {
-            // 本文の折り返し幅は記事の書き方に委ねる
-            rules: { "line-too-long": { enabled: false } },
-            // 解析時の URL 検査を renderPolicy.activeUrls と揃える
-            authoredUrls: { allowedSchemes: ["http", "https", "mailto"], allowRelative: true },
-        },
     };
 
-    const first = await runAdocWeave({
-        sourceId: article.relativePath,
-        source: content,
-        analysisOptions,
-        products: {
-            ...NO_PRODUCTS,
-            attributeOccurrences: true,
-            resourceQueries: true,
-            diagnostics: true,
-            projection: true,
-        },
+    const request = { source, settings, policy };
+    let result = await analyze({
+        ...request,
+        products: ["document", "headerAttributes", "resourceQueries", "html", "diagnostics"],
     });
-
-    const sourceBytes = Buffer.from(content, "utf-8");
-    reportDiagnostics(first.diagnostics, sourceBytes, article, logger);
-
-    const attributes = new Map<string, string>();
-    for (const occurrence of first.attributeOccurrences) {
-        if (occurrence.operation === "set") {
-            attributes.set(occurrence.name, occurrence.value.foldedText);
-        } else if (occurrence.operation === "unset") {
-            attributes.delete(occurrence.name);
-        }
+    const { document, headerAttributes, resourceQueries } = result;
+    if (!document || !headerAttributes || !resourceQueries) {
+        throw new Error(`AdocWeave returned incomplete metadata for ${source.id}`);
     }
 
-    const title = first.projection?.title?.text;
-    if (!title) {
-        throw new Error(`Missing document title in ${article.relativePath}`);
+    // 画像などの参照がある記事だけ、解決した URL を渡して再描画する。
+    if (resourceQueries.length) {
+        const assets = await resolveResources(article, resourceQueries, dev);
+        result = await analyze({ ...request, products: ["html", "diagnostics"], resources: { assets } });
     }
 
-    const resources = await resolveResources(first.resourceQueries, article, imagesDir, logger);
-
-    const second = await runAdocWeave({
-        sourceId: article.relativePath,
-        source: content,
-        analysisOptions,
-        products: { ...NO_PRODUCTS, html: true },
-        renderInputs: { resources },
-        renderPolicy: {
-            roles: { allowed: ALLOWED_BLOCK_ROLES },
-            activeUrls: {
-                allowedSchemes: ["http", "https", "mailto"],
-                // 記事に書かれた相対リンク（同じ記事ディレクトリの PDF など）を許可する
-                allowAuthoredRelative: true,
-                // 画像などの解決済みリソースはサイトのルート相対 URL で渡す
-                allowResolvedRootRelative: true,
-            },
-        },
-    });
-    reportDiagnostics(second.renderDiagnostics, sourceBytes, article, logger);
-
-    return { title, attributes, html: adaptHtml(second.html) };
-}
-
-async function resolveResources(
-    queries: WasmResourceQuery[],
-    article: ArticlePath,
-    imagesDir: string,
-    logger: LoaderContext["logger"],
-): Promise<WasmResolvedResource[]> {
-    const resolved: WasmResolvedResource[] = [];
-    for (const query of queries) {
-        const range = { sourceStart: query.range.start, sourceEnd: query.range.end };
-        const target = query.target;
-
-        if (isAbsoluteUrl(target)) {
-            resolved.push({
-                ...range,
-                outcome: {
-                    status: "resolved",
-                    href: target,
-                    mediaType: guessMediaType(target, query.purpose),
-                    // 外部URLは取得しないため、サイズは分からない
-                    byteLength: null,
-                },
-            });
-            continue;
-        }
-
-        const normalized = path.posix.normalize(target);
-        const localPath = path.resolve(article.articleDir, normalized);
-        const inside =
-            localPath === article.articleDir ||
-            localPath.startsWith(article.articleDir + path.sep);
-        const stats = inside
-            ? await fs.stat(localPath).then((s) => (s.isFile() ? s : null), () => null)
-            : null;
-
-        if (stats === null) {
-            logger.warn(`${article.relativePath}: resource not found: ${target}`);
-            resolved.push({ ...range, outcome: { status: "failed", kind: "missing" } });
-            continue;
-        }
-
-        resolved.push({
-            ...range,
-            outcome: {
-                status: "resolved",
-                href: `${imagesDir}/${normalized}`,
-                mediaType: guessMediaType(normalized, query.purpose),
-                byteLength: BigInt(stats.size),
-            },
-        });
-    }
-    return resolved;
-}
-
-function reportDiagnostics(
-    diagnostics: WasmDiagnostic[],
-    sourceBytes: Buffer,
-    article: ArticlePath,
-    logger: LoaderContext["logger"],
-): void {
-    const errors: string[] = [];
-    for (const diagnostic of diagnostics) {
-        const line = lineOf(sourceBytes, diagnostic.range.start);
-        const message = `${article.relativePath}:${line}: [${diagnostic.code}] ${diagnostic.message}`;
-        if (diagnostic.severity === "error") {
-            errors.push(message);
-            logger.error(message);
-        } else if (diagnostic.severity === "warning") {
-            logger.warn(message);
-        } else {
-            logger.debug(message);
-        }
-    }
-    if (errors.length > 0) {
-        throw new Error(`AdocWeave reported ${errors.length} error(s) in ${article.relativePath}`);
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Astro content loader
-// ---------------------------------------------------------------------------
-
-function createAsciidocLoader({
-    base,
-    variant,
-}: {
-    base: string;
-    variant: LoaderVariant;
-}): Loader {
+    reportDiagnostics(result.diagnostics ?? [], content, source.id, logger);
+    if (result.html === undefined) throw new Error(`Missing HTML for ${source.id}`);
     return {
-        name: "asciidoc-loader",
-        load: async ({ store, logger, watcher }: LoaderContext) => {
-            logger.info(`Loading adoc files from ${base} (AdocWeave ${WASM_PACKAGE_VERSION})`);
-            store.clear();
-
-            // ベースディレクトリの絶対パス（ウォッチャーのパスと比較するため）
-            const absoluteBase = path.resolve(base);
-            const salt = getOptionalPrivatePageSalt();
-
-            // 単一ファイルの読み込み処理
-            const loadEntry = async (filePath: string) => {
-                try {
-                    const content = await fs.readFile(filePath, "utf-8");
-                    const article = resolveArticlePath(absoluteBase, filePath);
-
-                    if (variant === "private" && article.slug.includes("/")) {
-                        throw new Error(
-                            `Private article entrypoint must be at {lang}/{pageId}/index.adoc: ${article.relativePath}`,
-                        );
-                    }
-
-                    const privateHash =
-                        variant === "private"
-                            ? salt
-                                ? getPrivatePageHash(article.pageId, salt)
-                                : null
-                            : null;
-                    const imagesDir =
-                        variant === "private"
-                            ? `/${article.lang}/private/${privateHash}`
-                            : `/${article.lang}/blog/${article.slug}`;
-
-                    const { title, attributes, html } = await convertArticle({
-                        content,
-                        article,
-                        imagesDir,
-                        logger,
-                    });
-
-                    const description = attributes.get("description");
-
-                    // 必須属性チェック
-                    const missingAttributes = [];
-                    if (!description) missingAttributes.push("description");
-
-                    if (variant === "private") {
-                        if (!salt) missingAttributes.push(PRIVATE_PAGE_SALT_ENV);
-                    }
-
-                    const revdate = variant === "blog" ? attributes.get("revdate") : undefined;
-                    const publishedAt = attributes.get("published_at");
-                    const author = attributes.get("author");
-
-                    if (variant === "blog") {
-                        if (!revdate) missingAttributes.push("revdate");
-                        if (!publishedAt) missingAttributes.push("published_at");
-                        if (!author) missingAttributes.push("author");
-                    }
-
-                    if (missingAttributes.length > 0) {
-                        throw new Error(
-                            `Missing required attributes in ${filePath}: ${missingAttributes.join(", ")}`,
-                        );
-                    }
-
-                    const tags = attributes.get("tags")
-                        ? attributes
-                              .get("tags")!
-                              .split(",")
-                              .map((t: string) => t.trim())
-                              .filter((t: string) => t.length > 0)
-                        : [];
-
-                    store.set({
-                        id: article.id,
-                        data: {
-                            title,
-                            description,
-                            lang: article.lang,
-                            bodyHtml: html,
-                            ...(variant === "blog"
-                                ? {
-                                      slug: article.slug,
-                                      date: new Date(publishedAt!),
-                                      publishedAt: new Date(publishedAt!),
-                                      updatedAt: new Date(revdate!),
-                                      author: author!,
-                                      tags,
-                                      restricted: attributes.get("restricted") === "true",
-                                  }
-                                : {
-                                      pageId: article.pageId,
-                                      hash: privateHash!,
-                                      author: author || undefined,
-                                      publishedAt: publishedAt
-                                          ? new Date(publishedAt)
-                                          : undefined,
-                                  }),
-                        },
-                    });
-
-                    logger.info(`Loaded ${article.relativePath}`);
-                } catch (e) {
-                    const message = e instanceof Error ? e.message : String(e);
-                    logger.error(`Failed to load ${filePath}: ${message}`);
-                    throw e;
-                }
-            };
-
-            // 初期読み込み
-            const files = await fg("**/index.adoc", { cwd: base, absolute: true });
-
-            if (variant === "private" && files.length > 0 && !salt) {
-                throw new Error(
-                    `${PRIVATE_PAGE_SALT_ENV} is required to build private pages from ${base}.`,
-                );
-            }
-
-            await Promise.all(files.map(loadEntry));
-
-            // ウォッチャー設定 (開発モード時)
-            if (watcher) {
-                watcher.on("change", async (filePath) => {
-                    if (filePath.startsWith(absoluteBase) && isArticleEntrypoint(filePath)) {
-                        logger.info(`Reloading ${filePath}`);
-                        await loadEntry(filePath);
-                    }
-                });
-                watcher.on("add", async (filePath) => {
-                    if (filePath.startsWith(absoluteBase) && isArticleEntrypoint(filePath)) {
-                        logger.info(`Adding ${filePath}`);
-                        await loadEntry(filePath);
-                    }
-                });
-                watcher.on("unlink", async (filePath) => {
-                    if (filePath.startsWith(absoluteBase) && isArticleEntrypoint(filePath)) {
-                        const article = resolveArticlePath(absoluteBase, filePath);
-                        logger.info(`Deleting ${article.relativePath}`);
-                        store.delete(article.id);
-                    }
-                });
-            }
-        },
+        ...articleMetadata(article, document, headerAttributes),
+        bodyHtml: await renderArticleHtml(result.html, article.lang),
     };
 }
 
-export function asciidocLoader({ base }: { base: string }): Loader {
-    return createAsciidocLoader({ base, variant: "blog" });
-}
-
-export function privateAsciidocLoader({ base }: { base: string }): Loader {
-    return createAsciidocLoader({ base, variant: "private" });
+function reportDiagnostics(diagnostics: Diagnostic[], text: string, file: string, logger: Logger) {
+    if (!diagnostics.length) return;
+    const index = new SourceIndex(text);
+    let errors = 0;
+    for (const { range, severity, code, message } of diagnostics) {
+        const { line, character } = index.positionAt(range.start);
+        const detail = `${file}:${line + 1}:${character + 1}: [${code}] ${message}`;
+        if (severity === "error") {
+            errors++;
+            logger.error(detail);
+        } else if (severity === "warning") {
+            logger.warn(detail);
+        } else {
+            logger.debug(detail);
+        }
+    }
+    if (errors) throw new Error(`AdocWeave reported ${errors} error(s) in ${file}`);
 }

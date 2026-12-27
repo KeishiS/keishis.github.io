@@ -8,27 +8,17 @@ interface Props {
     externalLinkLabel: string;
 }
 
-const {
-    publications,
-    abstractToggleLabel,
-    externalLinkLabel,
-} = Astro.props;
+const { publications, abstractToggleLabel, externalLinkLabel } = Astro.props;
 ---
 
-<div class="publication-card-list">
+<ul class="divide-y divide-border">
     {publications.map((pub) => (
-        <PubCard
-            pub={pub}
-            abstractToggleLabel={abstractToggleLabel}
-            externalLinkLabel={externalLinkLabel}
-        />
+        <li class="py-8 first:pt-0 last:pb-0">
+            <PubCard
+                pub={pub}
+                abstractToggleLabel={abstractToggleLabel}
+                externalLinkLabel={externalLinkLabel}
+            />
+        </li>
     ))}
-</div>
-
-<style>
-    .publication-card-list {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-</style>
+</ul>

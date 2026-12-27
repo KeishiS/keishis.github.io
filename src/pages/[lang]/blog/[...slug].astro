@@ -1,173 +1,23 @@
 ---
-import { getCollection, type CollectionEntry } from "astro:content";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import Tag from "@/components/primitives/Tag.astro";
-import { useTranslations } from "@/i18n/utils";
+import { postPath } from "@/lib/site";
+import ArticleLayout from "@/layouts/ArticleLayout.astro";
+import PostNavigation from "@/components/blog/PostNavigation.astro";
+import { loadBlogByLocale, postNavigation, withAlternates } from "@/lib/blog";
 
 export async function getStaticPaths() {
-    const posts = await getCollection("blog");
-    return posts.map((post: CollectionEntry<"blog">) => ({
-        params: { lang: post.data.lang, slug: post.data.slug },
-        props: { post },
-    }));
+    const groups = await loadBlogByLocale();
+    const pages = groups.flatMap(({ lang, posts }) =>
+        posts.map(({ data }, index) => ({
+            params: { lang, slug: data.slug },
+            props: { article: data, navigation: postNavigation(posts, index) },
+        })),
+    );
+    return withAlternates(pages, ({ lang, slug }) => postPath(lang, slug));
 }
 
-const { post } = Astro.props;
-const t = useTranslations(post.data.lang as any);
-
-const ogImageUrl = `/${post.data.lang}/blog/${post.data.slug}/og.png`;
+const { article, alternatePath, navigation } = Astro.props;
 ---
 
-<BaseLayout
-    subtitle={post.data.title}
-    description={post.data.description}
-    lang={post.data.lang}
-    image={ogImageUrl}
->
-    <article class="py-16 bg-bg transition-colors duration-300">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <!-- Post Header -->
-            <header class="mb-12">
-                <div class="flex items-center justify-center gap-2 mb-6">
-                    {
-                        post.data.tags.map((tag) => (
-                            <Tag
-                                text={tag}
-                                href={`/${post.data.lang}/blog/tag/${tag}`}
-                            />
-                        ))
-                    }
-                </div>
-                <h1
-                    class="text-3xl font-bold tracking-tight text-fg sm:text-4xl mb-6 text-center"
-                >
-                    {post.data.title}
-                </h1>
-
-                <!-- Meta Information -->
-                <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-fg-muted mb-8">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-muted">📅</span>
-                        <time datetime={post.data.publishedAt.toISOString()}>
-                            {
-                                post.data.publishedAt.toLocaleDateString(
-                                    post.data.lang,
-                                    {
-                                        year: "numeric",
-                                        month: "long",
-                                        day: "numeric",
-                                    },
-                                )
-                            }
-                        </time>
-                    </div>
-                    {post.data.publishedAt.toDateString() !== post.data.updatedAt.toDateString() && (
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-muted">🔄</span>
-                            <time datetime={post.data.updatedAt.toISOString()}>
-                                {
-                                    post.data.updatedAt.toLocaleDateString(
-                                        post.data.lang,
-                                        {
-                                            year: "numeric",
-                                            month: "long",
-                                            day: "numeric",
-                                        },
-                                    )
-                                }
-                            </time>
-                        </div>
-                    )}
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-muted">✍️</span>
-                        <span>{post.data.author}</span>
-                    </div>
-                </div>
-
-                <!-- Divider -->
-                <div class="border-t border-border"></div>
-            </header>
-
-            <!-- Post Content -->
-            <div
-                class="prose prose-slate prose-lg max-w-none mx-auto dark:prose-invert prose-theme"
-            >
-                <div set:html={post.data.bodyHtml} />
-            </div>
-
-            <!-- Post Footer / Navigation -->
-            <div class="mt-16 pt-8 border-t border-border flex justify-between">
-                <a
-                    href="/"
-                    class="text-sm font-semibold text-accent hover:text-accent-strong"
-                >
-                    &larr; {t("blog.back_to_home")}
-                </a>
-            </div>
-        </div>
-    </article>
-
-    <!-- Image Lightbox -->
-    <div id="image-lightbox">
-        <button id="image-lightbox-close" aria-label="Close">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-        </button>
-        <img src="" alt="" id="image-lightbox-img" />
-    </div>
-
-    <script>
-        // Image Lightbox functionality
-        const lightbox = document.getElementById('image-lightbox');
-        const lightboxImg = document.getElementById('image-lightbox-img');
-        const closeBtn = document.getElementById('image-lightbox-close');
-
-        // Check if device is mobile (768px or less)
-        const isMobile = () => window.innerWidth <= 768;
-
-        // Add click event to all images in image blocks (desktop only)
-        document.querySelectorAll<HTMLImageElement>('.prose figure.image-block img').forEach((img) => {
-            img.addEventListener('click', () => {
-                // Skip lightbox on mobile
-                if (isMobile()) return;
-
-                if (lightboxImg instanceof HTMLImageElement && lightbox) {
-                    lightboxImg.src = img.src;
-                    lightboxImg.alt = img.alt;
-                    lightbox.classList.add('active');
-                    document.body.style.overflow = 'hidden';
-                }
-            });
-        });
-
-        // Close lightbox
-        const closeLightbox = () => {
-            if (lightbox) {
-                lightbox.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        };
-
-        // Close button click
-        closeBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeLightbox();
-        });
-
-        // Background click
-        lightbox?.addEventListener('click', closeLightbox);
-
-        // Prevent closing when clicking on image
-        lightboxImg?.addEventListener('click', (e) => {
-            e.stopPropagation();
-        });
-
-        // ESC key to close
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeLightbox();
-            }
-        });
-    </script>
-</BaseLayout>
+<ArticleLayout article={article} alternatePath={alternatePath}>
+    <PostNavigation lang={article.lang} {...navigation} />
+</ArticleLayout>

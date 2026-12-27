@@ -1,0 +1,135 @@
+---
+import { useTranslations, type Locale } from "@/i18n/utils";
+
+interface Props {
+    lang: Locale;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<template id="heading-actions">
+    <span class="heading-actions" data-article-action>
+        <a title={t("post.permalink")} aria-label={t("post.permalink")}></a>
+        <button type="button" title={t("post.copy_link")} aria-label={t("post.copy_link")}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7 .6l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.6l-4 4a5 5 0 0 0 7 7l2-2" />
+            </svg>
+        </button>
+    </span>
+</template>
+<template id="copy-code">
+    <button type="button" class="copy-code" data-article-action
+        title={t("post.copy_code")} aria-label={t("post.copy_code")}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+        </svg>
+    </button>
+</template>
+<div
+    id="copy-status"
+    role="status"
+    data-article-action
+    data-success={t("post.copied")}
+    data-error={t("post.copy_error")}
+></div>
+
+<script>
+    const status = document.getElementById("copy-status")!;
+    let timer: number;
+    async function copy(text: string) {
+        try {
+            await navigator.clipboard.writeText(text);
+            status.textContent = status.dataset.success!;
+        } catch {
+            status.textContent = status.dataset.error!;
+        }
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { status.textContent = ""; }, 3000);
+    }
+
+    const body = document.getElementById("article-body")!;
+    // 横にスクロールできるときだけ、Tab キーでコードや表に移動できるようにする。
+    const overflow = new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+            if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0");
+            else target.removeAttribute("tabindex");
+        }
+    });
+    for (const block of body.querySelectorAll("pre, table")) overflow.observe(block);
+
+    const headingActions = document.querySelector<HTMLTemplateElement>("#heading-actions")!;
+    for (const heading of body.querySelectorAll<HTMLElement>(":is(h2, h3, h4, h5, h6)[id]")) {
+        const tools = headingActions.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        const link = tools.querySelector("a")!;
+        link.href = location.pathname + "#" + encodeURIComponent(heading.id);
+        tools.querySelector("button")!.addEventListener("click", () => copy(link.href));
+        heading.tabIndex = -1;
+        heading.append(tools);
+    }
+
+    const copyCode = document.querySelector<HTMLTemplateElement>("#copy-code")!;
+    for (const figure of body.querySelectorAll("figure.source-block")) {
+        const code = figure.querySelector("pre > code")!;
+        const button = copyCode.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+        button.addEventListener("click", () => copy(code.textContent ?? ""));
+        const header = figure.querySelector("figcaption") ?? figure;
+        header.append(button);
+    }
+</script>
+
+<style>
+    :global(#article-body :is(h2, h3, h4, h5, h6)[id]) {
+        scroll-margin-top: calc(var(--spacing-section) + var(--spacing-gap-md));
+    }
+    .heading-actions {
+        display: inline-flex;
+        vertical-align: middle;
+        margin-inline-start: 0.25rem;
+        font: 500 1rem var(--font-sans);
+    }
+    .heading-actions a::before {
+        content: "#";
+    }
+    .heading-actions a,
+    .heading-actions button,
+    .copy-code {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2rem;
+        min-height: 2rem;
+        border-radius: var(--radius-chip);
+        color: var(--color-fg-subtle);
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .heading-actions :is(a, button):hover,
+    .copy-code:hover {
+        background: var(--color-accent-soft);
+        color: var(--color-accent-strong);
+    }
+    .copy-code {
+        flex: none;
+        margin-inline-end: calc(-1 * var(--spacing-gap-sm));
+        color: var(--color-fg-muted);
+        outline-offset: 1px;
+    }
+    #copy-status:not(:empty) {
+        position: fixed;
+        z-index: 60;
+        bottom: var(--spacing-gap-lg);
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: 90vw;
+        padding: var(--spacing-gap-sm) var(--spacing-gap-md);
+        border-radius: var(--radius-card);
+        background: var(--color-fg);
+        color: var(--color-bg);
+        pointer-events: none;
+    }
+</style>

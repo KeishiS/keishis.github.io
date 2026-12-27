@@ -3,8 +3,12 @@
 :description: A template for verifying major AsciiDoc syntaxes.
 :tags: AsciiDoc, Template
 :published_at: 2025-11-29
-:revdate: 2025-12-02
-:experimental:
+:revdate: 2026-12-25
+:stem: latexmath
+
+[.lead]
+This page shows how AsciiDoc paragraphs, tables, and code appear in a published article.
+This opening paragraph is an example of a lead that introduces the article.
 
 == Text Formatting
 
@@ -45,14 +49,20 @@ This is the second line of the definition.
 
 == Quote (Blockquote)
 
-[quote, Einstein, Albert]
+This example quotes two paragraphs from a fictional book.
+
+[quote, Mio Asano, "A Rainy Day Notebook, Aoba Press, 2025, pp. 42–43"]
 ____
-The only source of knowledge is experience.
+A bus ticket from last October fell out of a book I borrowed from the library.
+
+On my way home that day, I got off at the stop printed on the ticket.
 ____
 
-[quote, Anonymous]
+For a diary entry, you can give just the date.
+
+[quote, April 12 diary entry]
 ____
-A quote without a specific source structure.
+The cherry trees by the station were already in leaf.
 ____
 
 == Verse Block
@@ -75,11 +85,11 @@ This is an Example Block.
 It is rendered like a normal paragraph but usually has a distinct style.
 ====
 
-== Keyboard Macro
+[#_keyboard_macro]
+== Keyboard shortcuts
 
-Display keyboard shortcuts.
 Press kbd:[Ctrl+C] to copy and kbd:[Ctrl+V] to paste.
-Press kbd:[Ctrl+Shift+N] to open a new window.
+A shortcut such as kbd:[Ctrl+Shift+N] uses three keys at once.
 
 == Admonitions
 
@@ -119,7 +129,7 @@ console.log("Hidden code");
 
 == Code Block
 
-.TypeScript Example
+.Defining and using a user type
 [source,typescript]
 ----
 interface User {
@@ -152,11 +162,14 @@ const user: User = {
 
 [[fig-astro-rose]]
 .Astro Logo Image
-image::https://docs.astro.build/assets/rose.webp[Astro Rose, 300, 200]
+image::https://docs.astro.build/assets/rose.webp[White Astro logo on a black and magenta gradient]
 
 See <<fig-astro-rose, the image above>> for details.
 
-== Math (MathJax)
+For more on Astro, the tool used to build this site, see the official documentation <<astro>>.
+
+[#_math_mathjax]
+== Math (KaTeX)
 
 Inline math: stem:[a^2 + b^2 = c^2]
 
@@ -175,3 +188,8 @@ This is a sentence with a footnote footnote:[This is the content of the footnote
 '''
 
 End of test.
+
+[bibliography]
+== References
+
+* [[[astro,1]]] Astro. https://docs.astro.build/en/[Astro Docs]

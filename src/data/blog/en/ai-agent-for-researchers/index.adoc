@@ -1,11 +1,12 @@
 = Applications of AI Agents for All Researchers
 :author: KeishiS
 :description: Introducing the creation of a personal website as a useful application of AI agents for researchers.
+:category: research
 :tags: Research, AI
 :published_at: 2025-12-02
 :revdate: 2025-12-02
 
-NOTE: This article is a machine translation based on the Japanese page.
+NOTE: This article was machine-translated from Japanese. Please refer to the Japanese original for accuracy.
 
 == Preface
 
@@ -66,11 +67,11 @@ If you can install it successfully, one of the screens like <<agent-startup>> wi
 
 .PowerShell run as administrator on Windows
 [[powershell-with-admin]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/win_powershell_exec.jpg[300,300]
+image::assets/win_powershell_exec.jpg[Run as administrator in the context menu for Windows PowerShell in Windows Search]
 
 .Execution screen of each AI agent
 [[agent-startup]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/agent-startup.png[400,360]
+image::assets/agent-startup.png[Claude Code on the left with Gemini CLI above Codex on the right]
 
 [[intro-to-personal-page]]
 == Technical Introduction of Personal Page
@@ -84,13 +85,13 @@ There are many tools that fall under SSG, and many people around me use https://
 
 * Easy multi-language support
 * You can write articles in the recently popular Markdown format footnote:[I am actually an https://asciidoc.org/[AsciiDoc] believer], and when you want to create a rich page, you can configure the page like HTML with https://docs.astro.build/en/basics/astro-components/[Astro Components].
-* You can collect articles placed in a specific directory (or by tags attached to articles) and automatically generate a listed page (like http://localhost:4321/ja/blog[this one] on my personal page).
+* You can collect articles placed in a specific directory (or by tags attached to articles) and automatically generate a listed page (like https://www.keishis.me/en/blog/[this one] on my personal page).
 
 === Creation of Template Page
 
 Let's start creating a personal page immediately. If you are on Windows, launch PowerShell, and if you are on Mac/Linux, launch an appropriate terminal software and try running `pnpm create astro@latest --template blog`. Then you will be asked _Where should we create your new project?_, so enter an appropriate project name (directory name, here `personal-page`).
 
-[source,bash]
+[source,text]
 ----
 > pnpm create astro@latest --template blog
 
@@ -132,7 +133,7 @@ Check the license of community-published templates carefully.
 
 Next, move to the created directory with `cd personal-page` etc. and run `pnpm dev`.
 
-[source,bash]
+[source,text]
 ----
 ┃ Local    http://localhost:4322/
 ┃ Network  use --host to expose
@@ -247,29 +248,29 @@ GitHub manages one project in a unit called a *repository*.
 So let's jump to the repository creation page.
 
 . Click the account icon on the top right of the page and press `Repositories`
-. Press the *New* button on the top right of the page (<<create-repo>>)
+. Press the btn:[New] button on the top right of the page (<<create-repo>>)
 . You will transition to the `Create a new repository` page, but here there is 1 place to input and 1 place to check.
 ** Enter the repository name in the `Repository name` field. Basically, use `<username>.github.io`. For example, if the account name is `nobuta05`, use `nobuta05.github.io`.
 ** Check that the value of `Choose visibility` is `Public`. This is a setting to make the contents of the repository viewable by anyone, but since a personal page is originally created for the premise of being public, there is no problem.
-. You do not need to change the remaining items. Press the *Create repository* button at the bottom of the page.
+. You do not need to change the remaining items. Press the btn:[Create repository] button at the bottom of the page.
 
 Then you will be transitioned to a page like <<new-repo-page>>, and various instructions are written, but you can ignore most of them.
 Since we will perform the upload operation with GUI this time, press the *uploading an existing file* link near the center of the page.
 Then you will transition to a screen like the left half of <<upload-files>>, so drag and drop the files created with the template + edited to the part `Drag files here to add them to your repository`. At that time, please upload #everything except `node_modules/`# as shown in the image.
 
-The comment part can be left blank, so press the *Commit changes* button.
+The comment part can be left blank, so press the btn:[Commit changes] button.
 
 .Button to create repository
 [[create-repo]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/create_repo.png[]
+image::assets/create_repo.png[Green New button to the right of the repository search filters]
 
 .Freshly made repository page
 [[new-repo-page]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/new_repo_page.png[]
+image::assets/new_repo_page.png[The uploading an existing file link under Quick setup in an empty repository]
 
 .File upload by drag and drop
 [[upload-files]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/upload_files.png[]
+image::assets/upload_files.png[GitHub upload area on the left and project files selected on the right except for node_modules]
 
 ==== Changing Repository Settings for GitHub Pages
 
@@ -283,11 +284,11 @@ These are the only items to change from the setting items. Press the *Code* tab 
 
 .Repository page
 [[repo-page]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/repo-page.png[]
+image::assets/repo-page.png[Settings tab at the right end of the tab bar above the repository files]
 
 .Repository settings page
 [[repo-setting]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/repo-setting.png[]
+image::assets/repo-setting.png[GitHub Actions and Deploy from a branch in the GitHub Pages Source menu]
 
 ==== Generating GitHub Actions Configuration File
 
@@ -393,23 +394,23 @@ jobs:
 
 Finally, let's upload the generated `.github/workflows/deploy.yml` to the repository.
 
-. Press the *Add file* button on the repository top page as in <<repo-upload-file>>
-. Press the *Create new file* button that appears
+. Press the btn:[Add file] button on the repository top page as in <<repo-upload-file>>
+. Press the btn:[Create new file] button that appears
 . Enter `.github/workflows/deploy.yml` in the top box in <<upload-yml-file>>.
 ** The `deploy.yml` part may differ from the file name generated by the AI agent. Any file name will work, so `deploy.yml` is fine.
 . Copy and paste the contents of the generated file into the large text area
-. Press the *Commit changes...* button on the far right
-. A text box will pop up, but press the *Commit changes* button without changing anything in particular
+. Press the btn:[Commit changes…] button on the far right
+. A text box will pop up, but press the btn:[Commit changes] button without changing anything in particular
 
 When completed, press *Code* in the top tab to return to the repository top page.
 
 .Transition from repository page to upload page
 [[repo-upload-file]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/repo-upload-file.png[]
+image::assets/repo-upload-file.png[Create new file and Upload files in the Add file menu]
 
 .Upload of configuration file
 [[upload-yml-file]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/upload-yml-file.png[]
+image::assets/upload-yml-file.png[Workflow entered in the GitHub editor for .github/workflows/deploy.yml]
 
 ==== Operation Check of GitHub Actions
 
@@ -418,7 +419,7 @@ If you wait a while and reload the page, it will change to a green check mark or
 
 .Operation check of GitHub Actions
 [[action-executing]]
-image::https://keishi-sandbox.s3.ap-northeast-1.amazonaws.com/action-exec.png[]
+image::assets/action-exec.png[Yellow dot next to Create deploy.yml indicating that the workflow is running]
 
 ==== If a Green Check Mark is Displayed
 

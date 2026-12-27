@@ -1,0 +1,21 @@
+name: Set up site tools
+description: Install the site dependencies, Typst and the pinned AdocWeave CLI
+runs:
+    using: composite
+    steps:
+        - uses: actions/setup-node@v6
+          with:
+              node-version: 24
+        - uses: pnpm/action-setup@v5
+        - run: pnpm install --frozen-lockfile
+          shell: bash
+        - uses: typst-community/setup-typst@v5
+          with:
+              typst-version: "0.14.2"
+        - name: Install AdocWeave CLI
+          shell: bash
+          env:
+              GH_TOKEN: ${{ github.token }}
+          run: |
+              scripts/install-adocweave-cli.sh "$RUNNER_TEMP/adocweave-cli"
+              echo "$RUNNER_TEMP/adocweave-cli" >> "$GITHUB_PATH"

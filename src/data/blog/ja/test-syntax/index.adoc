@@ -1,22 +1,27 @@
-= AsciiDoc記法のテンプレート
+[#_asciidoc記法のテンプレート]
+= AsciiDoc 記法のテンプレート
 :author: KeishiS
-:description: AsciiDoc の基本的な記法とレンダリング結果を確認するためのテンプレートです．
+:description: AsciiDoc の基本的な記法とレンダリング結果を確認するためのテンプレートです。
 :tags: AsciiDoc, Template
 :published_at: 2025-11-29
-:revdate: 2025-12-02
-:experimental:
+:revdate: 2026-12-25
+:stem: latexmath
+
+[.lead]
+このページでは、AsciiDoc で書いた文章や表、コードが記事の中でどのように表示されるかを確認できます。
+冒頭のこの段落は、記事の要点を伝えるリード文の例です。
 
 == テキストフォーマット
 
-*太字 (Bold)* と _イタリック (Italic)_ と `等幅フォント (Monospace)`。
-これは #ハイライト (Highlight)# されたテキストです。
-上付き文字: E = mc^2^
-下付き文字: H~2~O
+*太字（Bold）* と _イタリック（Italic）_ と `等幅フォント（Monospace）`。
+これは #ハイライト（Highlight）# されたテキストです。
+上付き文字：E = mc^2^
+下付き文字：H~2~O
 
 == リンク
 
-http://asciidoctor.org これは自動的にリンクになりますし，
-http://asciidoctor.org[AsciiDoctor] とすれば表示テキストを指定できます．
+http://asciidoctor.org は自動的にリンクになります。
+http://asciidoctor.org[Asciidoctor] のように表示テキストも指定できます。
 
 == リスト
 
@@ -48,21 +53,29 @@ AsciiDoc:: 軽量マークアップ言語のひとつ
 これは定義の1行目です。
 これは定義の2行目です。
 
-== 引用 (Blockquote)
+[#_引用_blockquote]
+== 引用（Blockquote）
 
-[quote, アインシュタイン, アルバート]
+書籍から複数の段落を引用する例です。著者名、書名、引用文は架空のものです。
+
+[quote, 朝野 澪, "『雨の日の手帖』青葉書房、2025年、42–43頁"]
 ____
-何かを学ぶためには、自分で体験する以上にいい方法はない。
+図書館で借りた本のあいだから、去年の十月のバスの切符が落ちた。
+
+その日の帰りは、切符に印刷された停留所で降りてみた。
 ____
 
-[quote, 作者不明]
+日記の一節を引くときは、日付だけを添えることもできます。
+
+[quote, 4月12日の日記]
 ____
-引用文のみのパターン。
+駅前の桜はもう葉桜だった。
 ____
 
-== Verse Block (詩など)
+[#_verse_block_詩など]
+== Verse Block（詩など）
 
-[verse, 松尾芭蕉, 奥の細道]
+[verse, 松尾芭蕉]
 ____
 古池や
 蛙飛びこむ
@@ -71,19 +84,21 @@ ____
 
 == Example Block
 
-.Exampleのタイトル
+.Example のタイトル
 ====
-これはExample Blockです。
+これは Example Block です。
 通常の段落としてレンダリングされますが、スタイルが異なります。
 ====
 
-== Keyboard Macro
+[#_keyboard_macro]
+== キーボード操作
 
-キーボードショートカットを表示します。
-kbd:[Ctrl+C] でコピー、 kbd:[Ctrl+V] で貼り付け。
-kbd:[Ctrl+Shift+N] で新しいウィンドウを開く。
+kbd:[Ctrl+C] でコピーし、
+kbd:[Ctrl+V] で貼り付けます。
+3 つのキーを同時に押す操作は kbd:[Ctrl+Shift+N] のように表します。
 
-== アドモニション (注釈)
+[#_アドモニション_注釈]
+== アドモニション（注釈）
 
 NOTE: これはノートです。
 
@@ -105,7 +120,8 @@ CAUTION: これは注意書きです。
 * リストアイテム
 ====
 
-== 折りたたみブロック (Collapsible)
+[#_折りたたみブロック_collapsible]
+== 折りたたみブロック（Collapsible）
 
 .クリックして詳細を表示
 [%collapsible]
@@ -121,7 +137,7 @@ console.log("Hidden code");
 
 == コードブロック
 
-.TypeScriptの例
+.ユーザー型の定義と使用例
 [source,typescript]
 ----
 interface User {
@@ -153,16 +169,20 @@ const user: User = {
 == 画像
 
 [[fig-astro-rose]]
-.Astroのロゴ画像
-image::https://docs.astro.build/assets/rose.webp[Astro Rose, 300, 200]
+.Astro のロゴ画像
+image::https://docs.astro.build/assets/rose.webp[黒から赤紫に変化する背景に白い Astro のロゴ]
 
-詳細は <<fig-astro-rose, 上記の画像>> を参照してください。
+詳細は<<fig-astro-rose,上記の画像>>を参照してください。
 
-== 数式 (MathJax)
+このサイトの構築に使った Astro については、公式ドキュメント<<astro>>を参照してください。
 
-インライン数式: stem:[a^2 + b^2 = c^2]
+[#_数式_mathjax]
+== 数式（KaTeX）
 
-ディスプレイ数式:
+インライン数式：
+stem:[a^2 + b^2 = c^2]
+
+ディスプレイ数式：
 [stem]
 ++++
 \int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
@@ -170,10 +190,16 @@ image::https://docs.astro.build/assets/rose.webp[Astro Rose, 300, 200]
 
 == 脚注
 
-これは脚注付きの文です。 footnote:[これは脚注の内容です。]
+これは脚注付きの文です。
+footnote:[これは脚注の内容です。]
 
 == 水平線
 
 '''
 
 ここまでがテストです。
+
+[bibliography]
+== 参考文献
+
+* [[[astro,1]]] Astro. https://docs.astro.build/ja/[Astro ドキュメント]

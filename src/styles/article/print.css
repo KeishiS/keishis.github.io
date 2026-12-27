@@ -1,0 +1,69 @@
+/* 記事だけを印刷する。ダークテーマやコードの配色も紙面に合わせる。 */
+@media print {
+    body:has(#article-body) {
+        display: block;
+        min-height: auto;
+        background: white;
+        color: black;
+        transition: none;
+    }
+    body:has(#article-body) > :is(header, footer),
+    body:has(#article-body) [data-article-action],
+    #image-lightbox[open] {
+        display: none;
+    }
+    body:has(#article-body) article {
+        padding: 0;
+    }
+    body:has(#article-body) :is(article, article *) {
+        background: transparent !important;
+        color: inherit !important;
+        box-shadow: none !important;
+    }
+    #article-body.prose {
+        --article-size: 11pt;
+        line-height: 1.6;
+        orphans: 3;
+        widows: 3;
+    }
+    #article-body > * {
+        max-inline-size: 100%;
+    }
+    #article-body :is(h2, h3, h4, h5, h6, caption, .titled-block > .title, :is(.source-block, .literal-block) > figcaption) {
+        break-after: avoid;
+    }
+    #article-body :is(figure.image-block, tr, .quote, .verse) {
+        break-inside: avoid;
+    }
+    #article-body a[href^="http"] {
+        text-decoration: underline;
+    }
+    #article-body details::details-content {
+        content-visibility: visible;
+    }
+    #article-body :is(pre, pre code) {
+        overflow: visible;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+    #article-body .source-block {
+        display: block;
+    }
+    #article-body .source-block pre {
+        font-size: 9pt;
+    }
+    #article-body .source-block .line[data-line]::before {
+        color: inherit;
+    }
+    #article-body table[class*="table-frame-"] {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        overflow: visible;
+        overflow-wrap: anywhere;
+    }
+    #article-body table[class*="table-frame-"] :is(th, td) {
+        min-inline-size: 0;
+        padding: 0.4em;
+    }
+}

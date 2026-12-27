@@ -1,4 +1,4 @@
-/* Prose (Markdown/AsciiDoc) semantic palette */
+/* 本文の基本色 */
 .prose-theme {
     --tw-prose-body: var(--color-fg-subtle);
     --tw-prose-headings: var(--color-fg);
@@ -29,9 +29,8 @@
 #article-body:lang(ja) {
     --article-measure: calc(38 * var(--article-size));
     line-height: 1.95;
-    line-break: strict;
 }
-#article-body > :where(p, ul, ol, dl, h2, h3, h4, h5, h6, .titled-block, .quote, .verse, .footnotes, .admonition) {
+#article-body > :not(:where(figure, table, pre, .math-block, hr)) {
     max-inline-size: var(--article-measure);
     margin-inline: auto;
 }
@@ -42,7 +41,7 @@
 #article-body .titled-block {
     margin-block: 1.5em;
 }
-#article-body :is(.titled-block, .quote, .verse) > .title {
+#article-body .titled-block > .title {
     color: var(--color-fg);
     font-weight: 600;
     margin-block-end: var(--spacing-gap-sm);
@@ -90,100 +89,125 @@
     border-block-start: 2px solid var(--color-border-strong);
 }
 
-/* インラインコードのスタイル調整 */
-.prose :where(code):not(:where([class~="not-prose"] *, pre *)) {
-    background-color: var(--color-surface-soft);
-    color: var(--color-fg);
-    padding: 0em 0.5em;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    font-weight: 500;
-    font-size: 0.875em;
-}
-
-.dark .prose :where(code):not(:where([class~="not-prose"] *, pre *)) {
-    background-color: var(--color-surface-strong);
-    color: var(--color-fg);
-}
-
-/* バッククォートの除去 */
-.prose :where(code):not(:where([class~="not-prose"] *, pre *))::before,
-.prose :where(code):not(:where([class~="not-prose"] *, pre *))::after {
+/* インラインコード、強調、キー操作 */
+.prose code::before,
+.prose code::after {
     content: none;
 }
+.prose :is(code, mark):not(:where(pre *, .code-title *, [data-math-language])) {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding: 0.075em 1px;
+    outline: 1px solid var(--color-border);
+    border-radius: var(--radius-chip);
+    background: var(--color-surface-strong);
+    color: var(--color-fg);
+    font-weight: 500;
+}
+.prose code:not(:where(pre *, .code-title *, [data-math-language])) {
+    font-size: 0.875em;
+}
+.prose mark {
+    background: var(--color-highlight-bg);
+    outline-color: var(--color-highlight-border);
+    color: var(--color-highlight-text);
+}
+.prose kbd {
+    display: inline-block;
+    max-inline-size: 100%;
+    padding: 0.05em 0.45em;
+    border: 1px solid var(--color-border-strong);
+    border-block-end-width: 2px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: none;
+    color: var(--color-fg);
+    font: 500 0.875em/1.45 var(--font-mono);
+}
 
-/* ------------------------------------------------------------------ */
-/* 以下は AdocWeave が生成する HTML 構造に対するスタイルです。          */
-/* 要素と class は @adocweave/wasm の版に従います（html-contract）。     */
-/* ------------------------------------------------------------------ */
+/* 文章を囲むブロックは幅、余白、見出しの間隔を共有する。 */
+.prose :is(
+    .admonition, .example, details, .quote, .verse,
+    .role-definition, .role-theorem, .role-lemma, .role-proposition, .role-corollary, .role-proof
+) {
+    --block-accent: var(--color-fg-muted);
+    --block-heading: var(--color-fg);
+    --block-bg: var(--color-surface-soft);
+    margin-block: 1.5em;
+    padding: var(--spacing-gap-md) clamp(var(--spacing-gap-md), 4vw, var(--spacing-gap-lg));
+    border-inline-start: 3px solid var(--block-accent);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
+    background: var(--block-bg);
 
-/* Admonition Blocks (div.admonition.admonition-<type> > div.title + 本文) */
-.prose .admonition {
-    margin-top: 1.5em;
-    margin-bottom: 1.5em;
-    padding: 1rem 1.25rem;
-    background-color: var(--color-surface-soft);
-    border-radius: 0.5rem;
-    border-left: 4px solid transparent;
+    & > :is(.title, summary) {
+        color: var(--block-heading);
+        font-weight: 600;
+        line-height: 1.5;
+        margin-block-end: var(--spacing-gap-sm);
+    }
+    & > :first-child,
+    & > :is(.title, summary) + * {
+        margin-block-start: 0;
+    }
+    & > :last-child {
+        margin-block-end: 0;
+    }
+}
+
+/* 例と折りたたみ */
+.prose :is(.example, details) {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+}
+.prose details:not([open]) > summary {
+    margin-block-end: 0;
+}
+.prose details > summary::marker {
+    color: var(--color-accent);
+}
+
+/* 注記と数学の各ブロック。配色はサイトの明暗に追従する。 */
+.prose :is(.admonition, .role-definition, .role-theorem, .role-lemma, .role-proposition, .role-corollary) {
+    --block-heading: var(--block-accent);
+    --block-bg: color-mix(in srgb, var(--block-accent) 9%, var(--color-bg));
+}
+.prose :is(.admonition-note, .role-definition, .role-lemma, .role-proposition, .role-corollary) {
+    --block-accent: var(--color-info);
+}
+.prose :is(.admonition-tip, .admonition-important, .role-theorem) {
+    --block-accent: var(--color-accent);
+    --block-heading: var(--color-accent-strong);
+}
+.prose .admonition-warning {
+    --block-accent: var(--color-warning);
+    --block-heading: color-mix(in srgb, var(--color-warning) 40%, var(--color-fg));
+}
+.prose .admonition-caution {
+    --block-accent: var(--color-danger);
 }
 .prose .admonition > .title {
-    font-weight: 700;
     font-size: 0.875rem;
     letter-spacing: 0.02em;
-    margin-bottom: 0.5em;
 }
-.prose .admonition > p:last-child,
-.prose .admonition > ul:last-child,
-.prose .admonition > ol:last-child {
-    margin-bottom: 0;
+.prose .role-proof {
+    --block-accent: var(--color-border-strong);
+    --block-bg: transparent;
+    padding-block: 0.25em;
+    padding-inline-end: 0;
+    border-radius: 0;
 }
-.dark .prose .admonition {
-    color: var(--color-fg-subtle);
+.prose .role-proof > .title {
+    font-style: italic;
 }
-
-/* NOTE */
-.prose .admonition-note {
-    border-left-color: var(--color-note-border);
-    background-color: var(--color-note-bg);
-}
-.prose .admonition-note > .title {
-    color: var(--color-note-icon);
-}
-
-/* TIP */
-.prose .admonition-tip {
-    border-left-color: var(--color-tip-border);
-    background-color: var(--color-tip-bg);
-}
-.prose .admonition-tip > .title {
-    color: var(--color-tip-icon);
-}
-
-/* IMPORTANT */
-.prose .admonition-important {
-    border-left-color: var(--color-important-border);
-    background-color: var(--color-important-bg);
-}
-.prose .admonition-important > .title {
-    color: var(--color-important-icon);
-}
-
-/* WARNING */
-.prose .admonition-warning {
-    border-left-color: var(--color-warning-border);
-    background-color: var(--color-warning-bg);
-}
-.prose .admonition-warning > .title {
-    color: var(--color-warning-icon);
-}
-
-/* CAUTION */
-.prose .admonition-caution {
-    border-left-color: var(--color-caution-border);
-    background-color: var(--color-caution-bg);
-}
-.prose .admonition-caution > .title {
-    color: var(--color-caution-icon);
+/* 証明の終わりを示す四角は文字フォントに依存させない。 */
+.prose .role-proof::after {
+    content: "";
+    display: block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-block-start: var(--spacing-gap-sm);
+    margin-inline-start: auto;
+    border: 0.1em solid var(--color-fg-muted);
 }
 
 /* コードと整形済みテキスト。数式と詩にはそれぞれの書式を使う。 */
@@ -230,6 +254,12 @@
 .prose .source-block :is(.code-title, .code-language:first-child) {
     margin-inline-end: auto;
 }
+/* 説明文に含まれるコードは等幅で示し、タイトルの中に枠を重ねない。 */
+.prose .code-title code {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+}
 .prose .code-language {
     flex: none;
     max-inline-size: 40%;
@@ -274,7 +304,7 @@
     user-select: none;
 }
 
-/* Description List (Definition List) */
+/* 定義リスト */
 .prose dl {
     margin-top: 1.5em;
     margin-bottom: 1.5em;
@@ -282,8 +312,8 @@
 .prose dt {
     font-weight: 700;
     margin-top: 1.5em;
-    color: var(--color-dl-dt);
-    border-bottom: 1px solid var(--color-dl-border);
+    color: var(--color-fg);
+    border-bottom: 1px solid var(--color-border);
     padding-bottom: 0.25em;
     margin-bottom: 0.5em;
 }
@@ -292,57 +322,12 @@
     margin-left: 0.5em;
     margin-bottom: 1.5em;
     padding-left: 1em;
-    border-left: 2px solid var(--color-dl-dd-border);
-    color: var(--color-dl-dd-text);
-}
-
-/* Example Block (div.example > div.title) と折りたたみ (details > summary) */
-.prose .example,
-.prose details {
-    margin-top: 1.5em;
-    margin-bottom: 1.5em;
-    background-color: var(--color-surface-soft);
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    padding: 1.5em;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-}
-.dark .prose .example,
-.dark .prose details {
-    background-color: var(--color-surface);
-    border-color: var(--color-border);
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
-}
-.prose .example > .title,
-.prose details > summary {
-    font-weight: 600;
-    margin-bottom: 0.5em;
+    border-left: 2px solid var(--color-border-strong);
     color: var(--color-fg-subtle);
-    text-align: left;
-    font-size: 0.9em;
-}
-.dark .prose .example > .title,
-.dark .prose details > summary {
-    color: var(--color-fg-muted);
-}
-.prose details > summary {
-    cursor: pointer;
-}
-.prose details:not([open]) > summary {
-    margin-bottom: 0;
-}
-.prose .example > :last-child,
-.prose details > :last-child {
-    margin-bottom: 0;
 }
 
 /* AdocWeave の引用と詩。出典は本文の後にある .attribution に入る。 */
 .prose :is(.quote, .verse) {
-    margin-block: 1.5em;
-    padding: var(--spacing-gap-md) clamp(var(--spacing-gap-md), 4vw, var(--spacing-gap-lg));
-    border-inline-start: 3px solid var(--color-fg-muted);
-    border-radius: 0 var(--radius-card) var(--radius-card) 0;
-    background-color: var(--color-surface-soft);
     color: var(--color-fg);
     overflow-wrap: anywhere;
 }
@@ -404,121 +389,33 @@
     }
 }
 
-/* Math / Theorem Blocks (role 付き open/example block: div.role-<name> > div.title) */
-.prose .role-definition,
-.prose .role-theorem,
-.prose .role-lemma,
-.prose .role-proposition,
-.prose .role-corollary,
-.prose .role-proof {
-    margin-top: 1.5em;
-    margin-bottom: 1.5em;
-    padding: 1.5em;
-    border-radius: 0.5rem;
-    border: 0;
-    border-left-width: 4px;
-    border-left-style: solid;
-    box-shadow: none;
-}
-.prose .role-definition > .title,
-.prose .role-theorem > .title,
-.prose .role-lemma > .title,
-.prose .role-proposition > .title,
-.prose .role-corollary > .title,
-.prose .role-proof > .title {
-    font-weight: 700;
-    margin-bottom: 0.75em;
-    display: block;
-    font-size: 1em;
-    line-height: 1.4;
-}
-.prose .role-definition > :last-child,
-.prose .role-theorem > :last-child,
-.prose .role-lemma > :last-child,
-.prose .role-proposition > :last-child,
-.prose .role-corollary > :last-child {
-    margin-bottom: 0;
-}
-
-/* Definition */
-.prose .role-definition {
-    border-left-color: var(--color-definition-border);
-    background-color: var(--color-definition-bg);
-}
-.prose .role-definition > .title {
-    color: var(--color-definition-title);
-}
-
-/* Theorem */
-.prose .role-theorem {
-    border-left-color: var(--color-theorem-border);
-    background-color: var(--color-theorem-bg);
-}
-.prose .role-theorem > .title {
-    color: var(--color-theorem-title);
-}
-
-/* Lemma/Proposition/Corollary */
-.prose .role-lemma,
-.prose .role-proposition,
-.prose .role-corollary {
-    border-left-color: var(--color-lemma-border);
-    background-color: var(--color-lemma-bg);
-}
-.prose .role-lemma > .title,
-.prose .role-proposition > .title,
-.prose .role-corollary > .title {
-    color: var(--color-lemma-title);
-}
-
-/* Proof */
-.prose .role-proof {
-    background-color: transparent;
-    border-left-color: var(--color-proof-border);
-    padding: 0.5em 0 0.5em 1.5em;
-    border-radius: 0;
-}
-.prose .role-proof > .title {
-    color: var(--color-proof-title);
-    font-style: italic;
-    margin-bottom: 0.5em;
-}
-.prose .role-proof > :not(.title) {
-    font-size: 0.95em;
-    color: var(--color-proof-text);
-}
-/* Proofの終わりのQED記号 */
-.prose .role-proof::after {
-    content: "∎";
-    display: block;
-    text-align: right;
-    color: var(--color-proof-title);
-    margin-top: -1em;
-}
-
-/* Checklist (li > span.checklist-marker) */
+/* チェックリスト。状態は HTML に残し、枠とチェックを罫線で描く。 */
 .prose li:has(> .checklist-marker) {
+    position: relative;
     list-style: none;
-    margin-left: -1.25em;
-}
-.prose li:has(> .checklist-marker)::marker {
-    content: "";
 }
 .prose .checklist-marker {
-    color: var(--color-accent);
-    margin-right: 0.4em;
+    position: absolute;
+    inset-block-start: calc((1lh - 0.9em) / 2);
+    inset-inline-start: -1.25em;
+    inline-size: 0.9em;
+    block-size: 0.9em;
+    border: 1.5px solid var(--color-fg-muted);
+    border-radius: var(--radius-chip);
 }
-
-/* Highlight (Mark) */
-.prose mark {
-    background-color: var(--color-highlight-bg);
-    color: var(--color-highlight-text);
-    padding: 0.1em 0.35em;
-    border-radius: 0.5rem;
-    border: 1px solid var(--color-highlight-border);
-    font-weight: 500;
-    box-decoration-break: slice;
-    -webkit-box-decoration-break: slice;
+.prose .checklist-marker[data-checked="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+.prose .checklist-marker[data-checked="true"]::after {
+    content: "";
+    display: block;
+    inline-size: 0.32em;
+    block-size: 0.56em;
+    margin: 0.025em auto;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
 
 /* 画像の近くに説明文を置き、長いキャプションは本文と同じ幅で折り返す。 */
@@ -540,8 +437,9 @@
     margin: 0 auto;
     max-width: 100%;
     height: auto;
-    border-radius: 0.375rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: var(--radius-card);
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
 }
 
 /* 本文の幅を超える表は、表の中で横にスクロールさせる。 */
@@ -573,7 +471,7 @@
     margin-bottom: 0.5em;
 }
 
-/* Footnotes */
+/* 脚注と参考文献 */
 .prose sup.footnote {
     top: auto;
     font-size: 0.75em;
@@ -626,7 +524,7 @@
     border-radius: var(--radius-chip);
 }
 
-/* Math (MathJax 前の AdocWeave 出力: code/pre.math-latex) */
+/* 数式の組版前 */
 .prose :where(code.math-latex):not(:where([class~="not-prose"] *)) {
     background-color: transparent;
     border: none;
@@ -648,14 +546,26 @@
     font-family: inherit;
 }
 
-/* グリフが式の枠を超える場合も切れないよう、長い行は段落側でスクロールする。 */
+/* 読み上げ用の MathML が画面上の式より広くても、余分なスクロール領域を作らない。 */
+#article-body mjx-assistive-mml {
+    max-inline-size: 1px;
+}
+/* 長い式だけをスクロールさせ、前後の文章は通常どおりに折り返す。 */
+#article-body .math-block > mjx-container[display] {
+    min-inline-size: max-content;
+    margin-block: 0;
+}
 @media screen {
-    #article-body p:has(> mjx-container[jax="CHTML"]:not([display])) {
+    #article-body mjx-container[jax="CHTML"]:not([display]) {
+        display: inline-flex;
+        max-inline-size: 100%;
+        padding: 0.35em 0.1em;
+        margin-block: -0.35em;
         overflow-x: auto;
     }
 }
 
-/* List Item Spacing Adjustment */
+/* リストの行間 */
 .prose
     :where(li, li > p, ul ul, ul ol, ol ul, ol ol):not(
         :where([class~="not-prose"] *)
@@ -663,7 +573,7 @@
     margin-block: 0.25em;
 }
 
-/* Link Styles */
+/* リンク */
 .prose :where(a):not(:where([class~="not-prose"] *)) {
     text-decoration: none;
     color: var(--color-accent-strong);
@@ -674,66 +584,12 @@
     color: var(--color-accent);
 }
 
-/* Image Lightbox */
+/* 拡大ボタンを追加しても図の表示幅を保つ。 */
 .prose figure.image-block button {
-    max-width: 100%;
+    max-inline-size: 100%;
+    vertical-align: middle;
+    line-height: 0;
     cursor: zoom-in;
-}
-
-body:has(#image-lightbox[open]) {
-    overflow: hidden;
-}
-
-#image-lightbox[open] {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    padding: 0;
-    background-color: rgba(0, 0, 0, 0.9);
-    align-items: center;
-    justify-content: center;
-    cursor: zoom-out;
-    display: flex;
-}
-
-#image-lightbox img {
-    max-width: 90vw;
-    max-height: 90vh;
-    object-fit: contain;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-    border-radius: 0.5rem;
-}
-
-#image-lightbox-close {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    transition: background 0.2s ease;
-}
-
-#image-lightbox-close svg {
-    width: 1.5rem;
-    height: 1.5rem;
-    stroke: white;
-    stroke-width: 2;
-    stroke-linecap: round;
-}
-
-#image-lightbox-close:hover {
-    background: rgba(255, 255, 255, 0.3);
 }
 
 /* 記事だけを印刷する。ダークテーマやコードの配色も紙面に合わせる。 */

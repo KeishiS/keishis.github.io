@@ -13,7 +13,7 @@ import {
 } from "@adocweave/wasm/direct";
 import type { Article } from "./content/articles.ts";
 import { articleAssets, MEDIA_TYPES } from "./content/assets.ts";
-import { renderCodeBlocks } from "./content/codeBlocks.ts";
+import { renderArticleHtml } from "./content/articleHtml.ts";
 import { validateData } from "./validateData.ts";
 
 type Logger = Pick<Console, "warn" | "error" | "debug">;
@@ -93,7 +93,7 @@ export async function convertArticle(content: string, article: Article, logger: 
         titleId: title.id,
         attributes: new Map(headerAttributes),
         document,
-        html: document.sourceBlocks.length ? await renderCodeBlocks(result.html) : result.html,
+        html: await renderArticleHtml(result.html, article.lang),
     };
 }
 

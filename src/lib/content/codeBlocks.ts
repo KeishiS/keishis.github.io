@@ -1,43 +1,23 @@
-import type { Element, Root } from "hast";
-import { fromHtml } from "hast-util-from-html";
-import { toHtml } from "hast-util-to-html";
+import type { Element } from "hast";
 import { h } from "hastscript";
 import { bundledLanguagesInfo, codeToHast, createCssVariablesTheme } from "shiki";
 
 const theme = createCssVariablesTheme({ fontStyle: false });
 
-// AdocWeave の原文、ID、キャプションを保ち、同じ HTML ツリーに Shiki の色分けを加える。
-export async function renderCodeBlocks(html: string) {
-    const tree = fromHtml(html, { fragment: true });
-    await visit(tree);
-    return toHtml(tree);
-}
-
 function childElement(parent: Element, tag: string) {
     return parent.children.find((child): child is Element => child.type === "element" && child.tagName === tag);
 }
 
-async function visit(parent: Root | Element) {
-    for (const [index, node] of parent.children.entries()) {
-        if (node.type !== "element") continue;
-        const pre = node.tagName === "figure" ? childElement(node, "pre") : node;
-        if (pre?.tagName !== "pre") {
-            await visit(node);
-            continue;
-        }
-        const code = childElement(pre, "code");
-        if (pre.properties.dataMathLanguage || !code) continue;
+export async function renderCodeBlock(node: Element) {
+    const pre = node.tagName === "figure" ? childElement(node, "pre") : node;
+    if (!pre || pre.properties.dataMathLanguage) return node;
+    const code = childElement(pre, "code");
+    if (!code) return node;
 
-        // タイトルや行番号のないコードには元の figure がない。
-        const figure = node.tagName === "figure" ? node : h("figure.source-block", pre);
-        parent.children[index] = figure;
-        await renderBlock(figure, pre, code);
-    }
-}
-
-async function renderBlock(figure: Element, pre: Element, code: Element) {
+    // タイトルや行番号のないコードには元の figure がない。
+    const figure = node.tagName === "figure" ? node : h("figure.source-block", pre);
     const text = code.children[0];
-    if (text?.type !== "text" || code.children.length !== 1) return;
+    if (text?.type !== "text" || code.children.length !== 1) return figure;
     const source = text.value;
     const lineCount = source.replace(/\n$/, "").split("\n").length;
     const id = String(code.properties.className ?? "").replace(/^language-/, "").toLowerCase();
@@ -66,6 +46,7 @@ async function renderBlock(figure: Element, pre: Element, code: Element) {
 
     const label = id === "bash" ? "Bash" : language?.name ?? id;
     setCaption(figure, label === "text" ? "" : label, lineCount);
+    return figure;
 }
 
 function setCaption(figure: Element, language: string, lineCount: number) {
@@ -75,9 +56,14 @@ function setCaption(figure: Element, language: string, lineCount: number) {
         return;
     }
 
-    // 「TypeScript の例」のようにタイトルに含まれる言語名は繰り返さない。
+    // 「TypeScript の例」では言語名を省く。ディレクトリ名や拡張子は言語の説明に含めない。
     const named = caption.children.some((part) => part.type === "text"
-        && part.value.toLowerCase().split(/[^a-z0-9+#]+/).includes(language.toLowerCase()));
-    caption.children = [h("span.code-title", caption.children)];
+        && part.value.toLowerCase().split(/[^a-z0-9+#./_-]+/).includes(language.toLowerCase()));
+    // 長いファイル名の途中よりも、ディレクトリの区切りを優先して折り返す。
+    const title = caption.children.map((part) => {
+        if (part.type !== "text") return part;
+        return part.value.split("/").flatMap((name, index) => index ? ["/", h("wbr"), name] : [name]);
+    });
+    caption.children = [h("span.code-title", title)];
     if (language && !named) caption.children.push(h("span.code-language", language));
 }

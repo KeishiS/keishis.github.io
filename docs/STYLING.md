@@ -9,6 +9,7 @@
 | 変更したいもの | 編集先 | 探す箇所 |
 |---|---|---|
 | サイト全体の配色・書体・余白 | [global.css](../src/styles/global.css) | `@theme`、`:root`、`.dark` |
+| 日本語の禁則・改行・文字間隔 | [global.css](../src/styles/global.css) | `@layer base` の `:lang(ja)` |
 | 共通の表示幅・セクションと見出し | [global.css](../src/styles/global.css) | `.page-width`、`.section-shell`、`.section-header` |
 | ホームの氏名・自己紹介 | [HeroSection.astro](../src/components/sections/HeroSection.astro) | `.hero-title`、`.hero-lead` |
 | ブログ一覧の配置・記事の余白 | [BlogListing.astro](../src/components/blog/BlogListing.astro)、[PostCard.astro](../src/components/patterns/PostCard.astro) | `.post-listing`、`<article>` の `class` |
@@ -16,6 +17,8 @@
 | 目次の追従・現在の節の強調 | [ArticleToc.astro](../src/components/blog/ArticleToc.astro) | `.article-toc`、`a[aria-current]` |
 | 記事の文字サイズ・行幅・行間 | [asciidoc.css](../src/styles/asciidoc.css) | `--article-size`、`--article-measure`、`line-height` |
 | 引用・図表・数式・脚注 | [asciidoc.css](../src/styles/asciidoc.css) | [記法とセレクタの対応表](#記法とセレクタの対応表) |
+| 注記・例・定理の色と余白 | [asciidoc.css](../src/styles/asciidoc.css) | `--block-accent`、`--block-heading`、`--block-bg` |
+| 画像の原寸表示と全体表示 | [ArticleImageViewer.astro](../src/components/blog/ArticleImageViewer.astro) | `.viewport`、`.viewport.fit` |
 | コードの配色・行間・余白 | [global.css](../src/styles/global.css)、[asciidoc.css](../src/styles/asciidoc.css) | `--color-code-*`、`--shiki-token-*`、`--code-gutter`、`font` |
 | コードのコピーボタン | [ArticleActions.astro](../src/components/blog/ArticleActions.astro) | `.copy-code` |
 | 記事の印刷・PDF 保存 | [asciidoc.css](../src/styles/asciidoc.css) | 末尾の `@media print` |
@@ -57,6 +60,10 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 キーワードにはサイトのアクセント色を使っています。コード内だけでキーワードの色を変えるには、
 `asciidoc.css` の `--shiki-token-keyword` に別の色変数を指定します。
 
+囲みの幅と余白は[記事の表示規則](DESIGN.md#記事の表示)に合わせます。
+例えば定理の配色を変えるには、`.role-theorem` の `--block-accent` で左線と背景の基調色を、
+`--block-heading` で見出しの色を指定します。両テーマで同じ変数を使えます。
+
 ## 記法とセレクタの対応表
 
 セレクタは CSS を適用する要素を選ぶ記述です。`>` は直下の子要素、空白は内側にある子孫要素を選びます。
@@ -71,11 +78,14 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 | `[quote, 著者, 書名]` の出典 | `<div class="attribution">` 内の `<cite>` | `.prose .quote > .attribution`、`.prose .attribution > cite` |
 | 詩 `[verse]` | `<div class="verse"><pre>` | `.prose .verse > pre` |
 | 強調 `#語句#` | `<mark>` | `.prose mark` |
+| `[.shortcuts]` の段落内のバッククォート | `<kbd>` | `.prose kbd` |
+| チェックリスト `* [x]`、`* [ ]` | `<span class="checklist-marker" data-checked="…">` | `.prose .checklist-marker` |
+| 例 `====` | `<div class="example">` | `.prose .example` |
 | 折りたたみ `[%collapsible]` | `<details><summary>` | `.prose details > summary` |
 | 注記 `NOTE:` | `<div class="admonition admonition-note">` | `.prose .admonition-note` |
 | 定理 `[.theorem]` と `--` | `<div class="open role-theorem">` | `.prose .role-theorem` |
 | コード `[source,typescript]` | `<figure class="source-block">` 内の `<pre><code>` | `.prose .source-block pre > code` |
-| コードのタイトル `.使用例` と言語名 | `<figcaption>` 内の `<span>` | `.code-title`、`.code-language` |
+| コードのタイトル `.使用例` と言語名 | `<figcaption>` 内の `<span>` | `.code-title`、`.code-language`、説明文中の `.code-title code` |
 | 行番号 `[source,python,linenums]` | `<span class="line" data-line="1">` | `.prose .source-block .line[data-line]::before` |
 | 表 `\|===` | `<table class="table-frame-all …">` | `#article-body table[class*="table-frame-"]` |
 | 画像 `image::` と説明 | `<figure class="image-block">` 内の `<img>`、`<figcaption>` | `.prose figure.image-block img`、`.prose figure.image-block > figcaption` |
@@ -89,7 +99,8 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
   コピーボタンは `pre` の隣に置きます。
 - 画像は拡大用のボタンに包まれることがあります。`figure.image-block img` なら両方の状態に適用できます。
 - MathJax による組版後は、数式の要素が `mjx-container` に変わります。
-  別行の式は `.math-block` が囲みます。
+  文中の式は `mjx-container[jax="CHTML"]:not([display])`、
+  別行の式は `.math-block` で調整します。
 
 ## 引用の変更例
 
@@ -104,7 +115,18 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 }
 ```
 
-## 日本語の行幅の変更例
+## 日本語の改行と行幅
+
+日本語では `line-break: strict` で小さい「ッ」などが行頭に来るのを避けます。
+段落やリストでは `text-wrap: pretty` で短い最終行を減らします。
+`text-autospace: normal` で和文と英数字の間隔を補い、
+原稿の[半角スペース](WRITING.md#日本語の表記)も残します。
+
+見出しと自己紹介は `text-wrap: balance` で行の長さをそろえます。
+対応ブラウザーでは `word-break: auto-phrase` で文節の区切りも考慮します。
+自己紹介は `info.json` の `bio_ja` の改行ごとに段落を分けます。
+
+### 日本語の行幅の変更例
 
 日本語の段落や引用の幅を全角約 38 字から約 35 字に狭めるには、
 `asciidoc.css` の既存の `#article-body:lang(ja)` で次の変数だけを変更します。
@@ -141,7 +163,7 @@ AdocWeave は許可した名前に `role-` を付けて出力します。タイ�
 ## 表示の確認
 
 1. `pnpm dev` で起動し、`/ja/blog/test-syntax/` と `/en/blog/test-syntax/` を開きます。
-   数式や定理は `/ja/blog/test-math-theorem/` で確認します。
+   数式や定理は `/ja/blog/test-math-theorem/` と `/en/blog/test-math-theorem/` で確認します。
 2. ヘッダーで明暗を切り替え、狭い画面と広い画面で文字の読みやすさと横のはみ出しを確認します。
    本文は常に中央に配置されます。記事の表示領域の幅が 80rem 以上のときだけ、右側の余白で目次が
    スクロールに追従することを確認します。印刷プレビューでは目次が表示されないことを確認します。

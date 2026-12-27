@@ -76,44 +76,33 @@
     --color-highlight-bg: color-mix(in srgb, var(--color-warning) 20%, var(--color-bg));
     --color-highlight-border: color-mix(in srgb, var(--color-warning) 48%, var(--color-bg));
     --color-highlight-text: var(--color-fg);
-
-    --color-note-border: var(--color-info);
-    --color-note-bg: color-mix(in srgb, var(--color-info) 9%, var(--color-bg));
-    --color-note-icon: var(--color-info);
-    --color-tip-border: var(--color-accent);
-    --color-tip-bg: var(--color-accent-soft);
-    --color-tip-icon: var(--color-accent-strong);
-    --color-important-border: var(--color-accent-strong);
-    --color-important-bg: var(--color-accent-soft);
-    --color-important-icon: var(--color-accent-strong);
-    --color-warning-border: var(--color-warning);
-    --color-warning-bg: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg));
-    --color-warning-icon: color-mix(in srgb, var(--color-warning) 40%, var(--color-fg));
-    --color-caution-border: var(--color-danger);
-    --color-caution-bg: color-mix(in srgb, var(--color-danger) 9%, var(--color-bg));
-    --color-caution-icon: var(--color-danger);
-
-    --color-definition-border: var(--color-info);
-    --color-definition-bg: var(--color-note-bg);
-    --color-definition-title: var(--color-info);
-    --color-theorem-border: var(--color-accent);
-    --color-theorem-bg: var(--color-accent-soft);
-    --color-theorem-title: var(--color-accent-strong);
-    --color-lemma-border: var(--color-info);
-    --color-lemma-bg: var(--color-note-bg);
-    --color-lemma-title: var(--color-info);
-    --color-proof-border: var(--color-border-strong);
-    --color-proof-title: var(--color-fg-muted);
-    --color-proof-text: var(--color-fg-subtle);
-
-    --color-dl-dt: var(--color-fg);
-    --color-dl-border: var(--color-border);
-    --color-dl-dd-border: var(--color-border-strong);
-    --color-dl-dd-text: var(--color-fg-subtle);
 }
 
 body {
     @apply bg-bg text-fg font-sans antialiased;
+}
+
+/* 日本語の禁則と改行。業績など、途中で表示言語が変わる部分はその言語に従う。 */
+@layer base {
+    [lang]:lang(ja) {
+        line-break: strict;
+    }
+    [lang]:lang(en) {
+        line-break: auto;
+        text-autospace: no-autospace;
+    }
+    :where(h1, h2, h3, h4, h5, h6):lang(ja) {
+        text-wrap: balance;
+        word-break: auto-phrase;
+        overflow-wrap: anywhere;
+    }
+    :where(p, li, dd, dt, figcaption):lang(ja) {
+        text-wrap: pretty;
+        text-autospace: normal;
+    }
+    :where(pre, code, kbd, samp, mjx-container, .math-block) {
+        text-autospace: no-autospace;
+    }
 }
 
 ::selection {

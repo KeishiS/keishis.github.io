@@ -121,7 +121,7 @@
             "id": 4,
             "type": "paper-conference",
             "locale": "ja",
-            "title": "木構造によるCategorical Wasserstein Weisfeiler-Lehman Graph Kernelの高速化",
+            "title": "木構造による Categorical Wasserstein Weisfeiler-Lehman Graph Kernel の高速化",
             "author": [
                 { "family": "三戸", "given": "圭史" },
                 { "family": "Le", "given": "Tam" },
@@ -132,13 +132,13 @@
             "issued": { "date-parts": [[2025, 11]] },
             "DOI": "",
             "URL": "https://ibisml.org/ibis2025/posters/#1b-regular",
-            "abstract": "グラフの頂点ラベルを用いるWeisfeiler-Lehman(WL)カーネルに最適輸送を導入したWasserstein WL(WWL)カーネルは優れた性能を示す一方で計算コストが高く大規模グラフデータセットへの適用が困難である．本研究はWLアルゴリズムで生成されるラベル構造に着目した高速化を提案し，離散ラベルWWLカーネルの厳密なWasserstein距離が頂点数の定数倍で得られることを示した．"
+            "abstract": "グラフの頂点ラベルを用いる Weisfeiler-Lehman（WL）カーネルに最適輸送を導入した Wasserstein WL（WWL）カーネルは優れた性能を示す一方で計算コストが高く大規模グラフデータセットへの適用が困難である。本研究は WL アルゴリズムで生成されるラベル構造に着目した高速化を提案し、離散ラベル WWL カーネルの厳密な Wasserstein 距離が頂点数の定数倍で得られることを示した。"
         },
         {
             "id": 3,
             "type": "paper-conference",
             "locale": "ja",
-            "title": "有向グラフでの複素Non-backtracking行列とクラスタリングへの応用",
+            "title": "有向グラフでの複素 Non-backtracking 行列とクラスタリングへの応用",
             "author": [
                 { "family": "三戸", "given": "圭史" },
                 { "family": "日野", "given": "英逸" }
@@ -148,7 +148,7 @@
             "issued": { "date-parts": [[2024, 11]] },
             "DOI": "",
             "URL": "https://ibisml.org/ibis2024/posters/",
-            "abstract": "有向グラフの行列表現の1つであるエルミート隣接行列に対応するNon-backtracking(NBT)行列として，複素NBT(CNBT)行列を提案する．無向グラフの隣接行列とNBT行列間で成立するいくつかの関係がエルミート隣接行列とCNBT行列間でも成り立つことを示し，また数値実験によって，スパースグラフのノードクラスタリングでは提案手法が既存手法よりも頑健な推定が可能であることを示す．"
+            "abstract": "有向グラフの行列表現の1つであるエルミート隣接行列に対応する Non-backtracking（NBT）行列として、複素 NBT（CNBT）行列を提案する。無向グラフの隣接行列と NBT 行列間で成立するいくつかの関係がエルミート隣接行列と CNBT 行列間でも成り立つことを示し、また数値実験によって、スパースグラフのノードクラスタリングでは提案手法が既存手法よりも頑健な推定が可能であることを示す。"
         },
         {
             "id": 2,
@@ -164,7 +164,7 @@
             "issued": { "date-parts": [[2020, 3]] },
             "DOI": "",
             "URL": "https://ken.ieice.org/ken/paper/20200310U1vR/",
-            "abstract": "主成分分析は次元削減や可視化のようなデータ分析のための手法として広く一般に用いられている．しかしながら外れ値に対して脆弱であることが知られており，頑健化のために様々な手法が提案されている．また一般的な統計手法において，外れ値に対する頑健性を改善するために最頻値推定の概念を取り入れた手法が提案されているが，主成分分析への適用はこれまで行われていない．本稿では，主成分方向ではなくマイナー成分方向に着目することで最頻値推定の概念を主成分分析に取り入れた，最頻値主成分分析の提案を行う．提案する推定量の収束性や影響関数，破局点の側面から理論的な性質を評価し，数値実験によって，提案手法が既存手法と同程度の結果を示し，いくつかの状況において優位な性能を有することを確認した．",
+            "abstract": "主成分分析は次元削減や可視化のようなデータ分析のための手法として広く一般に用いられている。しかしながら外れ値に対して脆弱であることが知られており、頑健化のために様々な手法が提案されている。また一般的な統計手法において、外れ値に対する頑健性を改善するために最頻値推定の概念を取り入れた手法が提案されているが、主成分分析への適用はこれまで行われていない。本稿では、主成分方向ではなくマイナー成分方向に着目することで最頻値推定の概念を主成分分析に取り入れた、最頻値主成分分析の提案を行う。提案する推定量の収束性や影響関数、破局点の側面から理論的な性質を評価し、数値実験によって、提案手法が既存手法と同程度の結果を示し、いくつかの状況において優位な性能を有することを確認した。",
             "custom": {
                 "award": "IBIS2019 Research Award Finalist"
             }
@@ -185,7 +185,7 @@
             "issued": { "date-parts": [[2018, 3]] },
             "DOI": "",
             "URL": "https://ken.ieice.org/ken/paper/20180305u1cg/",
-            "abstract": "MLR（Modal Linear Regression, 最頻値線形回帰）は，出力の最頻値が説明変数の線形予測子で表されるというモデルに基づく回帰手法である．線形回帰と異なり，パラメトリックな分布の仮定がないという意味で制約が緩いことが, MLRの特徴の1つである. 一方, パラメトリックな分布の仮定がないことが，MLRを情報幾何学の枠組みで捉える際のモデル多様体，データ多様体の構成を非自明にする．本稿では，MLRを情報幾何学の枠組みで捉えるにあたり，一般に経験分布を構成するために用いる観測データを，モデル多様体を構成するために用いることを提案する．またMEMアルゴリズムの考察を通じて，MLRにおける誤差分布の最頻値の仮定を用いた経験分布の構成方法を提案する．本稿のモデル多様体，データ多様体における$em$アルゴリズムが，MLRをEMアルゴリズムの枠組みで捉えた際のE-Step，M-Stepの計算と等しくなるという結果を得た．"
+            "abstract": "MLR（Modal Linear Regression、最頻値線形回帰）は、出力の最頻値が説明変数の線形予測子で表されるというモデルに基づく回帰手法である。線形回帰と異なり、パラメトリックな分布の仮定がないという意味で制約が緩いことが、MLR の特徴の1つである。一方、パラメトリックな分布の仮定がないことが、MLR を情報幾何学の枠組みで捉える際のモデル多様体、データ多様体の構成を非自明にする。本稿では、MLR を情報幾何学の枠組みで捉えるにあたり、一般に経験分布を構成するために用いる観測データを、モデル多様体を構成するために用いることを提案する。また MEM アルゴリズムの考察を通じて、MLR における誤差分布の最頻値の仮定を用いた経験分布の構成方法を提案する。本稿のモデル多様体、データ多様体における $em$ アルゴリズムが、MLR を EM アルゴリズムの枠組みで捉えた際の E-Step、M-Step の計算と等しくなるという結果を得た。"
         }
     ],
     "profile": {
@@ -212,7 +212,7 @@
                 "role": "Ph.D. course of Statistical Science",
                 "affiliation": "The Graduate University for Advanced Studies @ Institute of Statistical Mathematics (ISM)",
                 "duration": "April 2023 - March 2026",
-                "description_ja": "統計数理研究所にて，グラフデータ解析手法に関する研究に従事しています．",
+                "description_ja": "統計数理研究所にて、グラフデータ解析手法に関する研究に従事しています。",
                 "description_en": "Conducting research on graph data analysis methods at the Institute of Statistical Mathematics.",
                 "custom": {
                     "award": "統計数理研究所 優秀学生賞"
@@ -222,14 +222,14 @@
                 "role": "Master of Computer Science",
                 "affiliation": "University of Tsukuba",
                 "duration": "April 2018 - March 2020",
-                "description_ja": "最頻値が局所情報であることから外れ値に対して頑健である性質に着目し，最頻値を用いることで外れ値に脆弱な主成分分析を頑健化する研究課題に取り組みました．",
+                "description_ja": "最頻値が局所情報であることから外れ値に対して頑健である性質に着目し、最頻値を用いることで外れ値に脆弱な主成分分析を頑健化する研究課題に取り組みました。",
                 "description_en": "Focused on the robustness of mode estimation against outliers due to its reliance on local information, I worked on a research project to enhance the robustness of principal component analysis, which is vulnerable to outliers, by utilizing mode estimation."
             },
             {
                 "role": "Bachelor of Computer Science",
                 "affiliation": "University of Tsukuba",
                 "duration": "April 2014 - March 2018",
-                "description_ja": "学部2年までコンピュータサイエンスを学んでいましたが，3年次から数学に目覚め，群環体論や位相・集合，解析学を独学し，機械学習の研究室に所属しました．",
+                "description_ja": "学部2年までコンピュータサイエンスを学んでいましたが、3年次から数学に目覚め、群環体論や位相・集合、解析学を独学し、機械学習の研究室に所属しました。",
                 "description_en": "Studied computer science until the second year, then developed an interest in mathematics from the third year, self-studying group/ring theory, topology, and analysis, and joined a laboratory focused on machine learning research."
             }
         ],
@@ -243,28 +243,28 @@
                 "role": "SOKENDAI Special Researcher",
                 "affiliation": "The Graduate University for Advanced Studies",
                 "duration": "April 2023 - March 2026",
-                "description_ja": "グラフデータ解析手法に関する研究課題を採択され，SOKENDAI特別研究員として給付型奨学金を受給して活動しています．",
+                "description_ja": "グラフデータ解析手法に関する研究課題を採択され、SOKENDAI 特別研究員として給付型奨学金を受給して活動しています。",
                 "description_en": "Conducting research on graph data analysis methods as a SOKENDAI Special Researcher, receiving a scholarship for my activities."
             },
             {
                 "role": "Research Assistant",
                 "affiliation": "National Institute for Environmental Studies",
                 "duration": "August 2022 - March 2023",
-                "description_ja": "化学物質による影響を潜在アウトカムの枠組みで評価するプロジェクトにおいて，解析データやRでの分析コードの整備を担いました．",
+                "description_ja": "化学物質による影響を潜在アウトカムの枠組みで評価するプロジェクトにおいて、解析データや R での分析コードの整備を担いました。",
                 "description_en": "In a project evaluating the effects of chemical substances within the framework of potential outcomes, I was responsible for organizing analysis data and R analysis code."
             },
             {
                 "role": "Machine Learning Engineer",
                 "affiliation": "Global AI Innovations Laboratory",
                 "duration": "March 2021 - July 2022",
-                "description_ja": "主に鉄鋼領域での切り出し最適化問題のソリューション開発に従事し，お客様との打ち合わせから要件定義，データスキーマの整備，求解アルゴリズムの実装とPoC準備までの一連の業務を担当しました．",
+                "description_ja": "主に鉄鋼領域での切り出し最適化問題のソリューション開発に従事し、お客様との打ち合わせから要件定義、データスキーマの整備、求解アルゴリズムの実装と PoC 準備までの一連の業務を担当しました。",
                 "description_en": "Mainly engaged in solution development for cutting optimization problems in the steel domain, I was responsible for a series of tasks from meetings with clients, requirement definition, data schema organization, implementation of solving algorithms, to PoC preparation."
             },
             {
                 "role": "System Engineer",
                 "affiliation": "KDDI CORPORATION",
                 "duration": "April 2020 - February 2021",
-                "description_ja": "通信モジュールのソリューション提供をする部門のシステムエンジニアとして，お客様との打ち合わせやdatadogを用いた監視基盤の構築を担当しました．",
+                "description_ja": "通信モジュールのソリューション提供をする部門のシステムエンジニアとして、お客様との打ち合わせや datadog を用いた監視基盤の構築を担当しました。",
                 "description_en": "As a system engineer in a department providing solutions for communication modules, I was responsible for meetings with clients and building monitoring infrastructure using Datadog."
             }
         ],
@@ -273,7 +273,7 @@
                 "title": "KeyLytix",
                 "featured": true,
                 "category": "web application",
-                "description_ja": "タイピング速度を計測し，QWERTY配列に代わる次世代のキーボード配列を提案するWebアプリです．",
+                "description_ja": "タイピング速度を計測し、QWERTY 配列に代わる次世代のキーボード配列を提案する Web アプリです。",
                 "description_en": "A web application that measures typing speed and optimizes keyboard layouts as alternatives to the QWERTY layout.",
                 "url": "https://keylytix.net",
                 "tech_stack": {
@@ -307,7 +307,7 @@
             {
                 "title": "twwl (Tree Wasserstein Weisfeiler-Lehman graph kernel)",
                 "category": "machine learning library",
-                "description_ja": "頂点数の二乗オーダーで計算されていたCategorical Wasserstein Weisfeiler-Lehman graph kernelを，頂点数の線形オーダーで正確かつ高速に計算するMLライブラリです．",
+                "description_ja": "頂点数の二乗オーダーで計算されていた Categorical Wasserstein Weisfeiler-Lehman graph kernel を、頂点数の線形オーダーで正確かつ高速に計算する ML ライブラリです。",
                 "description_en": "A machine learning library that computes the Categorical Wasserstein Weisfeiler-Lehman graph kernel exactly and efficiently in linear time with respect to the number of vertices, improving upon the previous quadratic time complexity.",
                 "url": "https://github.com/KeishiS/twwl"
             }

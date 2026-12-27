@@ -61,6 +61,29 @@ test("標準では行番号を付けず、無題の1行にはヘッダーを付�
     assert.equal(text(sourceCode(bash)), "pnpm install\n");
 });
 
+test("パスの文字を保ち、ディレクトリ名や拡張子が言語名と同じでも言語を表示する", async () => {
+    const root = await render([
+        ".+python/pkg/__init__.py+\n" + block("python", "pass"),
+        ".+python/pkg/_example.pyi+\n" + block("python", "def f(): ..."),
+        ".Cargo.toml\n" + block("toml", "[package]"),
+        ".`Cargo.toml` の設定例\n" + block("toml", "[package]"),
+        ".TypeScriptの例\n" + block("typescript", "const n = 1;"),
+    ].join("\n\n"));
+    const captions = children(root, "figure").map((figure) => children(figure, "figcaption")[0]);
+    const labels = captions.map((caption) => children(caption, "span"));
+    assert.deepEqual(labels.map((parts) => parts.map(text)), [
+        ["コード 1. python/pkg/__init__.py", "Python"],
+        ["コード 2. python/pkg/_example.pyi", "Python"],
+        ["コード 3. Cargo.toml", "TOML"],
+        ["コード 4. Cargo.toml の設定例", "TOML"],
+        ["コード 5. TypeScriptの例"],
+    ]);
+    assert.equal(children(labels[0][0], "code").length, 0);
+    assert.equal(children(labels[1][0], "code").length, 0);
+    assert.equal(children(labels[1][0], "wbr").length, 2);
+    assert.equal(text(children(labels[3][0], "code")[0]), "Cargo.toml");
+});
+
 test("無題の抜粋で行番号の桁が増えても、本文を保ち番号欄の幅をそろえる", async () => {
     const source = "print(1)\nprint(2)";
     const [figure] = children(await render(block("python,linenums,start=999", source)), "figure");

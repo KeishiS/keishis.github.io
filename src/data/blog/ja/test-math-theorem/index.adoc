@@ -1,6 +1,6 @@
 = 数学的な記法のテンプレート
 :author: KeishiS
-:description: AsciiDoc での数学的な定義や定理の記述方法のテンプレートです．
+:description: AsciiDoc での数学的な定義や定理の記述方法のテンプレートです。
 :tags: AsciiDoc, Template
 :published_at: 2025-11-29
 :revdate: 2025-12-02
@@ -14,16 +14,16 @@
 
 == 基本的な定義と定理
 
-AsciiDocのカスタムスタイル（ロール）を使用して、定義や定理を記述します。
+AsciiDoc のカスタムスタイル（ロール）を使用して、定義や定理を記述します。
 
 [.definition]
-.定義 {counter:definition-num} (素数)
+.定義 {counter:definition-num}（素数）
 --
 1より大きい自然数で、正の約数が1と自分自身のみであるものを *素数* と呼ぶ。
 --
 
 [.theorem]
-.定理 {counter:theorem-num} (素因数分解の一意性)
+.定理 {counter:theorem-num}（素因数分解の一意性）
 --
 1より大きい任意の自然数は、素数の積として（積の順序を除いて）一意に表すことができる。
 --
@@ -52,9 +52,19 @@ AsciiDocのカスタムスタイル（ロール）を使用して、定義や定
 [.proof]
 .証明
 --
-対偶を示す。 stem:[n] が奇数ならば、 stem:[n = 2k + 1] と置ける。
-このとき stem:[n^2 = (2k+1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1] となり、奇数である。
-よって対偶が真であるため、元の命題も真である。
+対偶を示す。 stem:[n] が奇数ならば、ある整数 stem:[k] を使って stem:[n = 2k + 1] と書ける。
+両辺を二乗して整理すると、次の式を得る。
+
+[stem]
+++++
+\begin{aligned}
+n^2 &= (2k+1)^2 \\
+    &= 4k^2 + 4k + 1 \\
+    &= 2(2k^2 + 2k) + 1
+\end{aligned}
+++++
+
+したがって stem:[n^2] も奇数である。対偶が成り立つので、元の命題も成り立つ。
 --
 
 == 系の記述
@@ -68,7 +78,7 @@ AsciiDocのカスタムスタイル（ロール）を使用して、定義や定
 == 応用例：オイラーの公式
 
 [.theorem]
-.定理 {counter:theorem-num} (オイラーの公式)
+.定理 {counter:theorem-num}（オイラーの公式）
 --
 任意の stem:[\theta \in \mathbb{R}] に対して、以下が成り立つ。
 

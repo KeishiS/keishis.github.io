@@ -1,15 +1,12 @@
 = Tutorial on Distributed Computing in Julia
 :author: KeishiS
-:description: Tips on distributed processing using `Distributed.jl`
+:description: Tips on distributed processing using Distributed.jl
 :featured: true
 :tags: Julialang
 :published_at: 2024-08-10
 :revdate: 2025-08-10
 
-[WARNING]
-====
-This article was automatically translated from the Japanese original. Please refer to the Japanese article for accurate information.
-====
+NOTE: This article was machine-translated from Japanese. Please refer to the Japanese original for accuracy.
 
 == Introduction
 
@@ -20,15 +17,15 @@ There was a calculation in my research that would take too much time without dis
 The basic idea is that there is a _main process_ and _worker processes_, and the main process throws tasks to the worker processes saying "do this work". There are several ways to start worker processes.
 
 . Specify the number of worker processes to start locally when starting Julia
-    * If you run `julia -p 2`, the main process starts in the foreground and 2 worker processes start in the background.
+** If you run `julia -p 2`, the main process starts in the foreground and 2 worker processes start in the background.
 . List the hosts where you want to start worker processes in <<lst-hosts>> and specify it from the command line argument `julia --machine-file hosts`
-    * Each line represents one host, and you can start multiple processes by writing in the format `[number of processes to start*]hostname`.
+** Each line represents one host, and you can start multiple processes by writing in the format `[number of processes to start*]hostname`.
 . Start worker processes with `addprocs` after starting Julia
-    * This is the most flexible startup method, allowing you to specify working directory, etc.
+** This is the most flexible startup method, allowing you to specify working directory, etc.
 
 .hosts
 [[lst-hosts]]
-[source,bash]
+[source,text]
 ----
 localhost
 2*localhost
@@ -56,9 +53,9 @@ It is good to use them depending on the situation.
 Although I have some experience with distributed processing, my experience is scarce, so after thinking carefully this time, I came to the conclusion that the following two policies would be the Best Practice for me.
 
 . When "number of distributed tasks" is at most several times the "number of remote processes", or the number of remote processes is larger
-    * Throw tasks to processes sequentially while enumerating them
+** Throw tasks to processes sequentially while enumerating them
 . When "number of distributed tasks" is overwhelmingly larger than "number of remote processes"
-    * Throw tasks into a queue, and remote processes monitor the queue, process tasks when they come in, and return them to the result queue
+** Throw tasks into a queue, and remote processes monitor the queue, process tasks when they come in, and return them to the result queue
 
 This is mainly a result of considering the overhead due to context switching.
 

@@ -2,6 +2,7 @@
 import { categoryPath, homePath, postPath, tagPath } from "@/lib/site";
 import type { CollectionEntry } from "astro:content";
 import ArticleActions from "@/components/blog/ArticleActions.astro";
+import ArticleImageViewer from "@/components/blog/ArticleImageViewer.astro";
 import ArticleToc from "@/components/blog/ArticleToc.astro";
 import Tag from "@/components/primitives/Tag.astro";
 import { useTranslations } from "@/i18n/utils";
@@ -92,13 +93,7 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
         </div>
     </article>
 
-    <dialog id="image-lightbox" aria-label={t("post.enlarge")}>
-        <button type="button" id="image-lightbox-close" aria-label={t("post.close")}>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M3 3L21 21M3 21L21 3" />
-            </svg>
-        </button>
-    </dialog>
+    <ArticleImageViewer lang={lang} />
 </BaseLayout>
 
 <style>
@@ -124,26 +119,3 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
         }
     }
 </style>
-
-<script>
-    const dialog = document.querySelector<HTMLDialogElement>("#image-lightbox");
-    if (dialog && window.matchMedia("(min-width: 769px)").matches) {
-        const preview = new Image();
-        dialog.append(preview);
-        dialog.addEventListener("click", () => dialog.close());
-
-        for (const image of document.querySelectorAll<HTMLImageElement>(".prose figure.image-block > img")) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.setAttribute("aria-haspopup", "dialog");
-            button.setAttribute("aria-label", [dialog.ariaLabel, image.alt].filter(Boolean).join(" "));
-            image.replaceWith(button);
-            button.append(image);
-            button.addEventListener("click", () => {
-                preview.src = image.currentSrc || image.src;
-                preview.alt = image.alt;
-                dialog.showModal();
-            });
-        }
-    }
-</script>

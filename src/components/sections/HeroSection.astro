@@ -44,7 +44,9 @@ const links = [
             </div>
         </div>
 
-        <p class="hero-lead">{profile.bio}</p>
+        <div class="hero-lead">
+            {profile.bio.split(/\r?\n/).map((line) => <p>{line}</p>)}
+        </div>
         <div class="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm text-fg-subtle">
             {profile.focus && (
                 <p><span class="mr-3 font-medium text-accent">{t("hero.focus_label")}</span>{profile.focus}</p>
@@ -117,9 +119,12 @@ const links = [
         margin-block-start: clamp(1.5rem, 3vw, 2rem);
         font-size: clamp(1rem, 1.4vw, 1.0625rem);
         line-height: 2;
-        line-break: strict;
-        white-space: pre-line;
+    }
+    .hero-lead p {
         text-wrap: balance;
+    }
+    .hero-lead:lang(ja) {
+        word-break: auto-phrase;
     }
     .profile-links {
         display: flex;

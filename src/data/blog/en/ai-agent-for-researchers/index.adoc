@@ -7,7 +7,7 @@
 :published_at: 2025-12-02
 :revdate: 2025-12-02
 
-NOTE: This article is a machine translation based on the Japanese page.
+NOTE: This article was machine-translated from Japanese. Please refer to the Japanese original for accuracy.
 
 == Preface
 
@@ -68,11 +68,11 @@ If you can install it successfully, one of the screens like <<agent-startup>> wi
 
 .PowerShell run as administrator on Windows
 [[powershell-with-admin]]
-image::assets/win_powershell_exec.jpg[300,300]
+image::assets/win_powershell_exec.jpg[Run as administrator in the context menu for Windows PowerShell in Windows Search]
 
 .Execution screen of each AI agent
 [[agent-startup]]
-image::assets/agent-startup.png[400,360]
+image::assets/agent-startup.png[Claude Code on the left with Gemini CLI above Codex on the right]
 
 [[intro-to-personal-page]]
 == Technical Introduction of Personal Page
@@ -92,7 +92,7 @@ There are many tools that fall under SSG, and many people around me use https://
 
 Let's start creating a personal page immediately. If you are on Windows, launch PowerShell, and if you are on Mac/Linux, launch an appropriate terminal software and try running `pnpm create astro@latest --template blog`. Then you will be asked _Where should we create your new project?_, so enter an appropriate project name (directory name, here `personal-page`).
 
-[source,bash]
+[source,text]
 ----
 > pnpm create astro@latest --template blog
 
@@ -134,7 +134,7 @@ Check the license of community-published templates carefully.
 
 Next, move to the created directory with `cd personal-page` etc. and run `pnpm dev`.
 
-[source,bash]
+[source,text]
 ----
 ┃ Local    http://localhost:4322/
 ┃ Network  use --host to expose
@@ -263,15 +263,15 @@ The comment part can be left blank, so press the *Commit changes* button.
 
 .Button to create repository
 [[create-repo]]
-image::assets/create_repo.png[]
+image::assets/create_repo.png[Green New button to the right of the repository search filters]
 
 .Freshly made repository page
 [[new-repo-page]]
-image::assets/new_repo_page.png[]
+image::assets/new_repo_page.png[The uploading an existing file link under Quick setup in an empty repository]
 
 .File upload by drag and drop
 [[upload-files]]
-image::assets/upload_files.png[]
+image::assets/upload_files.png[GitHub upload area on the left and project files selected on the right except for node_modules]
 
 ==== Changing Repository Settings for GitHub Pages
 
@@ -285,11 +285,11 @@ These are the only items to change from the setting items. Press the *Code* tab 
 
 .Repository page
 [[repo-page]]
-image::assets/repo-page.png[]
+image::assets/repo-page.png[Settings tab at the right end of the tab bar above the repository files]
 
 .Repository settings page
 [[repo-setting]]
-image::assets/repo-setting.png[]
+image::assets/repo-setting.png[GitHub Actions and Deploy from a branch in the GitHub Pages Source menu]
 
 ==== Generating GitHub Actions Configuration File
 
@@ -407,11 +407,11 @@ When completed, press *Code* in the top tab to return to the repository top page
 
 .Transition from repository page to upload page
 [[repo-upload-file]]
-image::assets/repo-upload-file.png[]
+image::assets/repo-upload-file.png[Create new file and Upload files in the Add file menu]
 
 .Upload of configuration file
 [[upload-yml-file]]
-image::assets/upload-yml-file.png[]
+image::assets/upload-yml-file.png[Workflow entered in the GitHub editor for .github/workflows/deploy.yml]
 
 ==== Operation Check of GitHub Actions
 
@@ -420,7 +420,7 @@ If you wait a while and reload the page, it will change to a green check mark or
 
 .Operation check of GitHub Actions
 [[action-executing]]
-image::assets/action-exec.png[]
+image::assets/action-exec.png[Yellow dot next to Create deploy.yml indicating that the workflow is running]
 
 ==== If a Green Check Mark is Displayed
 

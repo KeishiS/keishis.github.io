@@ -68,7 +68,7 @@ export type Portfolio = Profile["portfolios"][number];
 function formatContainerName(paper: PublicationSource) {
     const title = paper["container-title"]?.trim();
     const short = paper["container-title-short"]?.trim();
-    if (title && short) return `${title} (${short})`;
+    if (title && short) return paper.locale === "ja" ? `${title}（${short}）` : `${title} (${short})`;
     return title || paper["event-title"]?.trim() || short;
 }
 

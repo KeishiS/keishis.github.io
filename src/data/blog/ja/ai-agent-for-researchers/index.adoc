@@ -1,6 +1,7 @@
-= 全研究者に役立つAIエージェントの用途
+[#_全研究者に役立つaiエージェントの用途]
+= 全研究者に役立つ AI エージェントの用途
 :author: KeishiS
-:description: 研究者に有用なAIエージェントの活用方法として個人ページの作成を紹介します．
+:description: 研究者に有用な AI エージェントの活用方法として個人ページの作成を紹介します。
 :category: research
 :featured: true
 :tags: Research, AI
@@ -9,34 +10,32 @@
 
 == まえがき
 
-これは https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] 3日目の記事です．
-企画していただいた *とりさん* をはじめ，総研大アドベントカレンダーに関わってくださった皆さんに感謝します．
+これは https://adventar.org/calendars/11703[総研大アドベントカレンダー 2025] 3日目の記事です。
+企画していただいた*とりさん*をはじめ、総研大アドベントカレンダーに関わってくださった皆さんに感謝します。
 
-こんにちは，総研大 統計科学コースで博士後期課程に在籍している https://www.keishis.me[KeishiS] です．
-今回，ML系の研究の話は他の方が書いてくれそうなので，全領域の研究者に有用なネタはないものかと考えた結果，
-*AIエージェントで個人ページを作成しよう* というテーマにたどり着きました．
+こんにちは、総研大 統計科学コースで博士後期課程に在籍している https://www.keishis.me[KeishiS] です。
+今回、ML 系の研究の話は他の方が書いてくれそうなので、全領域の研究者に有用なネタはないものかと考えた結果、*AI エージェントで個人ページを作成しよう*というテーマにたどり着きました。
 
 == 背景
 
-昨今AI技術の進展が目覚ましいですが，世の中でガッツリ使っているのはエンジニアがメインな印象を受けます．
-研究者の皆さんにもその能力を知っていただきたいと思う反面，研究者倫理的にどこまで使ってよいか判断が難しいため研究活動には導入しにくいです．
-色々応用先を考えた結果， #個人ページの作成# であれば問題は生じないだろうと考えました．
+昨今 AI 技術の進展が目覚ましいですが、世の中でガッツリ使っているのはエンジニアがメインな印象を受けます。
+研究者の皆さんにもその能力を知っていただきたいと思う反面、研究者倫理的にどこまで使ってよいか判断が難しいため研究活動には導入しにくいです。
+色々応用先を考えた結果、#個人ページの作成#であれば問題は生じないだろうと考えました。
 
-個人ページの利点:: ページに載せる情報はすべて公開情報になるため，AIエージェントに読み込ませても問題がない．
-個人ページの必要性:: 皆さん https://researchmap.jp/[researchmap] や https://sites.google.com/[Google Sites] などで持ってますよね？はい．
+個人ページの利点:: ページに載せる情報はすべて公開情報になるため、AI エージェントに読み込ませても問題がない。
+個人ページの必要性:: 皆さん https://researchmap.jp/[researchmap] や https://sites.google.com/[Google Sites] などで持ってますよね？はい。
 
-この記事自体も私の個人ページ上で公開されており， https://github.com/KeishiS/keishis.github.io[AIエージェントとの合作] です．
-完璧とまではいきませんが，動くものを作るには十分な能力を既にAIエージェントは持っており，特にデザインに関しては私より優れています．
+この記事自体も私の個人ページ上で公開されており、 https://github.com/KeishiS/keishis.github.io[AI エージェントとの合作]です。
+完璧とまではいきませんが、動くものを作るには十分な能力を既に AI エージェントは持っており、特にデザインに関しては私より優れています。
 
-この記事でははじめに *研究者の個人ページに必要な機能やコンテンツ* を整理した後，
-*AIエージェントの導入説明* を簡単に行い，最後に *個人ページ作成* の例を紹介します．
-非エンジニア向けに書こうとは頑張りましたが，環境構築はプログラミングで最も難しい部分なのである程度はご容赦ください．
+この記事でははじめに*研究者の個人ページに必要な機能やコンテンツ*を整理した後、*AI エージェントの導入説明*を簡単に行い、最後に*個人ページ作成*の例を紹介します。
+非エンジニア向けに書こうとは頑張りましたが、環境構築はプログラミングで最も難しい部分なのである程度はご容赦ください。
 
-CAUTION: この記事ではなるべくプログラミング的な編集操作は避けていますが，それゆえに生成物の品質は保証できません．こうやればそれっぽいことが簡単にできるよという紹介として捉えていただければ幸いです．
+CAUTION: この記事ではなるべくプログラミング的な編集操作は避けていますが、それゆえに生成物の品質は保証できません。こうやればそれっぽいことが簡単にできるよという紹介として捉えていただければ幸いです。
 
 == 個人ページの要件定義
 
-研究者のための個人ページに必要な機能，必須のコンテンツを洗い出した結果，以下のようなものがあれば良さそうという結論に至りました．
+研究者のための個人ページに必要な機能、必須のコンテンツを洗い出した結果、以下のようなものがあれば良さそうという結論に至りました。
 
 * 機能
 ** コンテンツ作成に手間がかからない
@@ -44,59 +43,57 @@ CAUTION: この記事ではなるべくプログラミング的な編集操作�
 ** レスポンシブデザイン（画面サイズに応じて崩れることなくレイアウトできる機能のこと）
 * コンテンツ
 ** 差別化できるプロフィール紹介
-** 見やすい研究業績，経歴紹介
-** 関連する外部ページ（ORCiDやGoogle Scholar，大学の研究室ページ，etc...）へのリンク
+** 見やすい研究業績、経歴紹介
+** 関連する外部ページ（ORCiD や Google Scholar、大学の研究室ページなど）へのリンク
 * オプション要件
-** 研究紹介の記事が書きやすい（相互参照が使える，bibファイルが使い回せる，コード表示がキレイ，etc...）
+** 研究紹介の記事が書きやすい（相互参照が使える、bib ファイルが使い回せる、コード表示がキレイなど）
 
-特に *多言語対応* は海外研究者からの閲覧を考慮した際に重要となりますし，
-近年はPCではなくスマホでの閲覧が主流のため *レスポンシブデザイン* は必須です．
-それらを踏まえた具体的な技術選定は <<intro-to-personal-page>> で説明します．
+特に*多言語対応*は海外研究者からの閲覧を考慮した際に重要となりますし、
+近年は PC ではなくスマホでの閲覧が主流のため*レスポンシブデザイン*は必須です。
+それらを踏まえた具体的な技術選定は<<intro-to-personal-page>>で説明します。
 
 [[intro-to-ai-agent]]
-== AIエージェントの導入
+== AI エージェントの導入
 
-https://github.com/google-gemini/gemini-cli[Gemini(Gemini CLI)] や https://code.claude.com/docs/ja/overview[Claude(Claude Code)]， https://openai.com/ja-JP/codex/[ChatGPT(Codex)] の名前を
-聞いたことがない人はいないでしょうが，今回やる作業においてはどれを使っても問題なく実行できます．
-恐らく一番難しいのが， *これらの実行環境を準備したうえでAIエージェントをインストールすること* です．具体的には以下の事をやる必要があります．
+https://github.com/google-gemini/gemini-cli[Gemini（Gemini CLI）]や https://code.claude.com/docs/ja/overview[Claude（Claude Code）]、 https://openai.com/ja-JP/codex/[ChatGPT（Codex）]の名前を
+聞いたことがない人はいないでしょうが、今回やる作業においてはどれを使っても問題なく実行できます。
+恐らく一番難しいのが、*これらの実行環境を準備したうえで AI エージェントをインストールすること*です。具体的には以下の事をやる必要があります。
 
-. https://nodejs.org/ja[Node.js] のインストール: その際に `npm/Yarn/pnpm` の選択画面が出てくるかもしれません．どれでも良いですがこの記事では `pnpm` を前提に記載します．
+. https://nodejs.org/ja[Node.js] のインストール: その際に npm/Yarn/pnpm の選択画面が出てくるかもしれません。どれでも良いですがこの記事では pnpm を前提に記載します。
 . https://github.com/google-gemini/gemini-cli[Gemini] / https://code.claude.com/docs/ja/overview[Claude Code] / https://openai.com/ja-JP/codex/[Codex] のいずれかをリンク先の情報をもとにインストール
 
-残念ながら各用語の説明を行うには時間的な余白がないため各ページのインストール手順を参考に，ブラウザ上のChatGPTへ聞きながら頑張って進めてください．
-Windowsの方は *管理者権限で実行したPowerShell（<<powershell-with-admin>>）* 上でインストールを行う必要があったり， *環境変数へパスを通したり* する必要があるかもしれません．
-詳細はChatGPTが知っています．残念ながらMacPCを私は持っていないので何もアドバイスできません．Linux distroを使っている方は自力でできるでしょう．
-無事インストールできれば<<agent-startup>>のような画面のいずれかが表示されると思います．
+残念ながら各用語の説明を行うには時間的な余白がないため各ページのインストール手順を参考に、ブラウザ上の ChatGPT へ聞きながら頑張って進めてください。Windows の方は*管理者権限で実行した PowerShell（<<powershell-with-admin>>）*上でインストールを行う必要があったり、*環境変数へパスを通したり*する必要があるかもしれません。
+詳細は ChatGPT が知っています。残念ながら MacPC を私は持っていないので何もアドバイスできません。Linux distro を使っている方は自力でできるでしょう。
+無事インストールできれば<<agent-startup>>のような画面のいずれかが表示されると思います。
 
-.WindowsでのPowerShell 管理者権限実行
+.Windows で PowerShell を管理者として実行
 [[powershell-with-admin]]
-image::assets/win_powershell_exec.jpg[300,300]
+image::assets/win_powershell_exec.jpg[Windows PowerShell の検索結果を右クリックすると表示される「管理者として実行」]
 
-.各AIエージェントの実行画面
+.各 AI エージェントの実行画面
 [[agent-startup]]
-image::assets/agent-startup.png[400,360]
+image::assets/agent-startup.png[左に Claude Code、右上に Gemini CLI、右下に Codex の起動画面]
 
 [[intro-to-personal-page]]
 == 個人ページの技術的な導入
 
-さて本題である個人ページの作成ですが，さすがにHTML/JavaScript/CSSを一から書くのは面倒すぎます．
-本件のように「コンテンツ作成に注力し，webページとしての機能は汎用的なツールに委ねたい」場合，
-#静的サイトジェネレータ（Static Site Generator, SSG）# と呼ばれるツールを使うのが一般的です．
+さて本題である個人ページの作成ですが、さすがに HTML/JavaScript/CSS を一から書くのは面倒すぎます。
+本件のように「コンテンツ作成に注力し、web ページとしての機能は汎用的なツールに委ねたい」場合、#静的サイトジェネレータ（Static Site Generator、SSG）#と呼ばれるツールを使うのが一般的です。
 
-静的サイトジェネレータ:: 表示するコンテンツが頻繁に変わらない（静的な）webページを効率的に作成するためのツール群で， https://gohugo.io/[HUGO] や https://jekyllrb.com/[Jekyll] などが有名．
+静的サイトジェネレータ:: 表示するコンテンツが頻繁に変わらない（静的な）web ページを効率的に作成するためのツール群で、 https://gohugo.io/[HUGO] や https://jekyllrb.com/[Jekyll] などが有名。
 
-SSGに該当するツールは数多あり，私の周りでは https://quarto.org/[Quarto] を使っている人が多いですが，
-ここでは https://docs.astro.build/ja/getting-started/[#Astro#] を使うことにします．主な理由は以下の通りです．
+SSG に該当するツールは数多あり、私の周りでは https://quarto.org/[Quarto] を使っている人が多いですが、
+ここでは https://docs.astro.build/ja/getting-started/[#Astro#] を使うことにします。主な理由は以下の通りです。
 
 * 多言語対応が容易
-* 近年流行りのMarkdown形式 footnote:[なお筆者は https://asciidoc.org/[AsciiDoc] 信者です] で記事を書くことができ，またリッチなページを作りたいときは https://docs.astro.build/ja/basics/astro-components/[Astroコンポーネント] でHTML風にページを構成できる
-* 特定のディレクトリに配置した記事を（または記事に付与したタグ毎に）収集し，リスト化したページを自動的に生成できる（私の個人ページの http://www.keishis.me/ja/blog[これ] みたいな感じ）
+* 近年流行りの Markdown 形式 footnote:[なお筆者は https://asciidoc.org/[AsciiDoc] 信者です] で記事を書くことができ、またリッチなページを作りたいときは https://docs.astro.build/ja/basics/astro-components/[Astro コンポーネント]で HTML 風にページを構成できる
+* 特定のディレクトリに配置した記事を（または記事に付与したタグ毎に）収集し、リスト化したページを自動的に生成できる（私の個人ページの http://www.keishis.me/ja/blog[これ]みたいな感じ）
 
 === テンプレートページの作成
 
-さて早速個人ページ作成に着手しましょう．WindowsであればPowerShell，Mac/Linuxの方は適当なターミナルソフトを起動して `pnpm create astro@latest --template blog` を実行してみましょう．すると _Where should we create your new project?_ と聞かれるので適当なプロジェクト名（ディレクトリ名，ここでは `personal-page` ）を入れてください．
+さて早速個人ページ作成に着手しましょう。Windows であれば PowerShell、Mac/Linux の方は適当なターミナルソフトを起動して `pnpm create astro@latest --template blog` を実行してみましょう。すると _Where should we create your new project?_ と聞かれるので適当なプロジェクト名（ディレクトリ名、ここでは `personal-page`）を入れてください。
 
-[source,bash]
+[source,text]
 ----
 > pnpm create astro@latest --template blog
 
@@ -130,15 +127,15 @@ SSGに該当するツールは数多あり，私の周りでは https://quarto.o
 ╰─────╯
 ----
 
-ちなみに `--template blog` の部分はテンプレートを変更することもできます．例えば以下のように利用できます．
-コミュニティ公開のテンプレートはライセンスをよく確認しましょう．
+ちなみに `--template blog` の部分はテンプレートを変更することもできます。例えば以下のように利用できます。
+コミュニティ公開のテンプレートはライセンスをよく確認しましょう。
 
-* https://github.com/withastro/astro/tree/main/examples[公式が提供するサンプルテンプレート] ではリンク先のうち，使いたいもののディレクトリ名を指定
-* https://astro.build/themes/1/?search=&price%5B%5D=free[コミュニティが公開するテンプレート] では一覧から気に入ったものを探し，GitHubのユーザ名/リポジトリ名を `--template <username>/<repository name>` の形で指定
+* https://github.com/withastro/astro/tree/main/examples[公式が提供するサンプルテンプレート]ではリンク先のうち、使いたいもののディレクトリ名を指定
+* https://astro.build/themes/1/?search=&price%5B%5D=free[コミュニティが公開するテンプレート]では一覧から気に入ったものを探し、GitHub のユーザ名/リポジトリ名を `--template <username>/<repository name>` の形で指定
 
-次に作成されたディレクトリへ `cd personal-page` などで移動し `pnpm dev` を実行すると，
+次に作成されたディレクトリへ `cd personal-page` などで移動し `pnpm dev` を実行すると、
 
-[source,bash]
+[source,text]
 ----
 ┃ Local    http://localhost:4322/
 ┃ Network  use --host to expose
@@ -146,32 +143,33 @@ SSGに該当するツールは数多あり，私の周りでは https://quarto.o
 17:41:36 watching for file changes...
 ----
 
-と表示されるのでブラウザで `http://localhost:4322` へアクセスすると，雛形のwebページが表示されます．
+と表示されるのでブラウザで `http://localhost:4322` へアクセスすると、雛形の web ページが表示されます。
 
 === コンテンツの編集
 
-このままでは雛形そのものなのでコンテンツを自分のものに差し替えましょう．
-どこに手を加えるべきかはテンプレートに依存しますが，blogテンプレートの場合はひとまず
+このままでは雛形そのものなのでコンテンツを自分のものに差し替えましょう。
+どこに手を加えるべきかはテンプレートに依存しますが、blog テンプレートの場合はひとまず
 
-* `src/consts.ts` : ページ名(`SITE_TITLE`)と簡単な説明文(`SITE_DESCRIPTION`)
+* `src/consts.ts` : ページ名（`SITE_TITLE`）と簡単な説明文（`SITE_DESCRIPTION`）
 * `src/pages/{index.astro,about.astro}` : トップページと自己紹介ページ
-* `src/content/blog/` 以下のMarkdownファイル群の編集・削除
+* `src/content/blog/` 以下の Markdown ファイル群の編集・削除
 * `src/assets/` 以下の画像ファイルの削除
 * `public/favicon.svg` の削除
 
-=== AIエージェントでカスタマイズ
+[#_aiエージェントでカスタマイズ]
+=== AI エージェントでカスタマイズ
 
-さて，ここからが本題のAIエージェントの出番です．blogテンプレートだと英語のみのため，
-日本語と英語の両方を表示できるようにカスタマイズしてもらいましょう．作業ディレクトリを `./personal-page/` へ移動した状態でAIエージェントを起動して，
-例えば以下のようなプロンプトを与えてみましょう．
+さて、ここからが本題の AI エージェントの出番です。blog テンプレートだと英語のみのため、
+日本語と英語の両方を表示できるようにカスタマイズしてもらいましょう。作業ディレクトリを `./personal-page/` へ移動した状態で AI エージェントを起動して、
+例えば以下のようなプロンプトを与えてみましょう。
 
 [source,text]
 ----
-> Astro v5に準拠して，本ページを日本語/英語対応にしてください．なお日本語のページが存在しない場合，英語の記事を日本語に翻訳して生成し，不要なファイルや記述は削除してください．
+> Astro v5 に準拠して、本ページを日本語と英語に対応させてください。なお、日本語のページが存在しない場合、英語の記事を日本語に翻訳して生成し、不要なファイルや記述は削除してください。
 ----
 
-するとディレクトリ以下の色々なファイルを読み込んだうえで「 `astro.config.mjs` へ `i18n` に関する記述を追加する」的な修正案を提示してくれるはずです．
-単発のファイル修正では失敗することはありますが，勝手に修正サイクルを回してくれるのでしばし待ちましょう．その結果，自分の場合は以下のようなファイル構成になりました．
+するとディレクトリ以下の色々なファイルを読み込んだうえで「`astro.config.mjs` へ `i18n` に関する記述を追加する」的な修正案を提示してくれるはずです。
+単発のファイル修正では失敗することはありますが、勝手に修正サイクルを回してくれるのでしばし待ちましょう。その結果、自分の場合は以下のようなファイル構成になりました。
 
 [source,text]
 ----
@@ -231,88 +229,88 @@ SSGに該当するツールは数多あり，私の周りでは https://quarto.o
 └── tsconfig.json
 ----
 
-人によっては構成が違うかもしれませんがおおよそこんな感じになっているはずです．
-最終的に `pnpm build` を実行してエラーが出ておらず， `pnpm dev` で見た時，
-日本語/英語両方のページが正しく表示されていればOKです．
+人によっては構成が違うかもしれませんがおおよそこんな感じになっているはずです。
+最終的に `pnpm build` を実行してエラーが出ておらず、`pnpm dev` で見た時、
+日本語/英語両方のページが正しく表示されていれば OK です。
 
 === 一般公開のための手順
 
-`pnpm dev` を実行してブラウザから閲覧できているのは，手元のPCがサーバの役割を担い，
-ブラウザは手元のPCで立ち上がっているサーバへアクセスしているためです．
-`http://localhost:4322/` における `localhost` とは手元のPCを指しています．
-したがって誰もが閲覧できる状態にするには，インターネットに公開されているサーバへ
-`dist/` 以下のファイルをアップロードする必要があります．やり方は複数ありますが，
-せっかくですので #GitHub# を使う方法を紹介します．
+`pnpm dev` を実行してブラウザから閲覧できているのは、手元の PC がサーバの役割を担い、
+ブラウザは手元の PC で立ち上がっているサーバへアクセスしているためです。`http://localhost:4322/` における `localhost` とは手元の PC を指しています。
+したがって誰もが閲覧できる状態にするには、インターネットに公開されているサーバへ
+`dist/` 以下のファイルをアップロードする必要があります。やり方は複数ありますが、
+せっかくですので #GitHub# を使う方法を紹介します。
 
-GitHub:: 一般にはプログラムのソースコードを管理するためのサービスとして知られますが，テキストデータであれば大抵のものをアップロードでき，webページを公開する機能である https://docs.github.com/ja/pages[GitHub Pages] も提供しています．
+GitHub:: 一般にはプログラムのソースコードを管理するためのサービスとして知られますが、テキストデータであれば大抵のものをアップロードでき、web ページを公開する機能である https://docs.github.com/ja/pages[GitHub Pages] も提供しています。
 
-ちゃんと真面目にwebページを公開したい方は https://docs.github.com/ja/pages[公式ドキュメント] を読んでいただくのが良いのですが，
-とりあえず試してみたいという方は以下の手順で十分です．
+ちゃんと真面目に web ページを公開したい方は https://docs.github.com/ja/pages[公式ドキュメント]を読んでいただくのが良いのですが、
+とりあえず試してみたいという方は以下の手順で十分です。
 
-==== GitHubアカウント作成
+[#_githubアカウント作成]
+==== GitHub アカウント作成
 
-はじめての方は https://github.com/[GitHub] へアクセスし，右上の *Sign up* からアカウントを作成しましょう．
-GoogleやAppleのアカウントと紐づけて登録すれば，入力項目が少なくて済みます．
+はじめての方は https://github.com/[GitHub] へアクセスし、右上の *Sign up* からアカウントを作成しましょう。Google や Apple のアカウントと紐づけて登録すれば、入力項目が少なくて済みます。
 
 ==== リポジトリの作成
 
-GitHubでは *リポジトリ* と呼ばれるまとまりの単位で1つのプロジェクトを管理します．
-それではリポジトリ作成のページに飛びましょう．
+GitHub では*リポジトリ*と呼ばれるまとまりの単位で1つのプロジェクトを管理します。
+それではリポジトリ作成のページに飛びましょう。
 
-. ページ右上のアカウントアイコンをクリックし， `Repositories` を押下
+. ページ右上のアカウントアイコンをクリックし、*Repositories* を押下
 . ページの右上にある *New* ボタンを押下（<<create-repo>>）
-. `Create a new repository` ページに遷移しますが，ここで入力するのは1箇所，確認するのは1箇所です
-** `Repository name` 欄にリポジトリ名を入力します．基本的には `<username>.github.io` としてください．例えばアカウント名が `nobuta05` であれば `nobuta05.github.io` とします
-** 確認項目として `Choose visibility` の値が `Public` になっていることを確認してください．これはリポジトリの内容を誰でも閲覧できるようにする設定ですが，元々個人ページは公開前提で作成するものなので問題はありません．
-. 残りの項目をいじる必要はありません．ページ下部の *Create repository* ボタンを押下
+. *Create a new repository* ページに遷移しますが、ここで入力するのは1箇所、確認するのは1箇所です
+** *Repository name* 欄にリポジトリ名を入力します。基本的には `<username>.github.io` としてください。例えばアカウント名が `nobuta05` であれば `nobuta05.github.io` とします
+** 確認項目として *Choose visibility* の値が *Public* になっていることを確認してください。これはリポジトリの内容を誰でも閲覧できるようにする設定ですが、元々個人ページは公開前提で作成するものなので問題はありません。
+. 残りの項目をいじる必要はありません。ページ下部の *Create repository* ボタンを押下
 
-すると<<new-repo-page>>のようなページに遷移され，色々な指示が書かれていますが，ほとんど無視して大丈夫です．
-今回はGUIでアップロードの操作をするため，ページ中央付近にある *uploading an existing file* リンクを押下してください．
-すると<<upload-files>>の左半分のような画面に遷移しますので， `Drag files here to add them to your repository` という部分へ テンプレートで作成した+編集したファイルをドラッグアンドドロップします．その際，画像のように #`node_modules/` 以外# をアップロードしてください．
+すると<<new-repo-page>>のようなページに遷移され、色々な指示が書かれていますが、ほとんど無視して大丈夫です。
+今回は GUI でアップロードの操作をするため、ページ中央付近にある *uploading an existing file* リンクを押下してください。
+すると<<upload-files>>の左半分のような画面に遷移しますので、*Drag files here to add them to your repository* という部分へテンプレートで作成した+編集したファイルをドラッグアンドドロップします。その際、画像のように #`node_modules/` 以外#をアップロードしてください。
 
-コメント部分は空欄のままで構わないので， *Commit changes* ボタンを押下してください．
+コメント部分は空欄のままで構わないので、*Commit changes* ボタンを押下してください。
 
 .リポジトリ作成のボタン
 [[create-repo]]
-image::assets/create_repo.png[]
+image::assets/create_repo.png[リポジトリ一覧の検索欄と絞り込みメニューの右にある緑色の New ボタン]
 
 .できたてのリポジトリページ
 [[new-repo-page]]
-image::assets/new_repo_page.png[]
+image::assets/new_repo_page.png[空のリポジトリの Quick setup にある uploading an existing file リンク]
 
 .ドラッグアンドドロップでのファイルアップロード
 [[upload-files]]
-image::assets/upload_files.png[]
+image::assets/upload_files.png[左に GitHub のアップロード欄、右に node_modules 以外を選択したファイル一覧]
 
-==== GitHub Pagesのためのリポジトリ設定の変更
+[#_github_pagesのためのリポジトリ設定の変更]
+==== GitHub Pages のためのリポジトリ設定の変更
 
-次にGitHub Pagesの設定を有効化するために，リポジトリの設定を1箇所変更します．
+次に GitHub Pages の設定を有効化するために、リポジトリの設定を1箇所変更します。
 
 . <<repo-page>>の上部に並んでいるタブの一番右にある *Settings* タブを押下
 . 左側メニューのうち *Pages* を押下
 . <<repo-setting>>の中央上部にある *Deploy from a branch* を押すと *GitHub Actions* という項目があるのでこれを選択
 
-設定項目から変更すべき項目は以上です．上部に並ぶタブの一番左にある *Code* タブを押してトップページに戻りましょう．
+設定項目から変更すべき項目は以上です。上部に並ぶタブの一番左にある *Code* タブを押してトップページに戻りましょう。
 
 .リポジトリページ
 [[repo-page]]
-image::assets/repo-page.png[]
+image::assets/repo-page.png[ファイル一覧の上に並ぶタブの右端にある Settings]
 
 .リポジトリの設定ページ
 [[repo-setting]]
-image::assets/repo-setting.png[]
+image::assets/repo-setting.png[GitHub Pages の Source メニューに表示された GitHub Actions と Deploy from a branch]
 
 ==== GitHub Actions 設定ファイルの生成
 
-ここでまたAIエージェントに戻って，必要な設定ファイルを生成してもらいます．以下のようなプロンプトを与えましょう．
+ここでまた AI エージェントに戻って、必要な設定ファイルを生成してもらいます。以下のようなプロンプトを与えましょう。
 
 [source,text]
 ----
-> `pnpm build` による生成物をgithub actions経由でgithub pagesとしてデプロイするための設定を追加してください．
+> pnpm build による生成物を GitHub Actions 経由で GitHub Pages にデプロイするための設定を追加してください。
 ----
 
-するとファイル名やその中身は若干異なるかもしれませんが， `.github/workflows/deploy.yml` というファイルが生成され，
-何らかの手順を教えてくれると思います．私の場合は <<deploy-instructions>> のような内容でした．
+するとファイル名やその中身は若干異なるかもしれませんが、`.github/workflows/deploy.yml` というファイルが生成され、
+何らかの手順を教えてくれると思います。私の場合は<<deploy-instructions>>のような内容でした。
 
 .出力されたデプロイ手順
 [[deploy-instructions]]
@@ -322,10 +320,10 @@ image::assets/repo-setting.png[]
 
   1. astro.config.mjs を更新
 
-  // ユーザー/組織ページ (username.github.io) の場合:
+  // ユーザー/組織ページ（username.github.io）の場合
   site: 'https://username.github.io'
 
-  // リポジトリページ (username.github.io/repo-name) の場合:
+  // リポジトリページ（username.github.io/repo-name）の場合
   site: 'https://username.github.io/repository-name'
   base: '/repository-name'  // この行も追加
 
@@ -341,13 +339,13 @@ image::assets/repo-setting.png[]
 name: Deploy to GitHub Pages
 
 on:
-  # mainブランチへのpush時にトリガー
+  # main ブランチへの push 時にトリガー
   push:
     branches: [main]
-  # GitHub UIから手動実行も可能
+  # GitHub UI から手動実行も可能
   workflow_dispatch:
 
-# GitHub Pagesへのデプロイを許可
+# GitHub Pages へのデプロイを許可
 permissions:
   contents: read
   pages: write
@@ -405,64 +403,63 @@ jobs:
 
 ==== GitHub Actions 設定ファイルのアップロード
 
-最後に，生成された `.github/workflows/deploy.yml` をリポジトリへアップロードしましょう．
+最後に、生成された `.github/workflows/deploy.yml` をリポジトリへアップロードしましょう。
 
-.  <<repo-upload-file>>のように，リポジトリトップページにある *Add file* ボタンを押下
+. <<repo-upload-file>>のように、リポジトリトップページにある *Add file* ボタンを押下
 . 出てくる *Create new file* ボタンを押下
-. <<upload-yml-file>> にある上部のボックスに `.github/workflows/deploy.yml` を入力．
-** `deploy.yml` の部分は，AIエージェントが生成したファイル名と異なる可能性があります．どんなファイル名でも動作するので `deploy.yml` で問題ありません．
-. 大きいテキストエリアに，生成されたファイルの中身をコピーアンドペースト
+. <<upload-yml-file>>にある上部のボックスに `.github/workflows/deploy.yml` を入力。
+** `deploy.yml` の部分は、AI エージェントが生成したファイル名と異なる可能性があります。どんなファイル名でも動作するので `deploy.yml` で問題ありません。
+. 大きいテキストエリアに、生成されたファイルの中身をコピーアンドペースト
 . 右端にある *Commit changes...* ボタンを押下
-. テキストボックスがポップアップしますが，特に変更せずに *Commit changes* ボタンを押下
+. テキストボックスがポップアップしますが、特に変更せずに *Commit changes* ボタンを押下
 
-完了したら上部タブにある *Code* を押してリポジトリのトップページに戻りましょう．
+完了したら上部タブにある *Code* を押してリポジトリのトップページに戻りましょう。
 
 .リポジトリページからアップロードページへの遷移
 [[repo-upload-file]]
-image::assets/repo-upload-file.png[]
+image::assets/repo-upload-file.png[リポジトリの Add file メニューにある Create new file と Upload files]
 
 .設定ファイルのアップロード
 [[upload-yml-file]]
-image::assets/upload-yml-file.png[]
+image::assets/upload-yml-file.png[GitHub の編集画面で .github/workflows/deploy.yml に入力したワークフロー]
 
 ==== GitHub Actions の動作確認
 
-あとは待つだけです．<<action-executing>>のように，黄色い丸アイコンが表示されていれば，処理が実行されていることを意味します．
-しばらく待ってページリロードすると緑色のチェックマークに変わるか，赤色のバツ印が表示されます．
+あとは待つだけです。<<action-executing>>のように、黄色い丸アイコンが表示されていれば、処理が実行されていることを意味します。
+しばらく待ってページリロードすると緑色のチェックマークに変わるか、赤色のバツ印が表示されます。
 
 .GitHub Actions の動作確認
 [[action-executing]]
-image::assets/action-exec.png[]
+image::assets/action-exec.png[Create deploy.yml の右にある実行中を示す黄色い丸]
 
 ==== 緑色のチェックマークが表示された場合
 
-おめでとうございます．処理が成功しましたので， `+https://<username>.github.io+` にアクセス（ `<username>` は自身のアカウント名に置換）してみてください．
-`pnpm dev` で見ていたのと同じページが表示されるはずです．
+おめでとうございます。処理が成功しましたので、`+https://<username>.github.io+` にアクセス（`<username>` は自身のアカウント名に置換）してみてください。`pnpm dev` で見ていたのと同じページが表示されるはずです。
 
 ==== 赤色のバツ印が表示された場合
 
-残念ながら処理が失敗しています．その場合は上部タブのなかにある *Actions* を押してもらうと，実行した処理一覧が表示されます．
-最新のものをクリックすると色々情報が表示されますが，そのうち *Annotations* というセクションにエラーメッセージが表示されるので，
-これをコピーしてAIエージェントにプロンプトとして与えてみましょう．修正案を提示してくれます．
+残念ながら処理が失敗しています。その場合は上部タブのなかにある *Actions* を押してもらうと、実行した処理一覧が表示されます。
+最新のものをクリックすると色々情報が表示されますが、そのうち *Annotations* というセクションにエラーメッセージが表示されるので、
+これをコピーして AI エージェントにプロンプトとして与えてみましょう。修正案を提示してくれます。
 
 === リポジトリの削除
 
-ずっと公開しっぱなしでも基本的に問題ありませんが，削除による後片付けの仕方も書いておきましょう．
-といっても難しいことは何もありません．
+ずっと公開しっぱなしでも基本的に問題ありませんが、削除による後片付けの仕方も書いておきましょう。
+といっても難しいことは何もありません。
 
 . 上部タブの右端にある *Settings* を押下
-. ページの一番下までスクロールし，赤文字で書かれた *Delete this repository* を押下
-. 案内に従って進み，確認のためにリポジトリ名を入力してボタンを押下
+. ページの一番下までスクロールし、赤文字で書かれた *Delete this repository* を押下
+. 案内に従って進み、確認のためにリポジトリ名を入力してボタンを押下
 
-これで綺麗サッパリ削除されます．
+これで綺麗サッパリ削除されます。
 
 == まとめ
 
-こんな感じにAIエージェントを使うことで，直接コードを書かずともwebページを公開できるレベルにまで到達していることを紹介しました．
-もちろん完璧なものができるわけではなく，生成物の品質を高めるにはプログラミング的な能力があるに越したことはありませんが，
-日常的にプログラミングをしない方が *Git/GitHub* や *AIエージェント* に慣れ親しむきっかけとして，
-個人ページ作成は良い題材になるのではないかと思います．
+こんな感じに AI エージェントを使うことで、直接コードを書かずとも web ページを公開できるレベルにまで到達していることを紹介しました。
+もちろん完璧なものができるわけではなく、生成物の品質を高めるにはプログラミング的な能力があるに越したことはありませんが、
+日常的にプログラミングをしない方が *Git/GitHub* や *AI エージェント*に慣れ親しむきっかけとして、
+個人ページ作成は良い題材になるのではないかと思います。
 
-正直に振り返ると，非エンジニア向けにはセットアップの箇所がきちんと噛み砕けてませんし，
-エンジニア向けには *Astro良いよ* という情報提供しかできていないので中途半端な記事になってしまった感は否めませんが，
-この記事によって皆さんの活動の幅が少しでも広がれば幸いです．
+正直に振り返ると、非エンジニア向けにはセットアップの箇所がきちんと噛み砕けてませんし、
+エンジニア向けには *Astro 良いよ*という情報提供しかできていないので中途半端な記事になってしまった感は否めませんが、
+この記事によって皆さんの活動の幅が少しでも広がれば幸いです。

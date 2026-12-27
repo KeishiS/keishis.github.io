@@ -9,7 +9,12 @@ export interface SearchEntry {
 const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
 
 export function searchPosts(entries: SearchEntry[], query: string) {
-    const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+    // 「AIエージェント」と「AI エージェント」を同じ検索語として扱う。
+    const terms = normalize(query)
+        .replace(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー](?=[a-z])/gu, "$& ")
+        .replace(/[a-z](?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー])/gu, "$& ")
+        .split(/\s+/)
+        .filter(Boolean);
     if (!terms.length) return [];
 
     return entries.flatMap((entry) => {

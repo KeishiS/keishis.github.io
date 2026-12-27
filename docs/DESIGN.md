@@ -47,17 +47,23 @@
 タイトルは Astro が `h1` として一度だけ表示し、本文の見出しは AdocWeave が
 `h2` から出力します。見出しの ID を使って各節の URL をコピーできます。
 
-日本語の本文は 1 行に全角約 38 字を上限とし、図表とコードには本文欄の全幅を使います。
-幅の広い表や長いコードは、それぞれの枠の中で横にスクロールできます。
-本文の位置と幅を保つため、[目次](WRITING.md#本文の記法)は右側に十分な余白があるときだけ表示します。
-印刷時は目次と操作ボタンを省きます。
+日本語の本文は 1 行に全角約 38 字を上限とします。
+[目次](WRITING.md#本文の記法)は右側に十分な余白があるときだけ表示し、本文の位置と幅を保ちます。
+
+| 要素 | 表示の規則 |
+|---|---|
+| 段落、見出し、引用、注記、例、折りたたみ、定理、証明 | 本文と同じ幅。囲みの内側の余白と見出しの間隔を統一 |
+| 例と折りたたみ | 細い枠線と淡い背景。折りたたみは開閉の印で区別 |
+| 注記と数学のブロック | 種類を示す見出しと左線。定義・補題などは青、定理は青緑。証明は背景を付けず末尾に四角 |
+| 図表、コード、別行の数式 | 本文欄の全幅まで使用。幅を超える表、コード、数式はその要素の中で横スクロール |
+| 画像 | 元の大きさを上限に縮小。画面幅にかかわらず原寸表示と全体表示を切り替え可能 |
+| 印刷 | 白地に黒文字。長いコードは折り返し、目次と操作ボタンは非表示 |
 
 数式は業績の概要にも含まれるため、MathJax を共通レイアウトで読み込みます。
 記事の[コードブロック](WRITING.md#コードブロック)はビルド時に Shiki で色分けします。
 ブラウザーの JavaScript が無効でも構文の色と行番号が表示されます。
-配色、書体、余白は
-[共通スタイル](../src/styles/global.css) の変数を使い、引用や注釈の表示は
-[記事用スタイル](../src/styles/asciidoc.css) にまとめます。
+配色、書体、余白は[共通スタイル](../src/styles/global.css)の変数を使います。
+記事内の各要素への適用方法は[記事用スタイル](../src/styles/asciidoc.css)にまとめます。
 
 ## 実装の変更先
 
@@ -68,6 +74,8 @@
 | URL と記事一覧 | [パスの生成](../src/lib/site.ts)、[記事の分類と並び順](../src/lib/blog.ts) |
 | 原稿と添付ファイル | [原稿の探索](../src/lib/content/articles.ts)、[配信対象の判定](../src/lib/content/assets.ts)、[ファイルの配信](../src/integrations/articleFiles.ts) |
 | 記事の変換と属性 | [AdocWeave の呼び出し](../src/lib/asciidoc.ts)、[コレクションへの登録](../src/lib/content/loader.ts) |
+| キー操作とチェックリスト | [記事の HTML の調整](../src/lib/content/articleHtml.ts) |
+| 画像の拡大 | [画像ビューアー](../src/components/blog/ArticleImageViewer.astro) |
 | コードブロック | [色分けと行番号](../src/lib/content/codeBlocks.ts)、[コピー操作](../src/components/blog/ArticleActions.astro) |
 | 目次 | [見出しの抽出](../src/lib/content/metadata.ts)、[目次の表示](../src/components/blog/ArticleToc.astro) |
 | ブログの全文検索 | [検索処理](../src/lib/search.ts)、[検索欄](../src/components/blog/BlogSearch.astro) |

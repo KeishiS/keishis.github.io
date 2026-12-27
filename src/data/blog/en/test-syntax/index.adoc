@@ -5,7 +5,6 @@
 :published_at: 2025-11-29
 :revdate: 2026-12-25
 :stem: latexmath
-:experimental:
 
 [.lead]
 This page shows how AsciiDoc paragraphs, tables, and code appear in a published article.
@@ -86,11 +85,12 @@ This is an Example Block.
 It is rendered like a normal paragraph but usually has a distinct style.
 ====
 
-== Keyboard Macro
+[#_keyboard_macro]
+== Keyboard shortcuts
 
-Display keyboard shortcuts.
-Press kbd:[Ctrl+C] to copy and kbd:[Ctrl+V] to paste.
-Press kbd:[Ctrl+Shift+N] to open a new window.
+[.shortcuts]
+Press `Ctrl+C` to copy and `Ctrl+V` to paste.
+A shortcut such as `Ctrl+Shift+N` uses three keys at once.
 
 == Admonitions
 
@@ -163,7 +163,7 @@ const user: User = {
 
 [[fig-astro-rose]]
 .Astro Logo Image
-image::https://docs.astro.build/assets/rose.webp[Astro Rose, 300, 200]
+image::https://docs.astro.build/assets/rose.webp[White Astro logo on a black and magenta gradient]
 
 See <<fig-astro-rose, the image above>> for details.
 

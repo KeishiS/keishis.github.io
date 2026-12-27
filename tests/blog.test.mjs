@@ -54,6 +54,32 @@ test("全文検索は全角・半角と英字の大小を区別せず、すべ�
     assert.deepEqual(searchPosts(posts, "感想.*"), []);
 });
 
+test("和文と英単語の境界に空白のない検索でも、表記を整えた記事が見つかる", () => {
+    const posts = [{
+        title: "研究者のための AI エージェント",
+        description: "", keywords: "", text: "研究での AI の利用例です。", url: "/example/",
+    }];
+    const matches = searchPosts(posts, "研究者のためのAIエージェント");
+    assert.equal(matches.length, 1);
+    assert.deepEqual(matches, searchPosts(posts, "研究者のための AI エージェント"));
+    assert.equal(searchPosts(posts, "AIの利用例")[0].excerpt, posts[0].text);
+});
+
+test("和文と英字のリンクの間に半角スペースを保ち、句読点の直後には補わない", async () => {
+    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
+    const { html } = await convertArticle(`= テスト
+
+これは https://example.org/[GitHub] の例です。
+ツールは https://example.org/[#Astro#] です。
+次に、 https://example.org/[Julia] を使います。
+詳しくは https://example.org/[公式サイト]を参照してください。
+`, article, console);
+    assert.ok(html.includes('これは <a href="https://example.org/">GitHub</a> の例です。'));
+    assert.ok(html.includes('ツールは <a href="https://example.org/"><mark>Astro</mark></a> です。'));
+    assert.ok(html.includes('次に、<a href="https://example.org/">Julia</a> を使います。'));
+    assert.ok(html.includes('詳しくは<a href="https://example.org/">公式サイト</a>を参照してください。'));
+});
+
 test("本文で属性が変わっても記事情報にはヘッダー末尾の展開済みの値を使う", async () => {
     const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
     const { attributes, html } = await convertArticle(`= 読書記録
@@ -101,4 +127,30 @@ test("日本語と絵文字を含む診断を1始まりの行と UTF-16 列で�
     });
     assert.equal(warnings.length, 1);
     assert.ok(warnings[0].startsWith("ja/example/index.adoc:3:7: [unresolved-cross-reference]"));
+});
+
+test("ショートカットの段落だけに kbd を使い、通常のコードと数式を保つ", async () => {
+    const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
+    const { html, document } = await convertArticle(`= 操作
+:stem: latexmath
+
+[.shortcuts]
+\`Ctrl+C\` で stem:[x^2] をコピーし、\`Ctrl+V\` で貼り付けます。
+
+通常の \`Ctrl+C\` の例。
+`, article, console);
+    assert.match(html, /<kbd>Ctrl\+C<\/kbd>.*<kbd>Ctrl\+V<\/kbd>/);
+    assert.match(html, /<code class="math-latex"[^>]*>x\^2<\/code>/);
+    assert.match(html, /<code>Ctrl\+C<\/code>/);
+    assert.match(document.searchableText.text, /Ctrl\+V/);
+});
+
+test("チェックリストの状態に日英の読み上げ用ラベルを付ける", async () => {
+    for (const [lang, done, todo] of [["ja", "完了", "未完了"], ["en", "Completed", "Not completed"]]) {
+        const article = articleFromFile("blog", `src/data/blog/${lang}/example/index.adoc`);
+        const { html } = await convertArticle("= Tasks\n\n* [x] A\n* [ ] B\n", article, console);
+        assert.ok(html.includes(`role="img" aria-label="${done}" data-checked="true"></span> A`));
+        assert.ok(html.includes(`role="img" aria-label="${todo}" data-checked="false"></span> B`));
+        assert.doesNotMatch(html, /[☑☐]/);
+    }
 });

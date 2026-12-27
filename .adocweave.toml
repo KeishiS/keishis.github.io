@@ -10,4 +10,4 @@ severity = "warning"
 
 [html]
 bibliography-labels = true
-roles = ["definition", "theorem", "lemma", "proposition", "corollary", "proof", "lead"]
+roles = ["definition", "theorem", "lemma", "proposition", "corollary", "proof", "lead", "shortcuts"]

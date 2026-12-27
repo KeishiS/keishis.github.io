@@ -2,6 +2,7 @@
 import { homePath, blogPath, portfolioPath, publicationsPath } from "@/lib/site";
 import SunIcon from "@/assets/icons/sun.svg";
 import MoonIcon from "@/assets/icons/moon.svg";
+import { languageNames } from "@/i18n/ui";
 import { otherLocale, useTranslations, type Locale } from "@/i18n/utils";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 
 const { lang, title, alternatePath } = Astro.props;
 const t = useTranslations(lang);
+const alternateLang = otherLocale(lang);
 const current = Astro.url.pathname.replace(/\/?$/, "/");
 
 function activeLink(href: string) {
@@ -58,14 +60,11 @@ const links = [
             {alternatePath && (
                 <a
                     href={alternatePath}
-                    hreflang={otherLocale(lang)}
-                    title={t("nav.switchLanguage")}
-                    class="language-toggle inline-flex min-h-11 items-center gap-1.5 rounded-md text-xs font-medium text-fg-muted"
+                    hreflang={alternateLang}
+                    lang={alternateLang}
+                    class="inline-flex min-h-11 min-w-20 items-center justify-center rounded-md text-sm font-medium text-fg-subtle hover:text-accent"
                 >
-                    <span class:list={[lang === "ja" && "font-bold text-accent"]}>JA</span>
-                    <span class="language-track" aria-hidden="true"></span>
-                    <span class:list={[lang === "en" && "font-bold text-accent"]}>EN</span>
-                    <span class="sr-only">{t("nav.switchLanguage")}</span>
+                    {languageNames[alternateLang]}
                 </a>
             )}
             <button
@@ -110,26 +109,6 @@ const links = [
             background: var(--color-accent);
             mask: url("/favicon.svg") center / contain no-repeat;
         }
-    }
-    .language-track {
-        display: flex;
-        width: 2.25rem;
-        padding: 0.1875rem;
-        border-radius: 1rem;
-        background: var(--color-accent);
-    }
-    .language-track::before {
-        content: "";
-        width: 0.875rem;
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: var(--color-bg);
-    }
-    .language-track:lang(en) {
-        justify-content: flex-end;
-    }
-    .language-toggle:hover .language-track {
-        background: var(--color-accent-strong);
     }
 </style>
 

@@ -22,9 +22,9 @@ xref:../README.adoc#ローカルでの起動[開発サーバーを起動]し、�
 | link:../src/styles/global.css[global.css]
 | `.page-width`、`.section-shell`、`.section-header`
 
-| ヘッダーの言語スイッチ
+| ヘッダーの言語切り替え
 | link:../src/components/Header.astro[Header.astro]
-| `.language-toggle`、`.language-track`、`.language-track::before`
+| `a[hreflang]` の `class`（文字色、ホバー時の色、タップ領域）
 
 | ホームの氏名・自己紹介
 | link:../src/components/sections/HeroSection.astro[HeroSection.astro]

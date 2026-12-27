@@ -24,7 +24,6 @@ export const collections = {
             slug: text,
             category: z.enum(categories).default("technical"),
             featured: z.enum(["true", "false"]).optional().transform((value) => value === "true"),
-            readingMinutes: z.number().int().positive(),
             searchText: z.string(),
             publishedAt: date,
             updatedAt: date,

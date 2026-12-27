@@ -1,6 +1,5 @@
 ---
 import { homePath, blogPath } from "@/lib/site";
-import PaletteSwitcher from "./PaletteSwitcher.astro";
 import SunIcon from "@/assets/icons/sun.svg";
 import MoonIcon from "@/assets/icons/moon.svg";
 import { locales, useTranslations, type Locale } from "@/i18n/utils";
@@ -76,7 +75,6 @@ const links = [
         </nav>
 
         <div class="flex items-center gap-1 md:gap-3">
-            {import.meta.env.DEV && <PaletteSwitcher lang={lang} />}
             <button
                 id="theme-toggle"
                 type="button"

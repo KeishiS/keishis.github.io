@@ -6,7 +6,7 @@ export function findInArticle(root: HTMLElement, query: string): Range[] {
     let previous: Element | null = null;
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = node.parentElement!;
-        if (parent.closest("button, [data-article-action], .hljs-ln-numbers, [aria-hidden=true]")) continue;
+        if (parent.closest("button, [data-article-action], [aria-hidden=true]")) continue;
         const block = parent.closest("h2,h3,h4,h5,h6,p,li,dt,dd,th,td,pre,div,figcaption,summary");
         if (block !== previous || !groups.length) groups.push([]);
         groups[groups.length - 1].push(node as Text);

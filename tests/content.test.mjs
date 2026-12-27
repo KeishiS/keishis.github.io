@@ -86,7 +86,7 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     const dist = path.join(cwd, "dist");
     const read = (file) => readFileSync(path.join(dist, file), "utf8");
     const unlisted = `ja/private/${hash}`;
-    const sections = "\n== Intro\n\n=== Details\n\n== Summary\n";
+    const sections = "\n== Intro\n\n=== Details\n\n[source,python,linenums]\n----\nprint(42)\n----\n\n== Summary\n";
     write("blog/ja/sample/index.adoc", post + "\n<<_test,記事の先頭>>\n" + sections);
     write("blog/en/sample/index.adoc", post);
     const categories = ["diary", "review", "essay", "technical", "research", "review"];
@@ -124,7 +124,7 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     assert.ok(!home.includes('href="/ja/blog/post-2/"'));
     assert.doesNotMatch(read("en/index.html"), /id="writing"/);
     assert.ok(home.includes('href="https://www.youtube.com/@example"'));
-    assert.doesNotMatch(home, /Unlisted|palette-switcher|preview-palette|data-palette=/);
+    assert.doesNotMatch(home, /Unlisted/);
     assert.match(read(unlisted + "/index.html"), /noindex, nofollow/);
     assert.equal(read(unlisted + "/assets/image.png"), "private");
     for (const file of ["index.adoc", "notes.txt", "assets/index.typ", "assets/notes.txt", "assets/stale.pdf"]) {
@@ -147,6 +147,9 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
         assert.match(html, /href="#_details"/);
         assert.doesNotMatch(html, /article-find|find-bar/);
         assert.match(html, /id="heading-actions"/);
+        assert.match(html, /data-line="1"/);
+        assert.match(html, /--shiki-token-constant/);
+        assert.doesNotMatch(html, /highlight\.js|highlightjs-line-numbers/);
     }
     assert.doesNotMatch(read("en/blog/sample/index.html"), /class="article-toc"|article-find/);
     assert.match(read("ja/blog/index.html"), /id="blog-search"/);
@@ -185,6 +188,6 @@ test("公開範囲、記事の分類と移動、検索、添付ファイル、�
     writeFileSync(profileFile, JSON.stringify(info));
     const publicOnly = astro("build");
     assert.equal(publicOnly.status, 0, publicOnly.stderr);
-    assert.doesNotMatch(read("index.html"), /youtube.com|palette-switcher|preview-palette|data-palette=/);
+    assert.doesNotMatch(read("index.html"), /youtube\.com/);
     assert.ok(!existsSync(path.join(dist, "ja/private")));
 });

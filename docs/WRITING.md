@@ -69,6 +69,25 @@
 - LaTeX の数式には `latexmath:[x^2]` を使います。`stem:[...]` や `[stem]` を使う場合は、
   ヘッダーに `:stem: latexmath` を指定します。未指定の場合は AsciiMath と解釈されます。
 
+### コードブロック
+
+言語名を `[source,python]` のように指定し、コードを `----` で囲みます。
+ファイル名や説明を付ける場合は、直前に `.main.py` のように書きます。
+
+```asciidoc
+.main.py
+[source,python]
+----
+def square(x):
+    return x ** 2
+----
+```
+
+行番号は通常表示しません。本文で行を参照するときは `[source,python,linenums]`、
+8 行目からの抜粋なら `[source,python,linenums,start=8]` と指定します。
+コピーするときは行番号を除き、元の改行と字下げを保ちます。
+実行結果などを色分けせずに載せるには `[source,text]` を使います。
+
 ### 引用と参考文献
 
 長い引用は `____` で囲みます。著者名に続けて書名やページを指定します。

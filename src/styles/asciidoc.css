@@ -12,7 +12,7 @@
     --tw-prose-quote-borders: var(--color-border);
     --tw-prose-captions: var(--color-muted);
     --tw-prose-code: var(--color-fg);
-    --tw-prose-pre-code: var(--color-fg);
+    --tw-prose-pre-code: var(--color-code-text);
     --tw-prose-pre-bg: var(--color-code-bg);
     --tw-prose-th-borders: var(--color-border);
     --tw-prose-td-borders: var(--color-border);
@@ -186,73 +186,92 @@
     color: var(--color-caution-icon);
 }
 
-/* コードブロックの基本スタイル */
-.prose pre {
-    background-color: var(--color-code-bg);
-    border: 1px solid var(--color-code-border);
-    padding: 0.5rem 0;
-    border-radius: 6px;
+/* コードと整形済みテキスト。数式と詩にはそれぞれの書式を使う。 */
+.prose :where(.source-block, .literal-block, pre:not([data-math-language], .verse > pre)) {
+    --code-gutter: clamp(1rem, 3vw, 1.5rem);
+    margin-block: 1.5em;
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
 }
-/* Highlight.js の読み込み前も、原文が枠線に接しないようにする。 */
-.prose pre:not(.math-latex) > code:not(.hljs) {
-    display: block;
-    padding-inline: var(--spacing-gap-md);
+.prose pre:not([data-math-language], .verse > pre) {
+    min-inline-size: 0;
+    padding: 1rem var(--code-gutter);
+    color: var(--color-code-text);
+    font: 400 0.875rem/1.65 var(--font-mono);
+    tab-size: 4;
+    overflow-x: auto;
 }
-
-/* タイトル付きのコードとリテラル */
-.prose figure:is(.source-block, .literal-block) {
-    margin-top: 1.5em;
-    margin-bottom: 1.5em;
+.prose .source-block pre > code {
+    font: inherit;
 }
-.prose figure:is(.source-block, .literal-block) > figcaption {
-    background-color: var(--color-code-title-bg);
-    color: var(--color-code-title-text);
-    font-family:
-        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-        "Liberation Mono", "Courier New", monospace;
-    font-size: 0.875rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--color-code-border);
-    border-bottom: 0;
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    margin: 0;
-    display: block;
-    width: 100%;
+@media (min-width: 48rem) {
+    .prose pre:not([data-math-language], .verse > pre) {
+        font-size: 0.9375rem;
+    }
 }
 .prose figure:is(.source-block, .literal-block) > pre {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-    margin-top: 0;
-    margin-bottom: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    flex: 1;
+}
+.prose figure:is(.source-block, .literal-block) > figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding: 0.375rem var(--spacing-gap-md) 0.375rem var(--code-gutter);
+    border-block-end: 1px solid var(--color-border);
+    color: var(--color-fg-subtle);
+    font: 500 0.875rem/1.5 var(--font-sans);
+}
+.prose .source-block :is(.code-title, .code-language:first-child) {
+    margin-inline-end: auto;
+}
+.prose .code-language {
+    flex: none;
+    max-inline-size: 40%;
+    color: var(--color-fg-muted);
+    font-size: 0.8125rem;
+}
+/* タイトルのない 1 行のコードでは、スクロール領域の隣にコピー操作を置く。 */
+.prose .source-block:not(:has(> figcaption)) {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--spacing-gap-md);
 }
 
-/* 行番号テーブルの調整 (highlight.js line numbers) */
-.prose table.hljs-ln {
-    margin: 0;
-    width: 100%;
+/* Shiki が出力する構文ごとの色。テーマを切り替えても HTML は同じ。 */
+.prose .source-block {
+    --shiki-foreground: var(--color-code-text);
+    --shiki-token-keyword: var(--color-accent);
+    --shiki-token-function: var(--color-info);
+    --shiki-token-constant: var(--color-code-constant);
+    --shiki-token-string: var(--color-code-string);
+    --shiki-token-string-expression: var(--color-code-string);
+    --shiki-token-comment: var(--color-fg-muted);
+    --shiki-token-punctuation: var(--color-fg-subtle);
+    --shiki-token-parameter: var(--color-code-text);
+    --shiki-token-link: var(--color-accent-strong);
+    --shiki-token-inserted: var(--color-accent);
+    --shiki-token-deleted: var(--color-danger);
+    --shiki-token-changed: var(--color-code-string);
 }
-.prose table.hljs-ln td {
-    padding: 0;
-    border: 0;
-}
-.prose table.hljs-ln tr {
-    border: 0;
-}
-.prose table.hljs-ln td.hljs-ln-numbers {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
+
+/* 行番号をコード本文に含めず、空行にも同じ幅を確保する。 */
+.prose .source-block .line[data-line]::before {
+    content: attr(data-line);
+    display: inline-block;
+    inline-size: var(--line-number-width);
+    margin-inline-end: 1.25em;
+    padding-inline-end: 1em;
+    box-sizing: content-box;
+    border-inline-end: 1px solid var(--color-border);
+    text-align: end;
+    color: var(--color-fg-muted);
     user-select: none;
-    text-align: right;
-    color: var(--color-muted);
-    border-right: 1px solid var(--color-border-strong);
-    vertical-align: top;
-    padding-right: 0.75em;
-    width: 1.5em;
-}
-.prose table.hljs-ln td.hljs-ln-code {
-    padding-left: 0.75em;
 }
 
 /* Description List (Definition List) */
@@ -525,7 +544,7 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-/* AdocWeave の表だけを横スクロールさせ、コードの行番号用テーブルは除く。 */
+/* 本文の幅を超える表は、表の中で横にスクロールさせる。 */
 #article-body table[class*="table-frame-"] {
     display: block;
     width: fit-content;
@@ -724,6 +743,7 @@ body:has(#image-lightbox[open]) {
         min-height: auto;
         background: white;
         color: black;
+        transition: none;
     }
     body:has(#article-body) > :is(header, footer),
     body:has(#article-body) [data-article-action],
@@ -759,10 +779,19 @@ body:has(#image-lightbox[open]) {
     #article-body details::details-content {
         content-visibility: visible;
     }
-    #article-body :is(pre, pre code, .hljs-ln-code) {
+    #article-body :is(pre, pre code) {
         overflow: visible;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+    }
+    #article-body .source-block {
+        display: block;
+    }
+    #article-body .source-block pre {
+        font-size: 9pt;
+    }
+    #article-body .source-block .line[data-line]::before {
+        color: inherit;
     }
     #article-body table[class*="table-frame-"] {
         display: table;

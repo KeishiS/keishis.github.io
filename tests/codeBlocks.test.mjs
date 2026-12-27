@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { fromHtml } from "hast-util-from-html";
+import { convertArticle } from "../src/lib/asciidoc.ts";
+import { articleFromFile } from "../src/lib/content/articles.ts";
+
+const article = articleFromFile("blog", "src/data/blog/ja/example/index.adoc");
+
+async function render(body) {
+    const { html } = await convertArticle(`= サンプル\n:stem: latexmath\n\n${body}\n`, article, {
+        ...console,
+        warn: (message) => assert.match(message, /missing-source-language/),
+    });
+    return fromHtml(html, { fragment: true });
+}
+
+function children(node, tag) {
+    return node.children.filter((child) => child.tagName === tag);
+}
+
+function text(node) {
+    return node.type === "text" ? node.value : node.children.map(text).join("");
+}
+
+function sourceCode(figure) {
+    assert.ok(figure.properties.className.includes("source-block"));
+    const [pre] = children(figure, "pre");
+    return children(pre, "code")[0];
+}
+
+function block(language, source) {
+    return `[source${language ? "," + language : ""}]\n----\n${source}\n----`;
+}
+
+test("コードの ID、タイトル、本文を保ち、指定した番号から空行も含めて数える", async () => {
+    const source = "/* first\n   second */\n\nlet m = a < b && b > c;";
+    const root = await render(`[#sample]\n.main.rs\n${block("rust,linenums,start=8", source)}`);
+    const [figure] = children(root, "figure");
+    assert.equal(figure.properties.id, "sample");
+    const captions = children(figure, "figcaption");
+    assert.equal(captions.length, 1);
+    assert.deepEqual(children(captions[0], "span").map(text), ["コード 1. main.rs", "Rust"]);
+
+    const code = sourceCode(figure);
+    assert.ok(code.properties.className.includes("language-rust"));
+    assert.equal(text(code), source + "\n");
+    const lines = children(code, "span").filter((span) => span.properties.className.includes("line"));
+    assert.deepEqual(lines.map((line) => line.properties.dataLine), ["8", "9", "10", "11"]);
+    assert.ok(children(lines[1], "span").some((token) => token.properties.style?.includes("comment")));
+});
+
+test("標準では行番号を付けず、無題の1行にはヘッダーを付けない", async () => {
+    const root = await render([
+        block("python", 'if True:\n    print("ok")'),
+        block("bash", "pnpm install"),
+    ].join("\n\n"));
+    const [python, bash] = children(root, "figure");
+    assert.deepEqual(children(python, "figcaption").map(text), ["Python"]);
+    assert.ok(children(sourceCode(python), "span").every((line) => line.properties.dataLine === undefined));
+    assert.equal(children(bash, "figcaption").length, 0);
+    assert.equal(text(sourceCode(bash)), "pnpm install\n");
+});
+
+test("無題の抜粋で行番号の桁が増えても、本文を保ち番号欄の幅をそろえる", async () => {
+    const source = "print(1)\nprint(2)";
+    const [figure] = children(await render(block("python,linenums,start=999", source)), "figure");
+    const code = sourceCode(figure);
+    assert.equal(text(code), source + "\n");
+    assert.deepEqual(children(code, "span").map((line) => line.properties.dataLine), ["999", "1000"]);
+    assert.match(code.properties.style, /--line-number-width:\s*4ch/);
+    assert.deepEqual(children(figure, "figcaption").map(text), ["Python"]);
+});
+
+test("未指定・未知の言語を安全に表示し、数式と詩はコードに変換しない", async () => {
+    const source = "<script>1 + 2</script>";
+    const root = await render([
+        block("", source),
+        block("unknown-code", source),
+        "[verse]\n____\none\ntwo\n____",
+        "[stem]\n++++\nx^2\n++++",
+    ].join("\n\n"));
+    const figures = children(root, "figure");
+    assert.equal(figures.length, 2);
+    for (const figure of figures) assert.equal(text(sourceCode(figure)), source + "\n");
+    assert.equal(text(children(children(root, "div")[0], "pre")[0]), "one\ntwo");
+    assert.equal(text(children(children(root, "pre")[0], "code")[0]), "x^2\n");
+});

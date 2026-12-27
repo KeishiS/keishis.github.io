@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { articleFromFile } from "../src/lib/content/articles.ts";
-import { articleHeadings, readingMinutes } from "../src/lib/content/metadata.ts";
+import { articleHeadings } from "../src/lib/content/metadata.ts";
 import { convertArticle } from "../src/lib/asciidoc.ts";
 import { searchPosts } from "../src/lib/search.ts";
 
@@ -39,17 +39,6 @@ test("目次と参考文献のリンクが、明示した見出し ID と文献�
     assert.match(html, /href="#ref" id="_bibliography_ref_\d+">\[Smith &amp; Lee 2025\]<\/a>/);
     assert.ok(html.includes('class="bibliography-anchor">[Smith &amp; Lee 2025]</span>'));
     assert.match(html, /class="bibliography-backref" href="#_bibliography_ref_\d+"/);
-});
-
-test("読了時間は日本語の文字と英単語から見積もり、コードは除く", () => {
-    const prose = (text) => ({ kind: "prose", text });
-    assert.equal(readingMinutes([]), 1);
-    assert.equal(readingMinutes([prose("字".repeat(500))]), 1);
-    assert.equal(readingMinutes([prose("word ".repeat(221))]), 2);
-    assert.equal(readingMinutes([
-        prose("本".repeat(250) + "word ".repeat(110)),
-        { kind: "code", text: "example ".repeat(500) },
-    ]), 1);
 });
 
 test("全文検索は全角・半角と英字の大小を区別せず、すべての語がある記事を返す", () => {

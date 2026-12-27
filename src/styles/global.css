@@ -9,7 +9,7 @@
 
 @variant dark (&:where(.dark, .dark *));
 
-/* 公開サイトの配色。開発中の比較用の色は preview.css に置く。 */
+/* 生成りの背景と青緑のアクセント */
 @theme {
     --color-bg: #faf8f3;
     --color-surface: #fffefa;
@@ -19,6 +19,10 @@
     --color-danger: #ad3c34;
     --color-warning: #d59536;
     --color-info: #336595;
+    --color-code-bg: #f1f0eb;
+    --color-code-text: #252d2a;
+    --color-code-string: #8d4228;
+    --color-code-constant: #714980;
 
     --color-fg-subtle: color-mix(in srgb, var(--color-fg) 87%, var(--color-bg));
     --color-fg-muted: color-mix(in srgb, var(--color-fg) 72%, var(--color-bg));
@@ -61,6 +65,10 @@
     --color-danger: #f4a49a;
     --color-warning: #efbd63;
     --color-info: #95c4ed;
+    --color-code-bg: #202724;
+    --color-code-text: #e2e8e4;
+    --color-code-string: #f2b687;
+    --color-code-constant: #d4b4e8;
 }
 
 :root {
@@ -98,10 +106,6 @@
     --color-proof-title: var(--color-fg-muted);
     --color-proof-text: var(--color-fg-subtle);
 
-    --color-code-bg: var(--color-surface-soft);
-    --color-code-border: var(--color-border);
-    --color-code-title-bg: var(--color-surface-strong);
-    --color-code-title-text: var(--color-fg);
     --color-dl-dt: var(--color-fg);
     --color-dl-border: var(--color-border);
     --color-dl-dd-border: var(--color-border-strong);

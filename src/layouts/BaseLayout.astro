@@ -1,6 +1,5 @@
 ---
 import "@/styles/global.css";
-import previewColors from "@/styles/preview.css?raw";
 import type { Locale } from "@/i18n/utils";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -39,19 +38,6 @@ const { site, socials } = loadSiteChrome(lang);
             image={image}
             robots={robots}
         />
-        {import.meta.env.DEV && (
-            <>
-                <style is:inline set:html={previewColors} />
-                <script is:inline>
-                    let previewPalette = "paper";
-                    try {
-                        const saved = localStorage.getItem("preview-palette");
-                        if (saved === "ink" || saved === "clay") previewPalette = saved;
-                    } catch {}
-                    document.documentElement.dataset.palette = previewPalette;
-                </script>
-            </>
-        )}
         <script is:inline>
             // 初回描画前にテーマを反映し、利用者の選択がなければOSの設定に従う。
             let dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -110,8 +96,6 @@ const { site, socials } = loadSiteChrome(lang);
             async
             src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
         ></script>
-
-        <slot name="head" />
     </head>
     <body
         class="flex flex-col min-h-screen bg-bg text-fg transition-colors duration-300"

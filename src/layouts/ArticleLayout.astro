@@ -29,35 +29,6 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
     image={post ? `${postPath(lang, post.slug)}og.png` : undefined}
     robots={post ? undefined : "noindex, nofollow"}
 >
-    <Fragment slot="head">
-        <!-- Highlight.js & Line Numbers -->
-        <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
-        />
-        <script
-            is:inline
-            defer
-            src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
-        ></script>
-        <!-- 共通バンドルに含まれない言語（Julia）を追加で読み込む -->
-        <script
-            is:inline
-            defer
-            src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"
-        ></script>
-        <script
-            is:inline
-            defer
-            src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"
-        ></script>
-        <script is:inline>
-            document.addEventListener("DOMContentLoaded", () => {
-                window.hljs?.highlightAll();
-                window.hljs?.initLineNumbersOnLoad?.();
-            });
-        </script>
-    </Fragment>
     <article class="@container bg-bg py-12 md:py-16">
         <div class={column}>
             <header class="mb-10 border-b border-border-strong pb-8 text-center md:mb-14 md:pb-10">
@@ -88,7 +59,6 @@ const showUpdated = post && dateFormat.format(post.updatedAt) !== dateFormat.for
                             </span>
                         )}
                         {author && <span>{t("post.author")} {author}</span>}
-                        {post && <span>{t("blog.reading_time", { minutes: String(post.readingMinutes) })}</span>}
                     </div>
                 )}
             </header>

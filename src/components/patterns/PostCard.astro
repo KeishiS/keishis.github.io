@@ -8,7 +8,7 @@ interface Props {
     post: BlogPost;
 }
 
-const { lang, title, description, slug, publishedAt, tags, category, readingMinutes } = Astro.props.post.data;
+const { lang, title, description, slug, publishedAt, tags, category } = Astro.props.post.data;
 const t = useTranslations(lang);
 ---
 
@@ -20,7 +20,6 @@ const t = useTranslations(lang);
         <a href={categoryPath(lang, category)} class="font-medium text-accent underline-offset-4 hover:underline">
             {t(`category.${category}`)}
         </a>
-        <span>{t("blog.reading_time", { minutes: String(readingMinutes) })}</span>
     </div>
     <div class="group relative mt-3 wrap-anywhere">
         <h2 class="font-display text-xl leading-relaxed font-semibold text-balance group-hover:text-accent sm:text-2xl sm:leading-normal">

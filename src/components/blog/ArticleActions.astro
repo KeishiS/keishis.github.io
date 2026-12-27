@@ -19,11 +19,15 @@ const t = useTranslations(Astro.props.lang);
         </button>
     </span>
 </template>
-<template id="code-actions">
-    <span class="code-actions" data-article-action>
-        <span></span>
-        <button type="button">{t("post.copy_code")}</button>
-    </span>
+<template id="copy-code">
+    <button type="button" class="copy-code" data-article-action
+        title={t("post.copy_code")} aria-label={t("post.copy_code")}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+        </svg>
+    </button>
 </template>
 <div
     id="copy-status"
@@ -58,15 +62,13 @@ const t = useTranslations(Astro.props.lang);
         heading.append(tools);
     }
 
-    // DOMContentLoaded で Highlight.js が行番号を追加する前に、原文を保存する。
-    const codeActions = document.querySelector<HTMLTemplateElement>("#code-actions")!;
-    for (const code of body.querySelectorAll("pre:not([data-math-language]) > code")) {
-        const source = code.textContent ?? "";
-        const tools = codeActions.content.firstElementChild!.cloneNode(true) as HTMLElement;
-        const language = code.className.match(/\blanguage-(\S+)/)?.[1] ?? "";
-        tools.querySelector("span")!.textContent = language;
-        tools.querySelector("button")!.addEventListener("click", () => copy(source));
-        code.before(tools);
+    const copyCode = document.querySelector<HTMLTemplateElement>("#copy-code")!;
+    for (const figure of body.querySelectorAll("figure.source-block")) {
+        const code = figure.querySelector("pre > code")!;
+        const button = copyCode.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+        button.addEventListener("click", () => copy(code.textContent ?? ""));
+        const header = figure.querySelector("figcaption") ?? figure;
+        header.append(button);
     }
 </script>
 
@@ -85,7 +87,7 @@ const t = useTranslations(Astro.props.lang);
     }
     .heading-actions a,
     .heading-actions button,
-    .code-actions button {
+    .copy-code {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -97,24 +99,15 @@ const t = useTranslations(Astro.props.lang);
         text-decoration: none;
     }
     .heading-actions :is(a, button):hover,
-    .code-actions button:hover {
-        background: var(--color-surface);
-        color: var(--color-fg);
+    .copy-code:hover {
+        background: var(--color-accent-soft);
+        color: var(--color-accent-strong);
     }
-    .code-actions {
-        display: flex;
-        position: sticky;
-        left: 0;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 var(--spacing-gap-sm) var(--spacing-gap-sm);
-        color: var(--color-fg-subtle);
-        font-size: 0.8rem;
-    }
-    .code-actions button {
-        padding-inline: var(--spacing-gap-sm);
-        font-family: var(--font-sans);
-        background: var(--color-surface-soft);
+    .copy-code {
+        flex: none;
+        margin-inline-end: calc(-1 * var(--spacing-gap-sm));
+        color: var(--color-fg-muted);
+        outline-offset: 1px;
     }
     #copy-status:not(:empty) {
         position: fixed;

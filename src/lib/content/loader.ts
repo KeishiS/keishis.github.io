@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Loader, LoaderContext } from "astro/loaders";
-import { articleHeadings, readingMinutes } from "./metadata.ts";
+import { articleHeadings } from "./metadata.ts";
 import { convertArticle } from "../asciidoc.ts";
 import {
     articleFromFile,
@@ -35,7 +35,6 @@ async function loadEntry(article: Article, { logger, parseData, store }: LoaderC
               slug: article.slug,
               category: attributes.get("category"),
               featured: attributes.get("featured"),
-              readingMinutes: readingMinutes(document.searchableText.segments),
               searchText: document.searchableText.segments
                   .filter(({ sourceRange }) => sourceRange.start !== document.title?.sourceRange.start)
                   .map(({ text }) => text)

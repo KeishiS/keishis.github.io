@@ -4,22 +4,6 @@
 引用の色を変える場合は[引用の変更例](#引用の変更例)、本文を狭くする場合は
 [日本語の行幅の変更例](#日本語の行幅の変更例)から試せます。
 
-## 配色の比較
-
-`pnpm dev` と `pnpm dev:private` でのみ、ヘッダーに配色の切り替えボタンが現れます。
-選んだ案はブラウザーに保存され、ページを移動しても維持されます。明暗は独立して切り替えられます。
-
-| ボタン | 配色 | ライトモードの背景 | リンク |
-|---|---|---|---|
-| A | 生成りと青緑 | `#FAF8F3` | `#216257` |
-| B | 白藍と紺 | `#F3F6FA` | `#305B97` |
-| C | 砂色と赤茶 | `#FBF2E9` | `#97482C` |
-
-比較中の公開用ビルドと `pnpm preview` では A を使います。
-A は [global.css](../src/styles/global.css)、B と C は
-[preview.css](../src/styles/preview.css) に定義しています。
-切り替えボタンは [PaletteSwitcher.astro](../src/components/PaletteSwitcher.astro) にあります。
-
 ## 変更箇所の早見表
 
 | 変更したいもの | 編集先 | 探す箇所 |
@@ -32,6 +16,8 @@ A は [global.css](../src/styles/global.css)、B と C は
 | 目次の追従・現在の節の強調 | [ArticleToc.astro](../src/components/blog/ArticleToc.astro) | `.article-toc`、`a[aria-current]` |
 | 記事の文字サイズ・行幅・行間 | [asciidoc.css](../src/styles/asciidoc.css) | `--article-size`、`--article-measure`、`line-height` |
 | 引用・図表・数式・脚注 | [asciidoc.css](../src/styles/asciidoc.css) | [記法とセレクタの対応表](#記法とセレクタの対応表) |
+| コードの配色・行間・余白 | [global.css](../src/styles/global.css)、[asciidoc.css](../src/styles/asciidoc.css) | `--color-code-*`、`--shiki-token-*`、`--code-gutter`、`font` |
+| コードのコピーボタン | [ArticleActions.astro](../src/components/blog/ArticleActions.astro) | `.copy-code` |
 | 記事の印刷・PDF 保存 | [asciidoc.css](../src/styles/asciidoc.css) | 末尾の `@media print` |
 
 ## Tailwind CSS と通常の CSS の使い分け
@@ -62,9 +48,14 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 | カードの角丸 | `rounded-card` | `border-radius: var(--radius-card);` |
 | 要素間の余白 | `gap-[var(--spacing-gap-md)]` | `gap: var(--spacing-gap-md);` |
 
+開発環境と公開サイトでは、生成りと青緑を基調とする共通の配色を使います。
 全体の色を変えるときは `global.css` の `@theme` で通常色を、`.dark` で暗い配色を調整します。
 ヘッダーでダークモードにすると `<html>` に `dark` クラスが付きます。
 部品に既存の色変数を使えば、明暗の切り替えに合わせて色が変わります。
+
+コードでは、例えば文字列の色を `global.css` の `--color-code-string` で指定します。
+キーワードにはサイトのアクセント色を使っています。コード内だけでキーワードの色を変えるには、
+`asciidoc.css` の `--shiki-token-keyword` に別の色変数を指定します。
 
 ## 記法とセレクタの対応表
 
@@ -83,8 +74,9 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 | 折りたたみ `[%collapsible]` | `<details><summary>` | `.prose details > summary` |
 | 注記 `NOTE:` | `<div class="admonition admonition-note">` | `.prose .admonition-note` |
 | 定理 `[.theorem]` と `--` | `<div class="open role-theorem">` | `.prose .role-theorem` |
-| コード `[source,typescript]` | `<pre><code class="language-typescript">` | `.prose pre > code.language-typescript` |
-| コードのタイトル `.使用例` | `<figure class="source-block"><figcaption>` | `.prose figure.source-block > figcaption` |
+| コード `[source,typescript]` | `<figure class="source-block">` 内の `<pre><code>` | `.prose .source-block pre > code` |
+| コードのタイトル `.使用例` と言語名 | `<figcaption>` 内の `<span>` | `.code-title`、`.code-language` |
+| 行番号 `[source,python,linenums]` | `<span class="line" data-line="1">` | `.prose .source-block .line[data-line]::before` |
 | 表 `\|===` | `<table class="table-frame-all …">` | `#article-body table[class*="table-frame-"]` |
 | 画像 `image::` と説明 | `<figure class="image-block">` 内の `<img>`、`<figcaption>` | `.prose figure.image-block img`、`.prose figure.image-block > figcaption` |
 | 数式 `stem:[...]`、`[stem]`（LaTeX） | 組版前の `<code>`、`<pre>` | `.prose code.math-latex`、`.prose pre.math-latex` |
@@ -93,7 +85,8 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 | 水平線 `'''` | `<hr>` | `#article-body hr` |
 
 - 記事タイトルの `h1` は本文の外にあるため、`#article-body h1` では選べません。
-- 表を `table` だけで指定すると、Highlight.js がコードの行番号に使う表にも影響します。
+- タイトルのない 1 行のコードには `figcaption` がありません。
+  コピーボタンは `pre` の隣に置きます。
 - 画像は拡大用のボタンに包まれることがあります。`figure.image-block img` なら両方の状態に適用できます。
 - MathJax による組版後は、数式の要素が `mjx-container` に変わります。
   別行の式は `.math-block` が囲みます。
@@ -102,7 +95,7 @@ CSS 変数は、色や寸法に用途別の名前を付けたものです。
 
 引用の背景と左線は `.quote`、文章の書体は `blockquote`、出典は `.attribution` で調整します。
 引用と詩の両方を変えるには `asciidoc.css` の `.prose :is(.quote, .verse)` を編集します。
-引用だけに各配色のアクセント色を使う場合は、その規則の後に次を追加します。
+引用だけにアクセント色を使う場合は、その規則の後に次を追加します。
 
 ```css
 .prose .quote {
